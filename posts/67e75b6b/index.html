@@ -1,0 +1,543 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="深入解析西门子 SINAMICS S120 三大现场高频进阶专题：通过标准 111 报文实现基本定位功能（JOG 点动、主动&#x2F;被动回零、MDI、64 步 Traversing Blocks、Fixed Endstop 夹紧与软硬限位），使用位置跟踪（Position Tracking）解决绝对值编码器溢出与测量齿轮比偏移问题，以及拆解 32 位双字 r0482 在 PLC 中读取编码器实时脉冲数。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取">
+<meta property="og:url" content="https://yuqi.im/posts/67e75b6b/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="深入解析西门子 SINAMICS S120 三大现场高频进阶专题：通过标准 111 报文实现基本定位功能（JOG 点动、主动&#x2F;被动回零、MDI、64 步 Traversing Blocks、Fixed Endstop 夹紧与软硬限位），使用位置跟踪（Position Tracking）解决绝对值编码器溢出与测量齿轮比偏移问题，以及拆解 32 位双字 r0482 在 PLC 中读取编码器实时脉冲数。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261129004451921.png">
+<meta property="article:published_time" content="2026-11-28T16:35:00.000Z">
+<meta property="article:modified_time" content="2026-11-28T16:35:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="111报文">
+<meta property="article:tag" content="EPOS">
+<meta property="article:tag" content="S120">
+<meta property="article:tag" content="SINAMICS">
+<meta property="article:tag" content="编码器">
+<meta property="article:tag" content="西门子">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261129004451921.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取",
+  "url": "https://yuqi.im/posts/67e75b6b/",
+  "image": "https://img.zzzg.top/20261129004451921.png",
+  "datePublished": "2026-11-28T16:35:00.000Z",
+  "dateModified": "2026-11-28T16:35:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/67e75b6b/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">80</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">58</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261129004451921.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-28T16:35:00.000Z" title="更新于 2026-11-29 00:35:00">2026-11-29</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-29 00:35:00&quot;}" hidden></div><p>在多轴定位、旋转分度台或长行程直线输送应用中，仅仅让 SINAMICS S120 跑起速度环远远不够。工程师往往需要直接在驱动器内部启用 <strong>EPOS 基本定位功能（标准 111 报文）</strong>，并解决<strong>绝对值编码器超量程溢出/非整数测量齿轮比漂移</strong>，或在 PLC 中<strong>直接读取编码器实时脉冲数</strong>。本文基于西门子官方技术资料，将这三大进阶专题整合为一份完整的实操参考手册。</p>
+<h1 id="标准-111-报文与-EPOS-基本定位功能">标准 111 报文与 EPOS 基本定位功能</h1>
+<p>无论是用于多轴系统的 DC/AC 装置还是单轴 AC/AC 装置，只要 S120 固件版本 ≥ <code>V2.6.1</code>，均可通过西门子标准 <strong>111 报文</strong> 实现内置基本定位器（Basic Positioner，简称 EPOS），涵盖五大核心模式：</p>
+<ul>
+<li><strong>点动（JOG）</strong>：速度模式 / 增量位置模式手动微调；</li>
+<li><strong>回零（Homing / Reference）</strong>：直接设参、主动回零、被动动态回零与绝对值编码器校准；</li>
+<li><strong>手动设定值输入（MDI）</strong>：上位机实时下发目标位置、速度与加减速度；</li>
+<li><strong>程序步（Traversing Blocks）</strong>：驱动内预存最多 64 个定位/等待/跳转/夹紧任务步；</li>
+<li><strong>限位（Limits）</strong>：软限位、硬限位以及最大速度/加减速/加加速度（Jerk）限制。</li>
+</ul>
+<h2 id="激活基本定位与配置-111-报文">激活基本定位与配置 111 报文</h2>
+<p>激活基本定位必须在项目<strong>离线状态</strong>下完成：</p>
+<ol>
+<li>在 STARTER 中进入 <code>Configuration -&gt; Configure DDS</code>，勾选激活 <strong>Basic positioner（基本定位）</strong>。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004446578.png" alt="离线激活基本定位功能"></p>
+<ol start="2">
+<li>在报文选择界面中选用 <strong>SIEMENS telegram 111, PZD-12/12</strong>。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004449059.png" alt="选择标准 111 报文"></p>
+<ol start="3">
+<li>核对 111 报文 PZD 结构，并将驱动报文配置传输到硬件组态（<code>Transfer to HW Config</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004451921.png" alt="查看 111 报文结构并传输到硬件组态"></p>
+<ol start="4">
+<li>下载并在线连接驱动器，读取参数 <code>r0108.3 = 1</code>、<code>r0108.4 = 1</code> 表示基本定位功能已激活，此时项目树下会出现 <code>Technology -&gt; Basic positioner</code> 与 <code>Position controller</code>。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004454680.png" alt="基本定位激活后的导航树与 r0108 状态"></p>
+<h3 id="西门子标准-111-报文结构速查">西门子标准 111 报文结构速查</h3>
+<table>
+<thead>
+<tr>
+<th>过程数据字</th>
+<th>PLC → DRIVE（控制/设定）</th>
+<th>驱动内部互联参数</th>
+<th>DRIVE → PLC（状态/反馈）</th>
+<th>驱动内部互联参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PZD1</code></td>
+<td><code>STW1</code>（控制字 1）</td>
+<td><code>r2090</code></td>
+<td><code>ZSW1</code>（状态字 1）</td>
+<td><code>p2051[0] = r2089[0]</code></td>
+</tr>
+<tr>
+<td><code>PZD2</code></td>
+<td><code>POS_STW1</code>（定位控制字 1）</td>
+<td><code>r2091</code></td>
+<td><code>POS_ZSW1</code>（定位状态字 1）</td>
+<td><code>p2051[1] = r2089[3]</code></td>
+</tr>
+<tr>
+<td><code>PZD3</code></td>
+<td><code>POS_STW2</code>（定位控制字 2）</td>
+<td><code>r2092</code></td>
+<td><code>POS_ZSW2</code>（定位状态字 2）</td>
+<td><code>p2051[2] = r2089[4]</code></td>
+</tr>
+<tr>
+<td><code>PZD4</code></td>
+<td><code>STW2</code>（控制字 2）</td>
+<td><code>r2093</code></td>
+<td><code>ZSW2</code>（状态字 2）</td>
+<td><code>p2051[3] = r2089[1]</code></td>
+</tr>
+<tr>
+<td><code>PZD5</code></td>
+<td><code>OVERRIDE</code>（速度倍率）</td>
+<td><code>p2646 = r2050[4]</code></td>
+<td><code>MELDW</code>（状态消息字）</td>
+<td><code>p2051[4] = r2089[2]</code></td>
+</tr>
+<tr>
+<td><code>PZD6 ~ 7</code></td>
+<td><code>MDI_TARPOS</code>（目标位置，32 位）</td>
+<td><code>p2642 = r2060[5]</code></td>
+<td><code>XIST_A</code>（实际位置 LU，32 位）</td>
+<td><code>p2061[5] = r2521</code></td>
+</tr>
+<tr>
+<td><code>PZD8 ~ 9</code></td>
+<td><code>MDI_VELOCITY</code>（目标速度，32 位）</td>
+<td><code>p2643 = r2060[7]</code></td>
+<td><code>NIST_B</code>（实际转速，32 位）</td>
+<td><code>p2061[7] = r0063[0]</code></td>
+</tr>
+<tr>
+<td><code>PZD10</code></td>
+<td><code>MDI_ACC</code>（加速度倍率）</td>
+<td><code>p2644 = r2050[9]</code></td>
+<td><code>FAULT_CODE</code>（当前故障码）</td>
+<td><code>p2051[9] = r2131</code></td>
+</tr>
+<tr>
+<td><code>PZD11</code></td>
+<td><code>MDI_DEC</code>（减速度倍率）</td>
+<td><code>p2645 = r2050[10]</code></td>
+<td><code>WARN_CODE</code>（当前报警码）</td>
+<td><code>p2051[10] = r2132</code></td>
+</tr>
+<tr>
+<td><code>PZD12</code></td>
+<td>自由连接（User）</td>
+<td>自由互联</td>
+<td>自由连接（User）</td>
+<td>自由互联</td>
+</tr>
+</tbody>
+</table>
+<h2 id="点动（JOG）控制">点动（JOG）控制</h2>
+<p>EPOS 点动支持两种方式：<strong>速度模式</strong>（<code>travel endless</code>，按下即跑、松开即停）和<strong>增量位置模式</strong>（<code>travel incremental</code>，按下保持运行至设定增量后自动停止）。</p>
+<p><img src="https://img.zzzg.top/20261129004458167.png" alt="JOG 点动参数配置与 111 报文互联"></p>
+<p>执行顺序：</p>
+<ol>
+<li>设置点动 1 / 点动 2 的速度 <code>p2585</code> / <code>p2586</code> 及增量位置 <code>p2587</code> / <code>p2588</code>。</li>
+<li>确保速度倍率 <code>OVERRIDE</code>（<code>p2646 = r2050[4]</code>）<strong>不为 0</strong>（<code>4000 hex = 100%</code>），否则轴不会移动。</li>
+<li>设置点动模式 <code>p2591 = r2092.5</code>（<code>0</code> = 速度模式，<code>1</code> = 位置模式）。</li>
+<li>激活运行使能 <code>p0840 = r2090.0</code>（上升沿并保持为 <code>1</code>）。</li>
+<li>触发点动 1/2 命令 <code>p2589 = r2090.8</code> 或 <code>p2590 = r2090.9</code>。</li>
+</ol>
+<h2 id="回零（Homing-Reference）">回零（Homing / Reference）</h2>
+<p>增量式编码器每次上电后必须重新回零；绝对值编码器只需在初装时做一次<strong>编码器校准</strong>即可断电记忆。</p>
+<h3 id="方式-1：直接设置参考点（Set-Reference）">方式 1：直接设置参考点（Set_Reference）</h3>
+<p>适用于无原点开关且无需搜索零脉冲的场合，可直接将当前位置赋值为 <code>p2599</code>。</p>
+<p><img src="https://img.zzzg.top/20261129004500555.png" alt="直接设置参考点参数配置"></p>
+<p>执行顺序：设定参考点坐标 <code>p2599</code>（如 <code>0</code>）→ 激活回零命令 <code>p2595 = r2090.11</code> → 触发“设置参考点”命令 <code>p2596 = r2092.1</code>（上升沿），实际位置 <code>r2521</code> 立即置为 <code>p2599</code>。</p>
+<h3 id="方式-2：增量式编码器主动回零（Active-Homing）">方式 2：增量式编码器主动回零（Active Homing）</h3>
+<ol>
+<li><strong>接近开关（CAM）+ 编码器零标志位（Zero Mark）</strong>：
+<ul>
+<li><code>p2597 = r2092.8</code> 置 <code>0</code>（主动回零），<code>p2604 = r2092.9</code> 设定寻零方向（<code>0</code> 正向，<code>1</code> 反向）。</li>
+<li>轴以 <code>p2605</code> 加速寻找 CAM 信号（<code>p2612 = r2092.2</code>），触发上升沿后减速停机并反向以 <code>p2608</code> 离开 CAM（下降沿），捕获首个零脉冲后以 <code>p2611</code> 走完偏移量 <code>p2600</code> 停在参考点并置为 <code>p2599</code>。</li>
+<li><code>p2613</code> / <code>p2614</code> 为正反向寻零换向允许开关，用于避免撞限位时直接报 <code>F07490</code> / <code>F07499</code>。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004503121.png" alt="主动回零：接近开关 + 编码器零脉冲配置"></p>
+<ol start="2">
+<li><strong>仅编码器零标志位（Zero Mark）</strong>：无需接近开关，启动后直接按 <code>p2604</code> 方向以速度 <code>p2608</code> 搜索零脉冲，随后以 <code>p2611</code> 运行偏移 <code>p2600</code> 停止。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004506145.png" alt="主动回零：仅编码器零标志位配置"></p>
+<ol start="3">
+<li><strong>外部零标志位（External Zero Mark）</strong>：流程与内部零脉冲一致，仅需在 <code>p0495</code> 中指定外部零脉冲输入源。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004509253.png" alt="主动回零：外部零标志位配置"></p>
+<h3 id="方式-3：绝对值编码器校准">方式 3：绝对值编码器校准</h3>
+<p>在界面中点击校准按钮或直接将专家参数 <strong><code>p2507 = 2</code></strong>，系统自动将当前位置设为 <code>p2599</code> 并将偏移量永久保存至驱动器（建议随后执行 <code>Copy RAM to ROM</code>）。</p>
+<p><img src="https://img.zzzg.top/20261129004512806.png" alt="绝对值编码器校准界面"></p>
+<h3 id="方式-4：被动回零-动态回零（Passive-Homing）">方式 4：被动回零 / 动态回零（Passive Homing）</h3>
+<p>适用于轴在 JOG / MDI / 程序步运行过程中，经过快速 I/O 传感器（<code>p0488</code> / <code>p0489</code>）时动态清零坐标而不中断运行。</p>
+<p><img src="https://img.zzzg.top/20261129004515084.png" alt="被动回零（动态回零）参数配置"></p>
+<p>关键要点：</p>
+<ul>
+<li><code>p2597 = r2092.8</code> 置 <code>1</code> 选择被动回零；<code>p2510 = r2092.10</code> 选择快速 I/O 通道，<code>p2511 = r2092.11</code> 选择触发沿（<code>0</code> 上升沿，<code>1</code> 下降沿）。</li>
+<li><code>p2601</code> / <code>p2602</code> 为偏差监控窗口：偏差 <code>&lt; p2601</code> 不修正；<code>&gt; p2602</code> 不修正并报 <code>A07489</code>；介于两者之间则修正归零；均设为 <code>0</code> 关闭监控。</li>
+<li><code>p2603 = 0</code> 时归零后重新按原设定走完全程；<code>p2603 = 1</code> 时仅走完剩余位置。</li>
+</ul>
+<h2 id="手动数据输入（MDI）定位">手动数据输入（MDI）定位</h2>
+<p>MDI 允许 PLC 实时下发位置（<code>p2642</code>）、速度（<code>p2643</code>）及加减速度倍率（<code>p2644</code> / <code>p2645</code>），分为<strong>位置模式</strong>（<code>p2653 = 0</code>，含绝对定位 <code>p2648 = 1</code> 与相对定位 <code>p2648 = 0</code>）和<strong>速度模式</strong>（<code>p2653 = 1</code>，需通过 <code>p2651</code>/<code>p2652</code> 选定单向方向）。</p>
+<p><img src="https://img.zzzg.top/20261129004518900.png" alt="MDI 模式核心控制位与参数映射"></p>
+<p>标准启动时序：</p>
+<ol>
+<li>释放停止位：<code>p2640 = r2090.5 = 1</code>（不激活停止命令）、<code>p2641 = r2090.4 = 1</code>（不拒绝任务）。</li>
+<li>选择模式：<code>p2653 = r2091.14</code>（位置/速度）、<code>p2648 = r2091.8</code>（绝对/相对）。</li>
+<li>选择传输方式：<code>p2649 = r2091.12</code>（<code>1</code> 连续传输，<code>0</code> 单步上升沿触发 <code>p2650 = r2090.6</code>；<strong>注意：相对定位不支持连续传输</strong>）。</li>
+<li>写入速度倍率 <code>OVERRIDE</code>、加速度 <code>p2644</code>、减速度 <code>p2645</code>、目标位置 <code>p2642</code> 与目标速度 <code>p2643</code>。</li>
+<li>置位运行使能 <code>p0840 = r2090.0 = 1</code>，激活 MDI <code>p2647 = r2091.15 = 1</code>（单步模式再给 <code>p2650</code> 上升沿）。</li>
+</ol>
+<h2 id="程序步（Traversing-Blocks）与固定挡块夹紧（Fixed-Endstop）">程序步（Traversing Blocks）与固定挡块夹紧（Fixed Endstop）</h2>
+<p>S120 内置最多 <strong>64 个程序步</strong>，通过 <code>p2625 ~ p2630</code> 选择起始步号，由 <code>p2631 = r2090.6</code> 上升沿触发执行。</p>
+<p><img src="https://img.zzzg.top/20261129004521815.png" alt="Traversing Blocks 控制信号配置"></p>
+<p><img src="https://img.zzzg.top/20261129004524938.png" alt="64 步程序步编辑表"></p>
+<p>核心字段含义：</p>
+<ul>
+<li><strong>任务号 <code>p2616</code></strong>：按序号执行，<code>-1</code> 表示无效。</li>
+<li><strong>任务类型 <code>p2621</code></strong>：支持 9 种任务——<code>POSITIONING</code>（定位）、<code>FIXED ENDSTOP</code>（夹紧挡块）、<code>ENDLESS_POS</code> / <code>ENDLESS_NEG</code>（正/反向持续运行）、<code>WAIT</code>（等待 <code>p2622</code> ms）、<code>GOTO</code>（跳转至 <code>p2622</code> 步）、<code>SET_O</code> / <code>RESET_O</code>（置位/复位内部输出 <code>r2683.10</code> &amp; <code>r2683.11</code>）、<code>JERK</code>（激活/取消加加速度限制）。</li>
+<li><strong>步结束方式 <code>p2623[x].4~6</code></strong>：<code>END</code>（停机）、<code>CONTINUE_WITH_STOP</code>（停稳再下一步）、<code>CONTINUE_FLYING</code>（不停机飞跃衔接）、<code>CONTINUE_EXTERNAL</code> / <code>_WAIT</code> / <code>_ALARM</code>（通过外部信号 <code>p2633</code> 或测量输入切步）。</li>
+<li><strong>跳过步 <code>p2623[x].0</code>（Hide）</strong>：勾选后跳过该步，若直接选中被隐藏的步会报 <code>A07462</code>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129004528152.png" alt="SET_O / RESET_O 内部输出配置"></p>
+<p><img src="https://img.zzzg.top/20261129004530390.png" alt="外部切步信号与测量输入配置"></p>
+<h3 id="Fixed-Endstop（运行至固定挡块-夹紧工件）">Fixed Endstop（运行至固定挡块/夹紧工件）</h3>
+<p>当任务类型选为 <code>FIXED_ENDSTOP</code> 时，驱动器按 <code>p2622</code> 设定的夹紧力矩/力（旋转轴单位 <code>0.01 Nm</code>，直线轴单位 <code>1 N</code>）向目标位置 <code>p2617</code> 推进：</p>
+<ul>
+<li>当实际位置与设定位置跟随误差超过 <code>p2634</code> 时，判定到达固定挡块（<code>r2526.4 = 1</code>）；</li>
+<li>若到达 <code>p2617</code> 仍未碰到挡块，报 <code>F07485</code>（未到达固定挡块）与 <code>F07490</code>；</li>
+<li>夹紧后若实际位置波动超出监控窗口 <code>p2635</code>，退出夹紧状态并报 <code>F07484</code>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129004532600.png" alt="Fixed Endstop 夹紧参数配置"></p>
+<p><img src="https://img.zzzg.top/20261129004535543.png" alt="Fixed Endstop 夹紧过程时序与监控窗口"></p>
+<h2 id="软-硬限位与动态限制（Limits）">软/硬限位与动态限制（Limits）</h2>
+<ul>
+<li><strong>软限位</strong>：必须在<strong>禁止模态轴</strong>且<strong>已回零</strong>（<code>r2684.11 = 1</code>）后激活（<code>p2582 = r2092.14</code>），触发后停机并报 <code>A07479</code> / <code>A07480</code>，可反向点动退出。</li>
+<li><strong>硬限位</strong>：<code>p2568 = r2092.15</code> 激活，正反向限位输入 <code>p2570</code> / <code>p2569</code> 为<strong>低电平有效</strong>（常闭触点），触发后停机报 <code>F07490</code> / <code>F07492</code>，复位后反向点动退出。</li>
+<li><strong>动态限制</strong>：可通过 <code>p2571</code>（最大速度）、<code>p2572</code>（最大加速度）、<code>p2573</code>（最大减速度）、<code>p2574</code>（最大加加速度 Jerk）及 <code>p2575</code>（激活 Jerk 限制）约束轴的运动包络。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129004538049.png" alt="软限位与硬限位参数配置"></p>
+<p><img src="https://img.zzzg.top/20261129004540407.png" alt="最大速度、加减速与加加速度限制配置"></p>
+<h1 id="位置跟踪功能（Position-Tracking）解决绝对值编码器溢出">位置跟踪功能（Position Tracking）解决绝对值编码器溢出</h1>
+<h2 id="问题背景：单向溢出与测量齿轮比偏移">问题背景：单向溢出与测量齿轮比偏移</h2>
+<ol>
+<li><strong>量程溢出问题</strong>：即便使用多圈绝对值编码器（如 4096 圈），其物理圈数依然有限。若负载单向长距离运行超出物理量程，编码器返回值会回零溢出，且断电重启后驱动器默认不保存溢出次数，导致 <code>r0483</code> 与负载实际位置失配。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004542739.png" alt="绝对值编码器单向运行溢出示意图"></p>
+<ol start="2">
+<li><strong>测量齿轮比偏移问题</strong>：当编码器通过测量齿轮（如 <code>1:3</code> 齿比）接入负载且编码器为 8 圈绝对值时，每次编码器满 8 圈溢出都会在负载侧产生 <code>1/3</code> 圈的相位偏移，溢出后实际位置将彻底错乱。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004544734.png" alt="1:3 测量齿轮结构示意图"></p>
+<p><img src="https://img.zzzg.top/20261129004546663.png" alt="使用测量齿轮时编码器溢出引起的位置偏移"></p>
+<h2 id="位置跟踪原理与参数配置">位置跟踪原理与参数配置</h2>
+<p>激活 <strong>Position Tracking（<code>p0411.0 = 1</code>）</strong> 后，S120 会将编码器溢出次数实时保存在<strong>断电保持数据区</strong>中，重新上电后自动结合当前编码器值与溢出次数还原出负载真实位置 <code>r0483</code>（需激活编码器控制字 <code>Gn_STW.13</code> 才能在 <code>r0483</code> 中查看绝对值位置）。</p>
+<p><img src="https://img.zzzg.top/20261129004548936.png" alt="测量齿轮与多编码器参数映射关系"></p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th><code>r0483</code>（32 位无符号绝对位置）数据构成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未激活（<code>p0411.0 = 0</code>）</td>
+<td><code>p0408</code>（每转脉冲数） + <code>p0419</code>（细分数） + <code>p0421</code>（物理多圈数）</td>
+</tr>
+<tr>
+<td>已激活（<code>p0411.0 = 1</code>）</td>
+<td><code>p0408</code> + <code>p0419</code> + <strong><code>p0412</code>（虚拟多圈数）</strong> + <strong><code>p0433 / p0432</code>（测量齿轮比）</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="场景-A：扩展绝对值编码器测量范围">场景 A：扩展绝对值编码器测量范围</h3>
+<p>在 STARTER 的 <code>Config DDS -&gt; Encoder -&gt; Details</code> 中勾选激活 <code>Measuring gear position tracking</code>，并在 <code>Virtual multiturn resolution</code>（<code>p0412</code>）中设置大于实际物理圈数 <code>p0421</code> 的虚拟圈数（例如 <code>600</code>）：</p>
+<p><img src="https://img.zzzg.top/20261129004551179.png" alt="激活位置跟踪并设置虚拟圈数 p0412"></p>
+<p>也可在线通过 Expert List 直接修改参数：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">p0010 = 4      // 进入编码器调试模式</span><br><span class="line">p0411.0 = 1    // 激活位置跟踪功能（Position Tracking）</span><br><span class="line">p0412 = 600    // 按现场总行程需求设定虚拟圈数</span><br><span class="line">p0010 = 0      // 返回就绪状态，随后执行 Copy RAM to ROM</span><br></pre></td></tr></table></figure>
+<h3 id="场景-B：搭配测量齿轮消除溢出偏移">场景 B：搭配测量齿轮消除溢出偏移</h3>
+<p>在上述 <code>1:3</code> 测量齿轮 + 8 圈编码器案例中，填写测量齿轮比 <code>p0433 / p0432 = 3 / 1</code> 并激活位置跟踪（<code>p0412 = 8</code>）：</p>
+<p><img src="https://img.zzzg.top/20261129004553396.png" alt="配置测量齿轮比 p0433/p0432 并激活位置跟踪"></p>
+<p>激活后，即便编码器发生多次物理溢出，<code>r0483</code>（<code>Gn_XIST2</code>）仍能连续、单调、准确地反映负载实际位置：</p>
+<p><img src="https://img.zzzg.top/20261129004555613.png" alt="激活位置跟踪后 r0483 连续无跳变的位置曲线"></p>
+<h1 id="在-PLC-中读取-S120-编码器实际脉冲数（r0482-拆解）">在 PLC 中读取 S120 编码器实际脉冲数（<code>r0482</code> 拆解）</h1>
+<p>若未启用 EPOS（无法使用 <code>r2521</code> 的 LU 位置值），或需要在 PLC 中直接读取编码器原始脉冲增量，可将参数 <strong><code>r0482</code></strong>（编码器实际增量值，32 位双字）通过过程数据传送给 PLC 并按位拆解。</p>
+<h2 id="r0482-的-32-位双字结构"><code>r0482</code> 的 32 位双字结构</h2>
+<p><code>r0482</code> 从低位到高位由三段拼接而成：</p>
+<ul>
+<li><strong><code>bit 0 ~ bit (n-1)</code></strong>：脉冲细分补全码（两个物理脉冲之间的细分位置），位数 <code>n</code> 由 <strong><code>p0418</code></strong>（<code>Fine resolution Gn_XIST1</code>）决定；</li>
+<li><strong><code>bit n ~ bit (n+m-1)</code></strong>：编码器单圈内的整数脉冲计数，位数 <code>m</code> 为 <strong><code>p0408</code></strong>（每转脉冲数）对应的二进制位数（例如 <code>p0408 = 2048 = 2^11</code>，则 <code>m = 11</code>）；</li>
+<li><strong><code>bit (n+m) ~ bit 31</code></strong>：当前实际累计转数（每满一圈由整脉冲数向上进位）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129004557749.png" alt="r0482 32 位双字按 p0418 与 p0408 拆解示意图"></p>
+<h2 id="PLC-通讯互联与位运算拆解示例">PLC 通讯互联与位运算拆解示例</h2>
+<ol>
+<li><strong>驱动侧报文互联</strong>：在通讯发送字（PZD）中将 <code>r0482[0]</code>（双字）映射给 PLC（例如映射到 <code>PID256</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004559825.png" alt="将 r0482[0] 映射到通讯发送报文"></p>
+<ol start="2">
+<li><strong>PLC 侧位运算拆解</strong>（以 <code>p0408 = 2048</code>、<code>p0418 = 11</code> 为例）：
+<ul>
+<li><strong>实际整脉冲数</strong> = 将 <code>PID256</code> <strong>右移 <code>11</code> 位</strong>（<code>SHR_DW</code> / <code>SHR</code> 移动 <code>n = p0418</code> 位）；</li>
+<li><strong>脉冲细分补全码</strong> = 将 <code>PID256</code> 与掩码 <strong><code>16#0000_07FF</code></strong>（低 11 位全为 1）按位与（<code>WAND_DW</code>）。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129004602417.png" alt="PLC 拆解 r0482 整脉冲数与细分值的梯形图示例"></p>
+<blockquote>
+<p><strong>关键注意事项</strong>：<code>r0482</code> 为增量式位置计数器，<strong>不具备断电保持功能</strong>，无论搭配增量式还是绝对值编码器，驱动器每次断电重启后 <code>r0482</code> 都会清零，因此它仅反映上电后的相对脉冲位移，不能直接作为断电记忆的绝对坐标使用（绝对位置需使用 <code>r0483</code> 或 EPOS 的 <code>r2521</code>）。</p>
+</blockquote>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/67e75b6b/">https://yuqi.im/posts/67e75b6b/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/SINAMICS/">SINAMICS</a><a class="post-meta__tags" href="/tags/%E8%A5%BF%E9%97%A8%E5%AD%90/">西门子</a><a class="post-meta__tags" href="/tags/S120/">S120</a><a class="post-meta__tags" href="/tags/EPOS/">EPOS</a><a class="post-meta__tags" href="/tags/111%E6%8A%A5%E6%96%87/">111报文</a><a class="post-meta__tags" href="/tags/%E7%BC%96%E7%A0%81%E5%99%A8/">编码器</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261129004451921.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/posts/3e1b6037/" title="西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南"><img class="cover" src="https://img.zzzg.top/20261129004344072.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南</div></div><div class="info-2"><div class="info-item-1">详细记录使用 TIA Portal Startdrive V16 调试西门子 SINAMICS S120（CU320-2 PN + SLM + 双电机模块 DMM）的完整工程步骤，涵盖 DRIVE-CLiQ 拓扑自动检测、非 DRIVE-CLiQ 电机与 SMC20 编码器组态、静态测量、磁极位置校准（p431）、旋转测量、一键优化及控制面板试车。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/3e1b6037/" title="西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南"><img class="cover" src="https://img.zzzg.top/20261129004344072.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南</div></div><div class="info-2"><div class="info-item-1">详细记录使用 TIA Portal Startdrive V16 调试西门子 SINAMICS S120（CU320-2 PN + SLM + 双电机模块 DMM）的完整工程步骤，涵盖 DRIVE-CLiQ 拓扑自动检测、非 DRIVE-CLiQ 电机与 SMC20 编码器组态、静态测量、磁极位置校准（p431）、旋转测量、一键优化及控制面板试车。</div></div></div></a><a class="pagination-related" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"><img class="cover" src="https://img.zzzg.top/20261129004255809.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南</div></div><div class="info-2"><div class="info-item-1">系统整理西门子 SINAMICS G120 变频器在现场进阶调试与运维中的核心技能，涵盖电机抱闸防溜钩参数配置、能耗制动电阻选型与激活、无编码器/带编码器矢量控制（SLVC/VC）静态识别与动态优化，以及 A01699、F07901/F07903、A07409、F01649/F30600、A08526/A01796、A07991 等常见报警排障方案。</div></div></div></a><a class="pagination-related" href="/posts/b6a6e4a8/" title="西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置"><img class="cover" src="https://img.zzzg.top/20261129002148342.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置</div></div><div class="info-2"><div class="info-item-1">汇总西门子 SINAMICS V90 PN 伺服在 EPOS 基本定位模式下的全套回零方法（增量主动回零、绝对值编码器 V-ASSISTANT/BOP/FB287/FB38000 校准、直接设零）以及硬件限位（驱动器侧/PLC侧）与回零开关接线要点。</div></div></div></a><a class="pagination-related" href="/posts/db238e4c/" title="S120伺服断开STO会掉位置的解决方法"><img class="cover" src="https://img.zzzg.top/20250718123601682.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-07-18</div><div class="info-item-2">S120伺服断开STO会掉位置的解决方法</div></div><div class="info-2"><div class="info-item-1">针对SINAMICS S120伺服系统在STO触发后位置丢失问题的完整解决策略，包含参数配置、硬件选型和备份电源方案。</div></div></div></a><a class="pagination-related" href="/posts/1100b7db/" title="西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）"><img class="cover" src="https://img.zzzg.top/20261129002038234.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）</div></div><div class="info-2"><div class="info-item-1">详细讲解西门子 S7-1200/1500 PLC 通过 PROFINET 与 111 报文调用标准功能块 SINA_POS（FB284）控制 SINAMICS V90 PN 伺服实现基本定位（EPOS）的完整配置步骤、管脚详解、8 种运行模式时序及模式切换规则。</div></div></div></a><a class="pagination-related" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"><img class="cover" src="https://img.zzzg.top/20261129004604365.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战</div></div><div class="info-2"><div class="info-item-1">系统梳理伺服驱动器与矢量变频器中速度环比例增益、速度环积分时间常数、位置环比例增益及加速度前馈的整定原则，结合控制模型公式、SINAMICS 参数速查表，以及真实的 TRACE 与示波器优化前后波形对比，帮助现场快速消除减速超调、低速爬行与振荡问题。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">80</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">58</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%87%E5%87%86-111-%E6%8A%A5%E6%96%87%E4%B8%8E-EPOS-%E5%9F%BA%E6%9C%AC%E5%AE%9A%E4%BD%8D%E5%8A%9F%E8%83%BD"><span class="toc-text">标准 111 报文与 EPOS 基本定位功能</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BF%80%E6%B4%BB%E5%9F%BA%E6%9C%AC%E5%AE%9A%E4%BD%8D%E4%B8%8E%E9%85%8D%E7%BD%AE-111-%E6%8A%A5%E6%96%87"><span class="toc-text">激活基本定位与配置 111 报文</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A5%BF%E9%97%A8%E5%AD%90%E6%A0%87%E5%87%86-111-%E6%8A%A5%E6%96%87%E7%BB%93%E6%9E%84%E9%80%9F%E6%9F%A5"><span class="toc-text">西门子标准 111 报文结构速查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%82%B9%E5%8A%A8%EF%BC%88JOG%EF%BC%89%E6%8E%A7%E5%88%B6"><span class="toc-text">点动（JOG）控制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9E%E9%9B%B6%EF%BC%88Homing-Reference%EF%BC%89"><span class="toc-text">回零（Homing &#x2F; Reference）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F-1%EF%BC%9A%E7%9B%B4%E6%8E%A5%E8%AE%BE%E7%BD%AE%E5%8F%82%E8%80%83%E7%82%B9%EF%BC%88Set-Reference%EF%BC%89"><span class="toc-text">方式 1：直接设置参考点（Set_Reference）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F-2%EF%BC%9A%E5%A2%9E%E9%87%8F%E5%BC%8F%E7%BC%96%E7%A0%81%E5%99%A8%E4%B8%BB%E5%8A%A8%E5%9B%9E%E9%9B%B6%EF%BC%88Active-Homing%EF%BC%89"><span class="toc-text">方式 2：增量式编码器主动回零（Active Homing）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F-3%EF%BC%9A%E7%BB%9D%E5%AF%B9%E5%80%BC%E7%BC%96%E7%A0%81%E5%99%A8%E6%A0%A1%E5%87%86"><span class="toc-text">方式 3：绝对值编码器校准</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F-4%EF%BC%9A%E8%A2%AB%E5%8A%A8%E5%9B%9E%E9%9B%B6-%E5%8A%A8%E6%80%81%E5%9B%9E%E9%9B%B6%EF%BC%88Passive-Homing%EF%BC%89"><span class="toc-text">方式 4：被动回零 &#x2F; 动态回零（Passive Homing）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%8B%E5%8A%A8%E6%95%B0%E6%8D%AE%E8%BE%93%E5%85%A5%EF%BC%88MDI%EF%BC%89%E5%AE%9A%E4%BD%8D"><span class="toc-text">手动数据输入（MDI）定位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A8%8B%E5%BA%8F%E6%AD%A5%EF%BC%88Traversing-Blocks%EF%BC%89%E4%B8%8E%E5%9B%BA%E5%AE%9A%E6%8C%A1%E5%9D%97%E5%A4%B9%E7%B4%A7%EF%BC%88Fixed-Endstop%EF%BC%89"><span class="toc-text">程序步（Traversing Blocks）与固定挡块夹紧（Fixed Endstop）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Fixed-Endstop%EF%BC%88%E8%BF%90%E8%A1%8C%E8%87%B3%E5%9B%BA%E5%AE%9A%E6%8C%A1%E5%9D%97-%E5%A4%B9%E7%B4%A7%E5%B7%A5%E4%BB%B6%EF%BC%89"><span class="toc-text">Fixed Endstop（运行至固定挡块&#x2F;夹紧工件）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF-%E7%A1%AC%E9%99%90%E4%BD%8D%E4%B8%8E%E5%8A%A8%E6%80%81%E9%99%90%E5%88%B6%EF%BC%88Limits%EF%BC%89"><span class="toc-text">软&#x2F;硬限位与动态限制（Limits）</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BD%8D%E7%BD%AE%E8%B7%9F%E8%B8%AA%E5%8A%9F%E8%83%BD%EF%BC%88Position-Tracking%EF%BC%89%E8%A7%A3%E5%86%B3%E7%BB%9D%E5%AF%B9%E5%80%BC%E7%BC%96%E7%A0%81%E5%99%A8%E6%BA%A2%E5%87%BA"><span class="toc-text">位置跟踪功能（Position Tracking）解决绝对值编码器溢出</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AE%E9%A2%98%E8%83%8C%E6%99%AF%EF%BC%9A%E5%8D%95%E5%90%91%E6%BA%A2%E5%87%BA%E4%B8%8E%E6%B5%8B%E9%87%8F%E9%BD%BF%E8%BD%AE%E6%AF%94%E5%81%8F%E7%A7%BB"><span class="toc-text">问题背景：单向溢出与测量齿轮比偏移</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%8D%E7%BD%AE%E8%B7%9F%E8%B8%AA%E5%8E%9F%E7%90%86%E4%B8%8E%E5%8F%82%E6%95%B0%E9%85%8D%E7%BD%AE"><span class="toc-text">位置跟踪原理与参数配置</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF-A%EF%BC%9A%E6%89%A9%E5%B1%95%E7%BB%9D%E5%AF%B9%E5%80%BC%E7%BC%96%E7%A0%81%E5%99%A8%E6%B5%8B%E9%87%8F%E8%8C%83%E5%9B%B4"><span class="toc-text">场景 A：扩展绝对值编码器测量范围</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%BA%E6%99%AF-B%EF%BC%9A%E6%90%AD%E9%85%8D%E6%B5%8B%E9%87%8F%E9%BD%BF%E8%BD%AE%E6%B6%88%E9%99%A4%E6%BA%A2%E5%87%BA%E5%81%8F%E7%A7%BB"><span class="toc-text">场景 B：搭配测量齿轮消除溢出偏移</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9C%A8-PLC-%E4%B8%AD%E8%AF%BB%E5%8F%96-S120-%E7%BC%96%E7%A0%81%E5%99%A8%E5%AE%9E%E9%99%85%E8%84%89%E5%86%B2%E6%95%B0%EF%BC%88r0482-%E6%8B%86%E8%A7%A3%EF%BC%89"><span class="toc-text">在 PLC 中读取 S120 编码器实际脉冲数（r0482 拆解）</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#r0482-%E7%9A%84-32-%E4%BD%8D%E5%8F%8C%E5%AD%97%E7%BB%93%E6%9E%84"><span class="toc-text">r0482 的 32 位双字结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PLC-%E9%80%9A%E8%AE%AF%E4%BA%92%E8%81%94%E4%B8%8E%E4%BD%8D%E8%BF%90%E7%AE%97%E6%8B%86%E8%A7%A3%E7%A4%BA%E4%BE%8B"><span class="toc-text">PLC 通讯互联与位运算拆解示例</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"><img src="https://img.zzzg.top/20261129004604365.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"/></a><div class="content"><a class="title" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战">伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战</a><time datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"><img src="https://img.zzzg.top/20261129004255809.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"/></a><div class="content"><a class="title" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南">西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南</a><time datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/3e1b6037/" title="西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南"><img src="https://img.zzzg.top/20261129004344072.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南"/></a><div class="content"><a class="title" href="/posts/3e1b6037/" title="西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南">西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南</a><time datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/67e75b6b/" title="西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取"><img src="https://img.zzzg.top/20261129004451921.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取"/></a><div class="content"><a class="title" href="/posts/67e75b6b/" title="西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取">西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取</a><time datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"><img src="https://img.zzzg.top/20261129002210127.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"/></a><div class="content"><a class="title" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门">西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</a><time datetime="2026-11-28T16:15:00.000Z" title="发表于 2026-11-29 00:15:00">2026-11-29</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>
