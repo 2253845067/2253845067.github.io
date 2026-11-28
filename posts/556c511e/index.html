@@ -1,0 +1,466 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="汇总 SEW MOVIDRIVE MDX61B 现场进阶调试三大核心干货：无机械图纸时通过 inc 脉冲实测反推转台真实齿轮比、折算等效负载转动惯量并在 MotionStudio 中自动计算速度环&#x2F;位置环 PID 参数（P200&#x2F;P201&#x2F;P910），以及扩展总线定位 0~8 共 9 种寻参（校零）模式与控制字时序图全解。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解">
+<meta property="og:url" content="https://yuqi.im/posts/556c511e/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="汇总 SEW MOVIDRIVE MDX61B 现场进阶调试三大核心干货：无机械图纸时通过 inc 脉冲实测反推转台真实齿轮比、折算等效负载转动惯量并在 MotionStudio 中自动计算速度环&#x2F;位置环 PID 参数（P200&#x2F;P201&#x2F;P910），以及扩展总线定位 0~8 共 9 种寻参（校零）模式与控制字时序图全解。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261129010444831.png">
+<meta property="article:published_time" content="2026-11-28T16:56:00.000Z">
+<meta property="article:modified_time" content="2026-11-28T16:56:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="MDX61B">
+<meta property="article:tag" content="MOVIDRIVE">
+<meta property="article:tag" content="SEW">
+<meta property="article:tag" content="伺服调试">
+<meta property="article:tag" content="转动惯量">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261129010444831.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解",
+  "url": "https://yuqi.im/posts/556c511e/",
+  "image": "https://img.zzzg.top/20261129010444831.png",
+  "datePublished": "2026-11-28T16:56:00.000Z",
+  "dateModified": "2026-11-28T16:56:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/556c511e/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">83</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">65</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261129010444831.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-28T16:56:00.000Z" title="发表于 2026-11-29 00:56:00">2026-11-29</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-28T16:56:00.000Z" title="更新于 2026-11-29 00:56:00">2026-11-29</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-29 00:56:00&quot;}" hidden></div><p>在 SEW MOVIDRIVE MDX61B 的现场定位调试中，完成基础向导后经常会遇到三个极具代表性的实操难题：</p>
+<ol>
+<li>机械设计图纸缺失或二级传动比不明，不知道转台<strong>真实齿轮比</strong>怎么填；</li>
+<li>转台/移载机惯量很大，速度环与位置环参数不知道按什么<strong>等效转动惯量</strong>计算；</li>
+<li>扩展总线定位（Extended positioning via bus）提供了 <strong>0 ~ 8 共 9 种校零/寻参方式</strong>，不同工况究竟该选哪一种。</li>
+</ol>
+<p>本文把这三块现场高频干货整理成一篇可直接套用的进阶速查指南。</p>
+<h1 id="不知道机械参数时：转台真实齿轮比反推算法">不知道机械参数时：转台真实齿轮比反推算法</h1>
+<p>当现场缺乏减速机/大齿圈完整速比资料时，可以利用 SEW 编码器单圈固定分辨率（通常为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4096</mn><mtext> inc/rev</mtext></mrow><annotation encoding="application/x-tex">4096\ \text{inc/rev}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4096</span><span class="mspace"> </span><span class="mord text"><span class="mord">inc/rev</span></span></span></span></span>），通过“先按 <code>1:1</code> 实测角度脉冲差，再反推齿轮比”的方法快速标定。</p>
+<h2 id="操作步骤与换算公式">操作步骤与换算公式</h2>
+<ol>
+<li>在 MotionStudio 扩展总线定位的 <strong>Calculation of scaling（刻度计算）</strong> 页面中：
+<ul>
+<li>将 <code>Diameter / spindle pitch</code> 单位选为 <strong><code>inc</code></strong>；</li>
+<li>将 <code>Gear ratio</code>、<code>Additional gear ratio</code> 均保持 <strong><code>1.00</code></strong>，下方 <code>Distance numerator / denominator</code> 保持 <strong><code>1 : 1</code></strong>（<strong>注意：此时不要点击 Calculate</strong>）。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010434650.png" alt="刻度计算界面先设为 inc 单位与 1:1 比例"></p>
+<ol start="2">
+<li>手动将转台转到基准 <code>0°</code> 记录当前编码器位置，再精确转动一个已知角度 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span>（例如 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>180</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span> 或受限位约束只能转 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">9</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span>），读取编码器走过的脉冲增量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">\Delta C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span>。</li>
+<li>代入通用反推公式计算总齿轮比 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>（电机单圈脉冲数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext>enc</mtext></msub><mo>=</mo><mn>4096</mn></mrow><annotation encoding="application/x-tex">N_{\text{enc}} = 4096</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">enc</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4096</span></span></span></span>）：</li>
+</ol>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>i</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi>C</mi></mrow><msub><mi>N</mi><mtext>enc</mtext></msub></mfrac><mo>×</mo><mfrac><msup><mn>360</mn><mo>∘</mo></msup><mi>θ</mi></mfrac></mrow><annotation encoding="application/x-tex">i = \frac{\Delta C}{N_{\text{enc}}} \times \frac{360^\circ}{\theta}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">enc</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0371em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3511em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<ul>
+<li><strong>示例 A（转台旋转 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><msup><mn>180</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\theta = 180^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span>）</strong>：实测 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>C</mi><mo>=</mo><mn>648012</mn><mtext> inc</mtext></mrow><annotation encoding="application/x-tex">\Delta C = 648012\ \text{inc}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6679em;"></span><span class="mord">648012</span><span class="mspace"> </span><span class="mord text"><span class="mord">inc</span></span></span></span></span>，则：</li>
+</ul>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>i</mi><mo>=</mo><mfrac><mn>648012</mn><mn>4096</mn></mfrac><mo>×</mo><mfrac><msup><mn>360</mn><mo>∘</mo></msup><msup><mn>180</mn><mo>∘</mo></msup></mfrac><mo>=</mo><mfrac><mn>648012</mn><mn>4096</mn></mfrac><mo>×</mo><mn>2</mn><mo>≈</mo><mn>316.41</mn></mrow><annotation encoding="application/x-tex">i = \frac{648012}{4096} \times \frac{360^\circ}{180^\circ} = \frac{648012}{4096} \times 2 \approx 316.41
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4096</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">648012</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0371em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3511em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6001em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4096</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">648012</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">316.41</span></span></span></span></span></p>
+<ul>
+<li><strong>示例 B（受限位限制仅旋转 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\theta = 90^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">9</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span>）</strong>：实测 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>C</mi><mo>=</mo><mn>324006</mn><mtext> inc</mtext></mrow><annotation encoding="application/x-tex">\Delta C = 324006\ \text{inc}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">Δ</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6679em;"></span><span class="mord">324006</span><span class="mspace"> </span><span class="mord text"><span class="mord">inc</span></span></span></span></span>，则：</li>
+</ul>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>i</mi><mo>=</mo><mfrac><mn>324006</mn><mn>4096</mn></mfrac><mo>×</mo><mfrac><msup><mn>360</mn><mo>∘</mo></msup><msup><mn>90</mn><mo>∘</mo></msup></mfrac><mo>=</mo><mfrac><mn>324006</mn><mn>4096</mn></mfrac><mo>×</mo><mn>4</mn><mo>≈</mo><mn>316.41</mn></mrow><annotation encoding="application/x-tex">i = \frac{324006}{4096} \times \frac{360^\circ}{90^\circ} = \frac{324006}{4096} \times 4 \approx 316.41
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4096</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">324006</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0371em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3511em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6001em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4096</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">324006</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">316.41</span></span></span></span></span></p>
+<ol start="4">
+<li>切回 <strong><code>Rotary axis</code>（旋转轴/转角模式）</strong>，单位设为 <code>1/100 Grad</code>（<code>36000.00</code> 表示 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>360.00</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">360.00^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6741em;"></span><span class="mord">360.0</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span>），将算出的齿轮比填入 <code>Gear ratio</code> 后点击 <strong><code>Calculate</code></strong>，再用激光/标尺实测转台往返角度，微调齿轮比小数位即可达到极高定位精度。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010436774.png" alt="切回 Rotary axis 填入反推齿轮比并点击 Calculate"></p>
+<h1 id="转动惯量折算与速度环-位置环-PID-自动计算">转动惯量折算与速度环/位置环 PID 自动计算</h1>
+<p>MOVIDRIVE B 闭环位置控制中最核心的三个性能参数为：</p>
+<ul>
+<li><strong><code>P200</code>（P gain speed controller）</strong>：速度环比例增益</li>
+<li><strong><code>P201</code>（Time constant n-control）</strong>：速度环积分时间常数</li>
+<li><strong><code>P910</code>（Gain X controller）</strong>：位置环比例增益</li>
+</ul>
+<p>与其纯手工盲调，更标准的做法是在 MotionStudio 的 <strong>Controller optimization（控制器优化）</strong> 中准确输入折算到电机轴的<strong>等效负载转动惯量 <code>Load inertia</code></strong>，让软件先自动算出理论基准 PID，再按现场曲线微调。</p>
+<h2 id="等效负载转动惯量计算公式">等效负载转动惯量计算公式</h2>
+<p>以常见重型旋转分度台（如 CR1000 凸轮/齿轮转台）为例，已知工装+工件总转动惯量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mtext>load</mtext></msub><mtext> </mtext><mo stretchy="false">(</mo><mtext>kg</mtext><mo>⋅</mo><msup><mtext>m</mtext><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">J_{\text{load}}\ (\text{kg}\cdot\text{m}^2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">load</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace"> </span><span class="mopen">(</span><span class="mord text"><span class="mord">kg</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord text"><span class="mord">m</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>、一级总减速比 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>、分度台本体折算惯量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mtext>table</mtext></msub><mtext> </mtext><mo stretchy="false">(</mo><mtext>kg</mtext><mo>⋅</mo><msup><mtext>m</mtext><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">J_{\text{table}}\ (\text{kg}\cdot\text{m}^2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">table</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace"> </span><span class="mopen">(</span><span class="mord text"><span class="mord">kg</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord text"><span class="mord">m</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>，由于 MotionStudio 中 <code>Load inertia</code> 的输入单位是 <strong><code>10e-4 kg·m²</code></strong>，因此折算公式为：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>J</mi><mtext>eq</mtext></msub><mtext> </mtext><mo stretchy="false">[</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mtext> kg</mtext><mo>⋅</mo><msup><mtext>m</mtext><mn>2</mn></msup><mo stretchy="false">]</mo><mo>=</mo><mrow><mo fence="true">(</mo><mfrac><msub><mi>J</mi><mtext>load</mtext></msub><msup><mi>i</mi><mn>2</mn></msup></mfrac><mo>+</mo><msub><mi>J</mi><mtext>table</mtext></msub><mo fence="true">)</mo></mrow><mo>×</mo><mn>10000</mn></mrow><annotation encoding="application/x-tex">J_{\text{eq}}\ [10^{-4}\ \text{kg}\cdot\text{m}^2] = \left( \frac{J_{\text{load}}}{i^2} + J_{\text{table}} \right) \times 10000
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1502em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">eq</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace"> </span><span class="mopen">[</span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">4</span></span></span></span></span></span></span></span></span><span class="mspace"> </span><span class="mord text"><span class="mord">kg</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord text"><span class="mord">m</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">i</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">load</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">table</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10000</span></span></span></span></span></p>
+<p><strong>实算示例</strong>（参考下图选型表：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mtext>load</mtext></msub><mo>=</mo><mn>15810.0</mn><mtext> kg</mtext><mo>⋅</mo><msup><mtext>m</mtext><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">J_{\text{load}} = 15810.0\ \text{kg}\cdot\text{m}^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">load</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">15810.0</span><span class="mspace"> </span><span class="mord text"><span class="mord">kg</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord text"><span class="mord">m</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>，减速比 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>200.0</mn></mrow><annotation encoding="application/x-tex">i = 200.0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">200.0</span></span></span></span>，转台本体惯量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mtext>table</mtext></msub><mo>=</mo><mn>0.0395</mn><mtext> kg</mtext><mo>⋅</mo><msup><mtext>m</mtext><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">J_{\text{table}} = 0.0395\ \text{kg}\cdot\text{m}^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">table</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">0.0395</span><span class="mspace"> </span><span class="mord text"><span class="mord">kg</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord text"><span class="mord">m</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>）：</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>J</mi><mtext>eq</mtext></msub><mo>=</mo><mrow><mo fence="true">(</mo><mfrac><mn>15810.0</mn><msup><mn>200</mn><mn>2</mn></msup></mfrac><mo>+</mo><mn>0.0395</mn><mo fence="true">)</mo></mrow><mo>×</mo><mn>10000</mn><mo>=</mo><mo stretchy="false">(</mo><mn>0.39525</mn><mo>+</mo><mn>0.0395</mn><mo stretchy="false">)</mo><mo>×</mo><mn>10000</mn><mo>≈</mo><mn>4348</mn><mo>≈</mo><mn>4400</mn><mtext> </mtext><mo stretchy="false">[</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mtext> kg</mtext><mo>⋅</mo><msup><mtext>m</mtext><mn>2</mn></msup><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">J_{\text{eq}} = \left( \frac{15810.0}{200^2} + 0.0395 \right) \times 10000 = (0.39525 + 0.0395) \times 10000 \approx 4348 \approx 4400\ [10^{-4}\ \text{kg}\cdot\text{m}^2]
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">eq</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">20</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">15810.0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0.0395</span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.39525</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.0395</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">10000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4348</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord">4400</span><span class="mspace"> </span><span class="mopen">[</span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">4</span></span></span></span></span></span></span></span></span><span class="mspace"> </span><span class="mord text"><span class="mord">kg</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord text"><span class="mord">m</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">]</span></span></span></span></span></p>
+<h2 id="在-MotionStudio-中自动计算-PID-参数">在 MotionStudio 中自动计算 PID 参数</h2>
+<ol>
+<li>在线连接变频器后，点击 <code>Startup (Online)</code> 进入初始化与优化入口。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010439035.png" alt="点击 Startup 进入惯量设定"></p>
+<ol start="2">
+<li>点击 <code>2. Controller optimization</code>（控制器优化）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010442309.png" alt="进入 Controller optimization 参数设定"></p>
+<ol start="3">
+<li>在 <code>Speed Controller CFC</code>（或 <code>VFC</code>）界面中填入刚度 <code>Stiffness</code>（范围 <code>0.5 ~ 2</code>，默认 <code>1</code>，越大响应越快但过高易振荡）、上述算出的 <code>Load inertia</code>（单位 <code>10e-4 kg*m*m</code>），并正确选择是否有减速机（<code>Drive</code>）、抱闸（<code>Brake</code>）与高惯量风扇（<code>Z fan</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010444831.png" alt="将折算转动惯量填入 Speed Controller CFC 界面"></p>
+<p><img src="https://img.zzzg.top/20261129010449907.png" alt="VFC 速度控制器刚度与负载惯量参数含义"></p>
+<ol start="4">
+<li>进入 <code>Speed Controller Parameters</code> 界面后，点击 <strong><code>Apply proposal</code></strong> 将左侧系统建议值一键写入右侧 <code>Download value</code> 列；如实际运行略显迟缓，可将 <strong><code>P201</code>（积分时间常数）</strong> 根据工况适当改小一点（例如从推荐值 <code>79</code> 微调减小），最后下载并保存参数。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010447774.png" alt="点击 Apply proposal 自动计算并微调 PID 参数"></p>
+<p><img src="https://img.zzzg.top/20261129010454315.png" alt="速度环与位置环核心参数对照说明"></p>
+<blockquote>
+<p><strong>关键参数速查</strong>：<code>P200</code>（速度环 P 增益）、<code>P201</code>（速度环积分时间）、<code>P202</code>（加速度前馈增益）、<code>P204</code>（速度反馈滤波）、<code>P115</code>（给定滤波）、<code>P203</code>（前馈滤波）、<code>P210</code>（保持调节器 P 增益）、<code>P910</code>（位置环 P 增益）。若无机械图纸估算惯量，也可按经验值先试：<strong>水平机构取电机惯量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">J_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 的 8 ~ 15 倍，升降机构取 3 ~ 5 倍</strong>，或点击 <code>Testing</code> 让变频器实测。</p>
+</blockquote>
+<h1 id="MOVIDRIVE-B-扩展总线定位：9-种校零（寻参）模式全解">MOVIDRIVE B 扩展总线定位：9 种校零（寻参）模式全解</h1>
+<p>使用增量式编码器时，每次重新上电或故障复位后必须重新寻参；使用绝对值编码器（具备断电记忆）时，仅需在首次调试或更换编码器后执行一次校零即可。</p>
+<p>基本公式与默认端子约定：</p>
+<ul>
+<li><strong>机械零点 = 原点位置 + 参考偏置（Reference offset）</strong></li>
+<li><code>DI03</code>：参考原点接近开关（Reference cam）</li>
+<li><code>DI04</code>：右极限限位保护开关（CW）</li>
+<li><code>DI05</code>：左极限限位保护开关（CCW）</li>
+<li><code>P904</code>：<code>Yes</code> 时以编码器零脉冲作为精零点；<code>No</code> 时直接以 <code>DI03</code> 下降沿作为零点（与编码器零脉冲无关）。</li>
+</ul>
+<h2 id="方式-0-8-寻参逻辑对照表">方式 0 ~ 8 寻参逻辑对照表</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">寻参方式</th>
+<th style="text-align:center">初始方向</th>
+<th>零点判定条件</th>
+<th>碰硬限位行为 / 适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>方式 0</strong></td>
+<td style="text-align:center">CCW（反向）</td>
+<td>寻找 <code>DI03</code>，检测编码器零脉冲（<code>P904=Yes</code>）或 <code>DI03</code> 下降沿（<code>P904=No</code>）停机</td>
+<td>不自动换向；适用于原点必定在 CCW 侧</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>方式 1</strong></td>
+<td style="text-align:center">CCW（反向）</td>
+<td>寻找 <code>DI03</code> 下降沿或零脉冲作为原点并停机</td>
+<td>途中若先碰到左限位 <code>DI05</code>，<strong>自动反转为 CW 继续寻找 <code>DI03</code></strong>（最常用）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>方式 2</strong></td>
+<td style="text-align:center">CW（正向）</td>
+<td>寻找 <code>DI03</code> 下降沿或零脉冲作为原点并停机</td>
+<td>途中若先碰到右限位 <code>DI04</code>，<strong>自动反转为 CCW 继续寻找 <code>DI03</code></strong>（最常用）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>方式 3</strong></td>
+<td style="text-align:center">CW（正向）</td>
+<td>直接寻找右限位 <code>DI04</code> 下降沿或零脉冲作为原点</td>
+<td>标定后自动向 CCW 脱离限位开关区停机；省去独立原点开关</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>方式 4</strong></td>
+<td style="text-align:center">CCW（反向）</td>
+<td>直接寻找左限位 <code>DI05</code> 下降沿或零脉冲作为原点</td>
+<td>标定后自动向 CW 脱离限位开关区停机；省去独立原点开关</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>方式 5</strong></td>
+<td style="text-align:center">不移动</td>
+<td><strong>当前位置直接置为原点</strong></td>
+<td><strong>需电机与变频器使能</strong>（靠电磁转矩保持当前位置）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>方式 6</strong></td>
+<td style="text-align:center">CW（正向）</td>
+<td>向 CW 寻找 <code>DI03</code> 下降沿或零脉冲作为原点</td>
+<td>适用于<strong>无硬件限位开关</strong>保护的设备（如 360° 无限旋转台）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>方式 7</strong></td>
+<td style="text-align:center">CCW（反向）</td>
+<td>向 CCW 寻找 <code>DI03</code> 下降沿或零脉冲作为原点</td>
+<td>适用于<strong>无硬件限位开关</strong>保护的设备（如 360° 无限旋转台）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>方式 8</strong></td>
+<td style="text-align:center">不移动</td>
+<td><strong>当前位置直接置为原点</strong></td>
+<td><strong>无需使能</strong>，变频器正常上电停机状态下即可完成校零（绝对值编码器最常用）</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://img.zzzg.top/20261129010457078.png" alt="MOVIDRIVE B 9 种寻参方式示意图与说明"></p>
+<h2 id="参数下载注意与控制字-时序图">参数下载注意与控制字/时序图</h2>
+<ol>
+<li><strong>下载铁律</strong>：完成扩展总线定位向导后点击 <code>Download</code> 时，<strong>必须先断开硬件端子 <code>X13:1</code></strong>（控制器禁止），下载器会自动清除参数锁定、停止旧 IPOS 程序、写入总线/刻度/限位参数并重新激活 IPOS 程序。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010459851.png" alt="下载应用模块参数时必须断开硬件 X13:1"></p>
+<ol start="2">
+<li><strong>Monitor / Control 在线测试模式</strong>：可在 MotionStudio 的 <code>Monitor 'Positioning via bus'</code> 界面切换至 <code>Control</code> 模式，直接由 PC 模拟发送 <code>PO1 ~ PO6</code> 验证点动、校零与定位，无需依赖 PLC。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010503374.png" alt="扩展总线定位 Monitor 与 Control 监控模式"></p>
+<ol start="3">
+<li><strong>点动与参考运行控制字组合（<code>PO1</code>）</strong>：
+<ul>
+<li><strong>点动模式</strong>：<code>PO1.11 (Mode Low) = 1</code>，<code>PO1.12 (Mode High) = 0</code>；通过 <code>PO1.9 (Jog+)</code> / <code>PO1.10 (Jog-)</code> 控制正反转，速度由 <code>PO4</code> 设定。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010506494.png" alt="点动模式控制字与运行时序图"></p>
+<ul>
+<li><strong>参考运行（校零）模式</strong>：<code>PO1.11 (Mode Low) = 0</code>，<code>PO1.12 (Mode High) = 1</code>，寻参快/慢速度分别由 <code>P901</code> 与 <code>P902</code> 设定。操作顺序为：确保硬件 <code>DI00 = 1</code>、<code>DI01 = 1</code> 使能 → 切换至参考运行模式 → 置位 <code>PO1.8 (Start) = 1</code> 启动寻参 → 等待状态字 <code>PI1.2 (IPOS reference) = 1</code> 表示校零完成 → 复位 <code>PO1.8 (Start) = 0</code>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129010508828.png" alt="参考运行模式（方式 2）完整时序图"></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/556c511e/">https://yuqi.im/posts/556c511e/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/MOVIDRIVE/">MOVIDRIVE</a><a class="post-meta__tags" href="/tags/SEW/">SEW</a><a class="post-meta__tags" href="/tags/MDX61B/">MDX61B</a><a class="post-meta__tags" href="/tags/%E4%BC%BA%E6%9C%8D%E8%B0%83%E8%AF%95/">伺服调试</a><a class="post-meta__tags" href="/tags/%E8%BD%AC%E5%8A%A8%E6%83%AF%E9%87%8F/">转动惯量</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261129010444831.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"><img class="cover" src="https://img.zzzg.top/20261129010511269.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</div></div><div class="info-2"><div class="info-item-1">详解 SEW MOVITRAC MC07B 变频器搭配 FSC11B 通讯卡与 DFE32B/UOH11B PROFINET IO 网关实现一拖八总线控制的完整工程步骤，涵盖水平与升降硬件接线、Def IP 与 AS 拨码开关铁律、FBG11B 面板参数设置、3PD 过程数据（PO1~PO3 / PI1~PI3）精确换算公式、EMC 屏蔽接地及电柜散热维护规范。</div></div></div></a><a class="pagination-related" href="/posts/67e75b6b/" title="西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取"><img class="cover" src="https://img.zzzg.top/20261129004451921.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取</div></div><div class="info-2"><div class="info-item-1">深入解析西门子 SINAMICS S120 三大现场高频进阶专题：通过标准 111 报文实现基本定位功能（JOG 点动、主动/被动回零、MDI、64 步 Traversing Blocks、Fixed Endstop 夹紧与软硬限位），使用位置跟踪（Position Tracking）解决绝对值编码器溢出与测量齿轮比偏移问题，以及拆解 32 位双字 r0482 在 PLC 中读取编码器实时脉冲数。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"><img class="cover" src="https://img.zzzg.top/20261129010511269.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</div></div><div class="info-2"><div class="info-item-1">详解 SEW MOVITRAC MC07B 变频器搭配 FSC11B 通讯卡与 DFE32B/UOH11B PROFINET IO 网关实现一拖八总线控制的完整工程步骤，涵盖水平与升降硬件接线、Def IP 与 AS 拨码开关铁律、FBG11B 面板参数设置、3PD 过程数据（PO1~PO3 / PI1~PI3）精确换算公式、EMC 屏蔽接地及电柜散热维护规范。</div></div></div></a><a class="pagination-related" href="/posts/4f7419e2/" title="移载机SEW MOVIDRIVE 变频器配置手册（双编码器）"><img class="cover" src="https://img.zzzg.top/20250522212705870.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-05-22</div><div class="info-item-2">移载机SEW MOVIDRIVE 变频器配置手册（双编码器）</div></div><div class="info-2"><div class="info-item-1">SEW MOVIDRIVE系列变频器双编码器系统完整配置手册，包含硬件接线、参数设置及调试方法，适用于高精度运动控制场景。</div></div></div></a><a class="pagination-related" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"><img class="cover" src="https://img.zzzg.top/20261129004604365.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战</div></div><div class="info-2"><div class="info-item-1">系统梳理伺服驱动器与矢量变频器中速度环比例增益、速度环积分时间常数、位置环比例增益及加速度前馈的整定原则，结合控制模型公式、SINAMICS 参数速查表，以及真实的 TRACE 与示波器优化前后波形对比，帮助现场快速消除减速超调、低速爬行与振荡问题。</div></div></div></a><a class="pagination-related" href="/posts/7f12cab4/" title="MOVIFIT参数配置"><img class="cover" src="https://img.zzzg.top/20250522194040873.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-05-22</div><div class="info-item-2">MOVIFIT参数配置</div></div><div class="info-2"><div class="info-item-1">详细解析MOVIFIT变频器参数配置方法，包含基础参数设置、高级功能调试及典型应用场景配置示例，适用于FC/SC系列变频器的工程应用。</div></div></div></a><a class="pagination-related" href="/posts/e4c152dc/" title="SEW-MDX61B变频器定位控制调试流程"><img class="cover" src="https://img.zzzg.top/202303040925243.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-03-04</div><div class="info-item-2">SEW-MDX61B变频器定位控制调试流程</div></div><div class="info-2"><div class="info-item-1">详细解析SEW-MDX61B变频器的定位控制调试流程，包含参数设置、硬件接线、软件配置及常见问题解决方案。</div></div></div></a><a class="pagination-related" href="/posts/ee46e52f/" title="SEW-MDX61B-同步伺服调试方法"><img class="cover" src="https://img.zzzg.top/20250725155635431.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-07-25</div><div class="info-item-2">SEW-MDX61B-同步伺服调试方法</div></div><div class="info-2"><div class="info-item-1">详细解析SEW-MDX61B变频器的同步控制调试流程，包含参数设置、硬件接线、软件配置及常见问题解决方案。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">83</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">65</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%8D%E7%9F%A5%E9%81%93%E6%9C%BA%E6%A2%B0%E5%8F%82%E6%95%B0%E6%97%B6%EF%BC%9A%E8%BD%AC%E5%8F%B0%E7%9C%9F%E5%AE%9E%E9%BD%BF%E8%BD%AE%E6%AF%94%E5%8F%8D%E6%8E%A8%E7%AE%97%E6%B3%95"><span class="toc-text">不知道机械参数时：转台真实齿轮比反推算法</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%93%8D%E4%BD%9C%E6%AD%A5%E9%AA%A4%E4%B8%8E%E6%8D%A2%E7%AE%97%E5%85%AC%E5%BC%8F"><span class="toc-text">操作步骤与换算公式</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AC%E5%8A%A8%E6%83%AF%E9%87%8F%E6%8A%98%E7%AE%97%E4%B8%8E%E9%80%9F%E5%BA%A6%E7%8E%AF-%E4%BD%8D%E7%BD%AE%E7%8E%AF-PID-%E8%87%AA%E5%8A%A8%E8%AE%A1%E7%AE%97"><span class="toc-text">转动惯量折算与速度环&#x2F;位置环 PID 自动计算</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%89%E6%95%88%E8%B4%9F%E8%BD%BD%E8%BD%AC%E5%8A%A8%E6%83%AF%E9%87%8F%E8%AE%A1%E7%AE%97%E5%85%AC%E5%BC%8F"><span class="toc-text">等效负载转动惯量计算公式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8-MotionStudio-%E4%B8%AD%E8%87%AA%E5%8A%A8%E8%AE%A1%E7%AE%97-PID-%E5%8F%82%E6%95%B0"><span class="toc-text">在 MotionStudio 中自动计算 PID 参数</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#MOVIDRIVE-B-%E6%89%A9%E5%B1%95%E6%80%BB%E7%BA%BF%E5%AE%9A%E4%BD%8D%EF%BC%9A9-%E7%A7%8D%E6%A0%A1%E9%9B%B6%EF%BC%88%E5%AF%BB%E5%8F%82%EF%BC%89%E6%A8%A1%E5%BC%8F%E5%85%A8%E8%A7%A3"><span class="toc-text">MOVIDRIVE B 扩展总线定位：9 种校零（寻参）模式全解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F-0-8-%E5%AF%BB%E5%8F%82%E9%80%BB%E8%BE%91%E5%AF%B9%E7%85%A7%E8%A1%A8"><span class="toc-text">方式 0 ~ 8 寻参逻辑对照表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E4%B8%8B%E8%BD%BD%E6%B3%A8%E6%84%8F%E4%B8%8E%E6%8E%A7%E5%88%B6%E5%AD%97-%E6%97%B6%E5%BA%8F%E5%9B%BE"><span class="toc-text">参数下载注意与控制字&#x2F;时序图</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/556c511e/" title="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解"><img src="https://img.zzzg.top/20261129010444831.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解"/></a><div class="content"><a class="title" href="/posts/556c511e/" title="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解">SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解</a><time datetime="2026-11-28T16:56:00.000Z" title="发表于 2026-11-29 00:56:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"><img src="https://img.zzzg.top/20261129010511269.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"/></a><div class="content"><a class="title" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</a><time datetime="2026-11-28T16:56:00.000Z" title="发表于 2026-11-29 00:56:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/0cd890ba/" title="SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南"><img src="https://img.zzzg.top/20261129010353014.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南"/></a><div class="content"><a class="title" href="/posts/0cd890ba/" title="SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南">SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南</a><time datetime="2026-11-28T16:56:00.000Z" title="发表于 2026-11-29 00:56:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"><img src="https://img.zzzg.top/20261129004604365.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"/></a><div class="content"><a class="title" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战">伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战</a><time datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"><img src="https://img.zzzg.top/20261129004255809.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"/></a><div class="content"><a class="title" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南">西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南</a><time datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(async () => {
+  const showKatex = () => {
+    document.querySelectorAll('#article-container .katex').forEach(el => el.classList.add('katex-show'))
+  }
+
+  if (!window.katex_js_css) {
+    window.katex_js_css = true
+    try {
+      await btf.getCSS('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css')
+      if (true) {
+        await btf.getScript('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/copy-tex.min.js')
+      }
+    } catch (e) {
+      console.error('[katex] failed to load assets, showing formulas anyway:', e)
+    }
+  }
+
+  showKatex()
+  btf.addGlobalFn('encrypt', showKatex, 'katex')
+})()</script><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>

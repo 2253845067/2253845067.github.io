@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="详解 SEW MOVITRAC MC07B 变频器搭配 FSC11B 通讯卡与 DFE32B&#x2F;UOH11B PROFINET IO 网关实现一拖八总线控制的完整工程步骤，涵盖水平与升降硬件接线、Def IP 与 AS 拨码开关铁律、FBG11B 面板参数设置、3PD 过程数据（PO1~PO3 &#x2F; PI1~PI3）精确换算公式、EMC 屏蔽接地及电柜散热维护规范。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范">
+<meta property="og:url" content="https://yuqi.im/posts/15f65055/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="详解 SEW MOVITRAC MC07B 变频器搭配 FSC11B 通讯卡与 DFE32B&#x2F;UOH11B PROFINET IO 网关实现一拖八总线控制的完整工程步骤，涵盖水平与升降硬件接线、Def IP 与 AS 拨码开关铁律、FBG11B 面板参数设置、3PD 过程数据（PO1~PO3 &#x2F; PI1~PI3）精确换算公式、EMC 屏蔽接地及电柜散热维护规范。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261129010511269.png">
+<meta property="article:published_time" content="2026-11-28T16:56:00.000Z">
+<meta property="article:modified_time" content="2026-11-28T16:56:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="DFE32B">
+<meta property="article:tag" content="EMC屏蔽">
+<meta property="article:tag" content="MC07B">
+<meta property="article:tag" content="PROFINET">
+<meta property="article:tag" content="SEW">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261129010511269.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范",
+  "url": "https://yuqi.im/posts/15f65055/",
+  "image": "https://img.zzzg.top/20261129010511269.png",
+  "datePublished": "2026-11-28T16:56:00.000Z",
+  "dateModified": "2026-11-28T16:56:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/15f65055/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">83</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">65</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261129010511269.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-28T16:56:00.000Z" title="发表于 2026-11-29 00:56:00">2026-11-29</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-28T16:56:00.000Z" title="更新于 2026-11-29 00:56:00">2026-11-29</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-29 00:56:00&quot;}" hidden></div><p>在大型物流分拣线、输送滚床和立库系统中，SEW <strong>MOVITRAC MC07B</strong> 常搭配 <strong>FSC11B</strong> 通讯子板与 <strong>DFE32B / UOH11B</strong> PROFINET IO 网关构成“<strong>1 个网关带 8 台变频器（SBus 子网）</strong>”的高性价比总线架构。本文重点补齐该架构的<strong>硬件接线、拨码开关坑点、完整总线参数表、3PD 报文换算公式及 EMC 抗干扰规范</strong>。</p>
+<h1 id="系统架构与硬件接线规范">系统架构与硬件接线规范</h1>
+<h2 id="一拖八-PROFINET-组网架构">一拖八 PROFINET 组网架构</h2>
+<p>上位 PLC 通过 PROFINET IO 网线连接至 <code>DFE32B / UOH11B</code> 网关，网关再通过内部 <strong>SBus（CAN）</strong> 总线级联最多 <strong>8 台</strong> 安装了 <code>FSC11B</code> 的 <code>MC07B</code> 变频器；调试时可用 <code>USB11A</code> 通讯盒连接 <code>FSC11B</code> 或直接通过网关接入 MotionStudio。</p>
+<p><img src="https://img.zzzg.top/20261129010511269.png" alt="MC07B + FSC11B + DFE32B PROFINET 一拖八系统架构"></p>
+<p><img src="https://img.zzzg.top/20261129010515432.png" alt="MC07B 水平输送与升降驱动典型应用"></p>
+<h2 id="水平驱动与升降驱动硬件接线要点">水平驱动与升降驱动硬件接线要点</h2>
+<ul>
+<li><strong>SBus 总线长度与终端电阻铁律</strong>：
+<ol>
+<li>1 个网关最多带 <strong>8 台</strong> MC07B 变频器；</li>
+<li>从网关到最后一台变频器的 SBus 通讯线总长<strong>不得超过 50 米</strong>；</li>
+<li><strong>仅最后一台</strong> MC07B 的 <code>FSC11B</code> 上将 <strong><code>S1</code> 拨至 <code>ON</code></strong>（接入终端电阻），其余所有 MC07B 上的 <code>FSC11B</code> 均将 <strong><code>S1</code> 和 <code>S2</code> 拨至 <code>OFF</code></strong>。</li>
+</ol>
+</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129010520803.png" alt="MC07B 一拖八水平驱动硬件接线图"></p>
+<ul>
+<li><strong>升降驱动安全建议</strong>：制动器必须采用<strong>快速制动</strong>并配合 <strong>PLC 独立保护制动回路</strong>，防止控制抱闸的单个接触器触点粘连导致重载意外坠落。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129010523035.png" alt="MC07B 一拖八升降驱动硬件接线图"></p>
+<h1 id="DFE32B-网关拨码铁律与-FBG11B-面板参数配置">DFE32B 网关拨码铁律与 FBG11B 面板参数配置</h1>
+<h2 id="网关-Def-IP-与-AS-开关操作要点">网关 <code>Def IP</code> 与 <code>AS</code> 开关操作要点</h2>
+<ol>
+<li><strong><code>Def IP</code> 开关必须拨至 <code>0</code></strong>：由 PLC 通过 PROFINET 分配 IP 地址。如果 <code>Def IP</code> 错拨在 <strong><code>1</code></strong>，即使 PLC 分配成功，断电重启后网关也会被强行重置回默认 IP <code>192.168.10.4</code>，导致通讯中断！</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010525267.png" alt="DFE32B 网关 Def IP 拨码开关位置"></p>
+<ol start="2">
+<li><strong><code>AS</code>（Auto Setup）自动扫描开关</strong>：全部从站 SBus 站号（<code>P881</code>）设好后，<strong>断电状态下将网关 <code>AS</code> 拨到 <code>1</code> → 上电稳定后将 <code>AS</code> 拨到 <code>0</code> → 再拨回 <code>1</code></strong>，网关即可自动扫描并与下游变频器建立循环通讯。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010530554.png" alt="DFE32B 网关 AS 自动组网拨码开关"></p>
+<h2 id="使用-FBG11B-键盘盒快速初始化与参数清单">使用 FBG11B 键盘盒快速初始化与参数清单</h2>
+<p>除了用 <code>USB11A + MotionStudio</code> 设参外，现场也可直接插上 <code>FBG11B</code> 键盘盒完成电机快速初始化（选择电机系列 <code>drE/drS</code>、<code>VFC</code> 控制模式、输入功率/电压/频率/转速/电流/功率因数并开启自动优化）以及将菜单切为 <code>LonG</code>（长参数菜单）修改运行与总线参数：</p>
+<p><img src="https://img.zzzg.top/20261129010527284.png" alt="FBG11B 键盘盒快速电机初始化流程"></p>
+<h3 id="MC07B-总线运行核心参数配置表">MC07B 总线运行核心参数配置表</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">参数号</th>
+<th>推荐设定值</th>
+<th>含义与水平/升降差异说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><code>100</code></td>
+<td><code>10</code>（SBus 1 / fixed setpoint）</td>
+<td>转速设定源设为总线控制</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>101</code></td>
+<td><code>3</code>（SBus 1）</td>
+<td>控制信号源设为总线控制</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>130</code> / <code>131</code></td>
+<td>按工艺设定</td>
+<td>加速斜坡时间 / 减速斜坡时间</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>136</code></td>
+<td>按工艺设定</td>
+<td>使能快停斜坡时间（Rapid stop）</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>301</code></td>
+<td>水平 <code>60 rpm</code> / 升降 <code>90 rpm</code></td>
+<td>最小输出转速（保证低速全转矩与升降安全转矩）</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>302</code> / <code>303</code></td>
+<td>按电机与工况</td>
+<td>输出最大转速 / 输出最大电流限幅</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>500</code> / <code>501</code></td>
+<td><code>ON</code> / <code>1 s</code></td>
+<td>过载保护使能与延迟时间（达到 <code>P303</code> 持续时长）</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>601 ~ 604</code></td>
+<td><code>0</code>（No function）</td>
+<td>清除 <code>DI02 ~ DI05</code> 默认端子功能，避免与总线冲突</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>700</code></td>
+<td><code>0</code>（VFC）</td>
+<td>电压矢量控制模式</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>731</code> / <code>732</code></td>
+<td>水平 <code>0.1 s</code> / 升降 <code>0.25 s</code></td>
+<td>制动器释放时间 / 制动器闭合应用时间（升降防溜车）</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>870</code></td>
+<td><code>9</code>（Control word 1）</td>
+<td>总线 <code>PO1</code> 定义：控制启动、停止、故障复位</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>871</code></td>
+<td><code>1</code>（Setpoint speed）</td>
+<td>总线 <code>PO2</code> 定义：设定转速</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>872</code></td>
+<td><code>8</code>（Ramp）</td>
+<td>总线 <code>PO3</code> 定义：加减速斜坡时间</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>873</code></td>
+<td><code>6</code>（Status word 1）</td>
+<td>总线 <code>PI1</code> 定义：反馈状态字与故障/状态代码</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>874</code></td>
+<td><code>1</code>（Actual speed）</td>
+<td>总线 <code>PI2</code> 定义：反馈实际转速</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>875</code></td>
+<td><code>2</code>（Output current）</td>
+<td>总线 <code>PI3</code> 定义：反馈输出电流比例值</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>876</code></td>
+<td><code>Yes</code></td>
+<td>允许过程输出数据 <code>PO</code> 生效</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>881</code></td>
+<td><code>1 ~ 8</code></td>
+<td>SBus 子网内部站号（1 号站设 <code>1</code>，以此类推至 8 号站）</td>
+</tr>
+<tr>
+<td style="text-align:center"><code>883</code></td>
+<td><code>0.1 s</code></td>
+<td>网关内部 SBus 子网通讯超时报警时间</td>
+</tr>
+</tbody>
+</table>
+<h1 id="3PD-过程数据（PO-PI）映射与精确换算">3PD 过程数据（PO / PI）映射与精确换算</h1>
+<p>假设某台从站在 PLC 中分配的 I/O 地址为输出 <code>QW256 ~ QW260</code>（<code>PO1 ~ PO3</code>）、输入 <code>IW256 ~ IW260</code>（<code>PI1 ~ PI3</code>）。</p>
+<h2 id="PLC-→-变频器（PO1-PO3）">PLC → 变频器（PO1 ~ PO3）</h2>
+<h3 id="PO1：Control-word-1（控制字-1，如-QW256）"><code>PO1</code>：Control word 1（控制字 1，如 <code>QW256</code>）</h3>
+<p><img src="https://img.zzzg.top/20261129010532609.png" alt="PO1 Control word 1 位定义"></p>
+<table>
+<thead>
+<tr>
+<th>操作指令</th>
+<th><code>Bit 1</code> / <code>Bit 2</code> / <code>Bit 6</code> 设置</th>
+<th style="text-align:center"><code>PO1</code> 十进制值</th>
+<th>停机/动作行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>运行启动</strong></td>
+<td><code>Bit 1 = 1</code>，<code>Bit 2 = 1</code></td>
+<td style="text-align:center"><strong><code>6</code></strong></td>
+<td>正常使能按设定转速运行</td>
+</tr>
+<tr>
+<td><strong>正常斜坡停机</strong></td>
+<td><code>Bit 1 = 1</code>，<code>Bit 2 = 0</code></td>
+<td style="text-align:center"><strong><code>2</code></strong></td>
+<td>按 <code>P131</code>/<code>P133</code> 或 <code>PO3</code> 设定的减速斜坡停机</td>
+</tr>
+<tr>
+<td><strong>快停（Rapid Stop）</strong></td>
+<td><code>Bit 1 = 0</code>，<code>Bit 2 = 1</code></td>
+<td style="text-align:center"><strong><code>4</code></strong></td>
+<td>按 <code>P136</code> 快停斜坡迅速制动停机</td>
+</tr>
+<tr>
+<td><strong>快停禁止</strong></td>
+<td><code>Bit 1 = 0</code>，<code>Bit 2 = 0</code></td>
+<td style="text-align:center"><strong><code>0</code></strong></td>
+<td>按 <code>P136</code> 停机并保持禁止</td>
+</tr>
+<tr>
+<td><strong>故障复位</strong></td>
+<td><code>Bit 6 = 1</code>（上升沿）</td>
+<td style="text-align:center"><strong><code>64</code></strong>（<code>16#0040</code>）</td>
+<td>清除当前可复位故障</td>
+</tr>
+</tbody>
+</table>
+<h3 id="PO2：Setpoint-speed（设定转速，如-QW258）"><code>PO2</code>：Setpoint speed（设定转速，如 <code>QW258</code>）</h3>
+<ul>
+<li>换算比例为 <strong><code>1 : 5</code></strong>（即 <code>1 digit = 0.2 rpm</code>）：
+<ul>
+<li>正转 <code>1000 rpm</code> → <code>PO2</code> 发送 <strong><code>5000</code></strong>；</li>
+<li>反转 <code>1000 rpm</code> → <code>PO2</code> 发送 <strong><code>-5000</code></strong>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="PO3：Ramp（加减速斜坡，如-QW260）"><code>PO3</code>：Ramp（加减速斜坡，如 <code>QW260</code>）</h3>
+<ul>
+<li>换算比例为 <strong><code>1 : 1 ms</code></strong>（<code>2 s</code> 发送 <strong><code>2000</code></strong>）。</li>
+<li><strong>高频易错点</strong>：SEW 的斜坡时间基准固定为 <strong><code>0 ~ 3000 rpm</code></strong>！如果实际设定转速为 <code>1000 rpm</code>、<code>PO3 = 2000</code>，则电机从 <code>0 rpm</code> 加速至 <code>1000 rpm</code> 的实际耗时仅为 <code>2 s × (1000 / 3000) = 0.67 s</code>。</li>
+</ul>
+<h2 id="变频器-→-PLC（PI1-PI3）">变频器 → PLC（PI1 ~ PI3）</h2>
+<h3 id="PI1：Status-word-1（状态字-1，如-IW256）"><code>PI1</code>：Status word 1（状态字 1，如 <code>IW256</code>）</h3>
+<p><img src="https://img.zzzg.top/20261129010534687.png" alt="PI1 Status word 1 位定义"></p>
+<ul>
+<li>当 <strong><code>Bit 5 = 1</code></strong>（故障/报警标志）：高 8 位（<code>Bit 8 ~ 15</code>）整型数值即为<strong>报警故障代码</strong>；</li>
+<li>当 <strong><code>Bit 5 = 0</code></strong>（无故障）：高 8 位（<code>Bit 8 ~ 15</code>）整型数值即为<strong>变频器当前运行状态代码</strong>（如 <code>0</code> 未就绪、<code>1</code> 控制器禁止、<code>2</code> 无使能、<code>4</code> VFC 开环运行等）。</li>
+</ul>
+<h3 id="PI2：Actual-speed（实际转速，如-IW258）"><code>PI2</code>：Actual speed（实际转速，如 <code>IW258</code>）</h3>
+<ul>
+<li>换算比例同样为 <strong><code>1 : 5</code></strong>：读到 <code>5000</code> 除以 <code>5</code> 即为 <code>+1000 rpm</code>，读到 <code>-5000</code> 即为 <code>-1000 rpm</code>。</li>
+</ul>
+<h3 id="PI3：Output-current（实际输出电流，如-IW260）"><code>PI3</code>：Output current（实际输出电流，如 <code>IW260</code>）</h3>
+<ul>
+<li>分辨率为 <strong><code>0.1% I_N</code></strong>（即变频器额定输出电流 <code>I_N</code> 的千分比），换算时必须查所用 <strong>MC07B 变频器本体额定电流</strong>（而非电机铭牌电流）：
+<ul>
+<li><strong>示例</strong>：用 <code>MC07B0015-5A3-4-00</code>（<code>1.5 kW</code>，查表额定输出电流 <code>I_N = 4.0 A</code>）驱动一台 <code>1.1 kW</code> 电机；</li>
+<li>PLC 读回 <code>PI3 = 16#01C2</code>（十进制 <code>450</code>）；</li>
+<li>实际运行电流 = <code>4.0 A × 450 / 1000 = 1.8 A</code>。</li>
+</ul>
+</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129010536998.png" alt="MC07B 400V 系列变频器额定输出电流速查表"></p>
+<h1 id="EMC-屏蔽接地与电柜安装维护规范">EMC 屏蔽接地与电柜安装维护规范</h1>
+<p>变频器是典型的强高频干扰源，现场总线无故掉线、编码器丢脉冲、模拟量漂移甚至零速自转，八成以上源于 EMC 屏蔽不规范：</p>
+<ol>
+<li><strong>动力电缆屏蔽</strong>：变频器至电机的动力线应采用屏蔽电缆，屏蔽层从头至尾不得断层，在变频器屏蔽板处用<strong>金属屏蔽夹 360° 紧固大面积接地</strong>（切忌拧成“猪尾巴”细线接地）；</li>
+<li><strong>通讯电缆屏蔽</strong>：PROFINET 与 SBus 通讯线必须选用专用屏蔽总线电缆，并与动力电缆分槽布线，金属夹可靠接地；</li>
+<li><strong>电柜安装与散热</strong>：MC07B/MDX61B 可并排无间隙安装，但<strong>上下方必须预留不低于 <code>10 cm</code> 的散热风道空间</strong>；</li>
+<li><strong>故障停机响应区分与运行禁忌</strong>：
+<ul>
+<li><code>IMM.STOP</code>（立即停车）：立即封锁输出并抱闸；</li>
+<li><code>EMERG.STOP</code>（紧急停车）：按紧急斜率 <code>P137</code> 减速至起停转速 <code>P300</code> 后抱闸；</li>
+<li><code>RAPID STOP</code>（快停）：按快停斜率 <code>P136</code> 减速至 <code>P300</code> 后抱闸；</li>
+<li>上电须待自检完成后再发使能；正常运行时严禁直接切断主电源停机；一拖多场合严禁在变频器使能状态下带电切换下游接触器。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129010539515.png" alt="SEW 动力线与总线电缆 EMC 屏蔽金属夹接地规范"></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/15f65055/">https://yuqi.im/posts/15f65055/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/SEW/">SEW</a><a class="post-meta__tags" href="/tags/MC07B/">MC07B</a><a class="post-meta__tags" href="/tags/PROFINET/">PROFINET</a><a class="post-meta__tags" href="/tags/DFE32B/">DFE32B</a><a class="post-meta__tags" href="/tags/EMC%E5%B1%8F%E8%94%BD/">EMC屏蔽</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261129010511269.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/0cd890ba/" title="SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南"><img class="cover" src="https://img.zzzg.top/20261129010353014.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南</div></div><div class="info-2"><div class="info-item-1">系统总结 SEW 减速电机上电前的免拆机电阻速查法、直流双线圈电磁制动器原理、BG/BGE/BSG 整流块普通制动与快速制动接线规范、BMG02~BM62 全系列三类电压线圈标准阻值表、制动间隙塞尺调整标准及 5 个典型产线排障实战案例。</div></div></div></a><a class="pagination-related" href="/posts/556c511e/" title="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解"><img class="cover" src="https://img.zzzg.top/20261129010444831.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解</div></div><div class="info-2"><div class="info-item-1">汇总 SEW MOVIDRIVE MDX61B 现场进阶调试三大核心干货：无机械图纸时通过 inc 脉冲实测反推转台真实齿轮比、折算等效负载转动惯量并在 MotionStudio 中自动计算速度环/位置环 PID 参数（P200/P201/P910），以及扩展总线定位 0~8 共 9 种寻参（校零）模式与控制字时序图全解。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"><img class="cover" src="https://img.zzzg.top/20261129002210127.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</div></div><div class="info-2"><div class="info-item-1">全面梳理西门子 SINAMICS V90 PN 伺服在速度控制与 EPOS 基本定位模式下的常用 PROFINET 报文（1/2/3/5/7/9/102/105/110/111）、GSD 与 HSP 的选型区别，以及 V-ASSISTANT 通过以太网直连调试 V90 PN 的入门步骤。</div></div></div></a><a class="pagination-related" href="/posts/e3c5665a/" title="康耐视In-Sight 3800相机与西门子PLC PROFINET通讯组态指南"><img class="cover" src="https://img.zzzg.top/20261129000523861.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-28</div><div class="info-item-2">康耐视In-Sight 3800相机与西门子PLC PROFINET通讯组态指南</div></div><div class="info-2"><div class="info-item-1">康耐视 In-Sight 3800 系列智能相机与西门子 S7-1200 PLC 的 PROFINET IO 通讯完整组态指南，涵盖 In-Sight Vision Suite 电子表格函数配置、TIA Portal V17 GSD 安装与硬件组态、拍照触发与数据收发、按 ID/名称切换 Job、完整 PROFINET 信号位定义表、交互时序图及参考 PLC 程序。</div></div></div></a><a class="pagination-related" href="/posts/556c511e/" title="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解"><img class="cover" src="https://img.zzzg.top/20261129010444831.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解</div></div><div class="info-2"><div class="info-item-1">汇总 SEW MOVIDRIVE MDX61B 现场进阶调试三大核心干货：无机械图纸时通过 inc 脉冲实测反推转台真实齿轮比、折算等效负载转动惯量并在 MotionStudio 中自动计算速度环/位置环 PID 参数（P200/P201/P910），以及扩展总线定位 0~8 共 9 种寻参（校零）模式与控制字时序图全解。</div></div></div></a><a class="pagination-related" href="/posts/2c372529/" title="SEW MOVI-C MOVIKIT Position Velocity配置向导"><img class="cover" src="https://img.zzzg.top/20261128005829415.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-28</div><div class="info-item-2">SEW MOVI-C MOVIKIT Position Velocity配置向导</div></div><div class="info-2"><div class="info-item-1">SEW MOVI-C Modular/System多轴与系统模块使用MOVIKIT Position/Velocity定位及速度控制模块的完整配置向导，涵盖硬件接线、MOVISUITE通讯建立、电机Startup与惯量测试、MOVIKIT参数配置、手动调试、IEC程序生成、Fieldbus Monitor仿真及西门子TIA Portal PROFINET组态。</div></div></div></a><a class="pagination-related" href="/posts/0cd890ba/" title="SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南"><img class="cover" src="https://img.zzzg.top/20261129010353014.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南</div></div><div class="info-2"><div class="info-item-1">系统总结 SEW 减速电机上电前的免拆机电阻速查法、直流双线圈电磁制动器原理、BG/BGE/BSG 整流块普通制动与快速制动接线规范、BMG02~BM62 全系列三类电压线圈标准阻值表、制动间隙塞尺调整标准及 5 个典型产线排障实战案例。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">83</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">65</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%A1%AC%E4%BB%B6%E6%8E%A5%E7%BA%BF%E8%A7%84%E8%8C%83"><span class="toc-text">系统架构与硬件接线规范</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E6%8B%96%E5%85%AB-PROFINET-%E7%BB%84%E7%BD%91%E6%9E%B6%E6%9E%84"><span class="toc-text">一拖八 PROFINET 组网架构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B0%B4%E5%B9%B3%E9%A9%B1%E5%8A%A8%E4%B8%8E%E5%8D%87%E9%99%8D%E9%A9%B1%E5%8A%A8%E7%A1%AC%E4%BB%B6%E6%8E%A5%E7%BA%BF%E8%A6%81%E7%82%B9"><span class="toc-text">水平驱动与升降驱动硬件接线要点</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#DFE32B-%E7%BD%91%E5%85%B3%E6%8B%A8%E7%A0%81%E9%93%81%E5%BE%8B%E4%B8%8E-FBG11B-%E9%9D%A2%E6%9D%BF%E5%8F%82%E6%95%B0%E9%85%8D%E7%BD%AE"><span class="toc-text">DFE32B 网关拨码铁律与 FBG11B 面板参数配置</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E5%85%B3-Def-IP-%E4%B8%8E-AS-%E5%BC%80%E5%85%B3%E6%93%8D%E4%BD%9C%E8%A6%81%E7%82%B9"><span class="toc-text">网关 Def IP 与 AS 开关操作要点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-FBG11B-%E9%94%AE%E7%9B%98%E7%9B%92%E5%BF%AB%E9%80%9F%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E5%8F%82%E6%95%B0%E6%B8%85%E5%8D%95"><span class="toc-text">使用 FBG11B 键盘盒快速初始化与参数清单</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#MC07B-%E6%80%BB%E7%BA%BF%E8%BF%90%E8%A1%8C%E6%A0%B8%E5%BF%83%E5%8F%82%E6%95%B0%E9%85%8D%E7%BD%AE%E8%A1%A8"><span class="toc-text">MC07B 总线运行核心参数配置表</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3PD-%E8%BF%87%E7%A8%8B%E6%95%B0%E6%8D%AE%EF%BC%88PO-PI%EF%BC%89%E6%98%A0%E5%B0%84%E4%B8%8E%E7%B2%BE%E7%A1%AE%E6%8D%A2%E7%AE%97"><span class="toc-text">3PD 过程数据（PO &#x2F; PI）映射与精确换算</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#PLC-%E2%86%92-%E5%8F%98%E9%A2%91%E5%99%A8%EF%BC%88PO1-PO3%EF%BC%89"><span class="toc-text">PLC → 变频器（PO1 ~ PO3）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#PO1%EF%BC%9AControl-word-1%EF%BC%88%E6%8E%A7%E5%88%B6%E5%AD%97-1%EF%BC%8C%E5%A6%82-QW256%EF%BC%89"><span class="toc-text">PO1：Control word 1（控制字 1，如 QW256）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PO2%EF%BC%9ASetpoint-speed%EF%BC%88%E8%AE%BE%E5%AE%9A%E8%BD%AC%E9%80%9F%EF%BC%8C%E5%A6%82-QW258%EF%BC%89"><span class="toc-text">PO2：Setpoint speed（设定转速，如 QW258）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PO3%EF%BC%9ARamp%EF%BC%88%E5%8A%A0%E5%87%8F%E9%80%9F%E6%96%9C%E5%9D%A1%EF%BC%8C%E5%A6%82-QW260%EF%BC%89"><span class="toc-text">PO3：Ramp（加减速斜坡，如 QW260）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%98%E9%A2%91%E5%99%A8-%E2%86%92-PLC%EF%BC%88PI1-PI3%EF%BC%89"><span class="toc-text">变频器 → PLC（PI1 ~ PI3）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#PI1%EF%BC%9AStatus-word-1%EF%BC%88%E7%8A%B6%E6%80%81%E5%AD%97-1%EF%BC%8C%E5%A6%82-IW256%EF%BC%89"><span class="toc-text">PI1：Status word 1（状态字 1，如 IW256）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PI2%EF%BC%9AActual-speed%EF%BC%88%E5%AE%9E%E9%99%85%E8%BD%AC%E9%80%9F%EF%BC%8C%E5%A6%82-IW258%EF%BC%89"><span class="toc-text">PI2：Actual speed（实际转速，如 IW258）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PI3%EF%BC%9AOutput-current%EF%BC%88%E5%AE%9E%E9%99%85%E8%BE%93%E5%87%BA%E7%94%B5%E6%B5%81%EF%BC%8C%E5%A6%82-IW260%EF%BC%89"><span class="toc-text">PI3：Output current（实际输出电流，如 IW260）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#EMC-%E5%B1%8F%E8%94%BD%E6%8E%A5%E5%9C%B0%E4%B8%8E%E7%94%B5%E6%9F%9C%E5%AE%89%E8%A3%85%E7%BB%B4%E6%8A%A4%E8%A7%84%E8%8C%83"><span class="toc-text">EMC 屏蔽接地与电柜安装维护规范</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/556c511e/" title="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解"><img src="https://img.zzzg.top/20261129010444831.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解"/></a><div class="content"><a class="title" href="/posts/556c511e/" title="SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解">SEW MOVIDRIVE B进阶：转台未知齿轮比反推、转动惯量PID计算与9种校零模式详解</a><time datetime="2026-11-28T16:56:00.000Z" title="发表于 2026-11-29 00:56:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"><img src="https://img.zzzg.top/20261129010511269.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"/></a><div class="content"><a class="title" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</a><time datetime="2026-11-28T16:56:00.000Z" title="发表于 2026-11-29 00:56:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/0cd890ba/" title="SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南"><img src="https://img.zzzg.top/20261129010353014.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南"/></a><div class="content"><a class="title" href="/posts/0cd890ba/" title="SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南">SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南</a><time datetime="2026-11-28T16:56:00.000Z" title="发表于 2026-11-29 00:56:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"><img src="https://img.zzzg.top/20261129004604365.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"/></a><div class="content"><a class="title" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战">伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战</a><time datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"><img src="https://img.zzzg.top/20261129004255809.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"/></a><div class="content"><a class="title" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南">西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南</a><time datetime="2026-11-28T16:35:00.000Z" title="发表于 2026-11-29 00:35:00">2026-11-29</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>
