@@ -2446,6 +2446,21 @@ Switch able为可切换的电机<br>
       </tags>
   </entry>
   <entry>
+    <title>OnlyFans 公共存档器 免费查看OnlyFans付费内容-Coomer</title>
+    <url>/posts/1082bb6d/</url>
+    <content><![CDATA[<p>Coomer，一个 OnlyFans 公共存档器，可以免费查看 OnlyFans 付费内容，上面所以内容都由网友搬运、贡献的 OnlyFans 付费内容，想要查看哪位艺术家、作者的付费内容，直接搜索名字即可免费查看 OnlyFans 上的付费内容，当然你也可以共享你的。</p>
+<p>地址：<a href="https://coomer.party/">https://coomer.party/</a></p>
+<p>可以尝试点击&gt;creators&gt;然后搜索 ‘hongkongdoll’ ，‘juneliu’；</p>
+<p>更多的关键词待你挖掘</p>
+]]></content>
+      <categories>
+        <category>公共存档器</category>
+      </categories>
+      <tags>
+        <tag>18+</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>Openwrt编译</title>
     <url>/posts/72c5b323/</url>
     <content><![CDATA[<h1 id="注意">注意</h1>
@@ -2514,21 +2529,6 @@ lede源：<a href="https://github.com/coolsnowwolf/lede">https://github.com/cool
       </categories>
       <tags>
         <tag>Openwrt</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>OnlyFans 公共存档器 免费查看OnlyFans付费内容-Coomer</title>
-    <url>/posts/1082bb6d/</url>
-    <content><![CDATA[<p>Coomer，一个 OnlyFans 公共存档器，可以免费查看 OnlyFans 付费内容，上面所以内容都由网友搬运、贡献的 OnlyFans 付费内容，想要查看哪位艺术家、作者的付费内容，直接搜索名字即可免费查看 OnlyFans 上的付费内容，当然你也可以共享你的。</p>
-<p>地址：<a href="https://coomer.party/">https://coomer.party/</a></p>
-<p>可以尝试点击&gt;creators&gt;然后搜索 ‘hongkongdoll’ ，‘juneliu’；</p>
-<p>更多的关键词待你挖掘</p>
-]]></content>
-      <categories>
-        <category>公共存档器</category>
-      </categories>
-      <tags>
-        <tag>18+</tag>
       </tags>
   </entry>
   <entry>
@@ -5305,6 +5305,225 @@ lede源：<a href="https://github.com/coolsnowwolf/lede">https://github.com/cool
       </tags>
   </entry>
   <entry>
+    <title>SEW MOVIPRO调试步骤</title>
+    <url>/posts/f5fecf87/</url>
+    <content><![CDATA[<h1 id="创建项目-添加设备并配置">创建项目-添加设备并配置</h1>
+<p>1、打开MOVITOOLS MotionStudio软件，创建项目；<br>
+<img src="https://img.zzzg.top/20250520230954862.png" alt="image-20250520230940811"></p>
+<p>2、用Ethernet线缆连接电脑和MoviPro控制器的service unit。点击“communication”，创建通讯方式；<br>
+<img src="https://img.zzzg.top/20250520231006027.png" alt="image-20250520230948605"></p>
+<p>3、设备初始IP地址为192.168.10.4，将电脑IP地址与其设在同一网段下，点击“OK”即可建立Ethernet连接；如果设备IP地址已被更改，点击“edit”；<br>
+<img src="https://img.zzzg.top/20250520231113431.png" alt="image-20250520224324421"></p>
+<p>4、添加新的IP地址；<br>
+<img src="https://img.zzzg.top/20250520231011496.png" alt="image-20250520224341744"></p>
+<p>5、网络连接建立完成；<br>
+<img src="https://img.zzzg.top/20250520231122633.png" alt="image-20250520224354597"></p>
+<p>6、扫描网络中的设备；<br>
+<img src="https://img.zzzg.top/20250520231131139.png" alt="image-20250520224412310"></p>
+<p>7、设备扫描完成；<br>
+<img src="https://img.zzzg.top/20250520231137902.png" alt="image-20250520224428869"></p>
+<p>8、点击设备属性；<br>
+<img src="https://img.zzzg.top/20250520231146176.png" alt="image-20250520224518855"></p>
+<p>9、设置设备名称；<br>
+<img src="https://img.zzzg.top/20250520231200252.png" alt="image-20250520224532942"></p>
+<p>8、进行设备硬件配置；<br>
+<img src="https://img.zzzg.top/20250520231153579.png" alt="image-20250520224548176"></p>
+<p>11、选择需要配置的设备；<br>
+<img src="https://img.zzzg.top/20250520231210043.png" alt="image-20250520224559520"></p>
+<p>12、点击“确定”；<br>
+<img src="https://img.zzzg.top/20250520231221238.png" alt="image-20250520224613368"></p>
+<p>13、硬件配置完成；<br>
+<img src="https://img.zzzg.top/20250520231228687.png" alt="image-20250520224629428"></p>
+<h1 id="配置电机参数">配置电机参数</h1>
+<p>14、进行power section初始化；<br>
+<img src="https://img.zzzg.top/20250520231239923.png" alt="image-20250520224645469"></p>
+<p>15、点击“perform startup”，开始初始化；<br>
+<img src="https://img.zzzg.top/20250520231248547.png" alt="image-20250520224657723"></p>
+<p>16、如果编码器中有电机的电子铭牌。选择接受编码器铭牌信息，点击“next”;<br>
+<img src="https://img.zzzg.top/20250520231257891.png" alt="image-20250520224711463"></p>
+<p>17、如果编码器中没有电机的电子铭牌。需要对照电机铭牌，将编码器的电子铭牌手动输入 ；<br>
+<img src="https://img.zzzg.top/20250520231305618.png" alt="image-20250520224722270"></p>
+<p>18、对照电机铭牌，确认编码器型号，之后点击“next”；<br>
+<img src="https://img.zzzg.top/20250520231315922.png" alt="image-20250520224736776"></p>
+<p>19、编码器配置完成，点击“next”，开始电机初始化；<br>
+<img src="https://img.zzzg.top/20250520231327038.png" alt="image-20250520224747069"></p>
+<p>20、点击“startup set-1”,进行parameter set-1设置；<br>
+<img src="https://img.zzzg.top/20250520231334194.png" alt="image-20250520224801440"></p>
+<p>21、选择“Execute complete start-up（执行完整的初始化）”；<br>
+<img src="https://img.zzzg.top/20250520231349687.png" alt="image-20250520224813064"></p>
+<p>22、选择“Stand-alone motor &gt; Vector-controlled/Servo（独立电机 &gt; 矢量控制/伺服电机）”；<br>
+<img src="https://img.zzzg.top/20250520231358793.png" alt="image-20250520224822876"></p>
+<p>23、参照电机铭牌，检查电机及编码器信息是否准确；<br>
+<img src="https://img.zzzg.top/20250520231410958.png" alt="image-20250520224837420"></p>
+<p>24、检查电机类型信息；<br>
+<img src="https://img.zzzg.top/20250520231419435.png" alt="image-20250520224848845"></p>
+<p>25、输入电源电压，定义参数P835“电机温度传感器的响应”，定义参数P530“电机温度传感器类型”（例如TF/TH）；<br>
+<img src="https://img.zzzg.top/20250520231428193.png" alt="image-20250520224926604"></p>
+<p>26、选择“Yes, I use the encoder.（使用编码器）”；<br>
+<img src="https://img.zzzg.top/20250520231436016.png" alt="image-20250520224938904"></p>
+<p>27、操作模式选择“Positioning with IPOS（IPOS程序定位模式）”；<br>
+<img src="https://img.zzzg.top/20250520231442842.png" alt="image-20250520225002622"></p>
+<p>28、选择“CFC（电流矢量控制）模式”；<br>
+<img src="https://img.zzzg.top/20250520231449119.png" alt="image-20250520225015957"></p>
+<p>29、准确填写WEISS计算的load inertia（负载转动惯量），drive选择“With Backlash”；<br>
+<img src="https://img.zzzg.top/20250520231503423.png" alt="image-20250520225026004"></p>
+<p>30、相关参数使用WEISS所提供参数表中的建议参数，其它参数选择“Apply Proposal（使用推荐值）”；<br>
+<img src="https://img.zzzg.top/20250520231511679.png" alt="image-20250520225036799"></p>
+<p>31、转速控制器参数选择“Apply Proposal（使用推荐值）”；<br>
+<img src="https://img.zzzg.top/20250520231536940.png" alt="image-20250520225058582"></p>
+<p>32、 相关参数使用WEISS所提供参数表中的建议参数，剩余参数选择“Apply Proposal（使用推荐值）”；<br>
+<img src="https://img.zzzg.top/20250520231544207.png" alt="image-20250520225108975"></p>
+<p>33、点击“完成”，将初始化信息下载至控制器。如需配置parameter set-2，点击“download”，再进行参数包2的配置；<br>
+<img src="https://img.zzzg.top/20250520231552525.png" alt="image-20250520225121142"></p>
+<p>34、初始化完全完成后，会跳出提示框，点击“确定”；<br>
+<img src="https://img.zzzg.top/20250520231600145.png" alt="image-20250520225138383"></p>
+<h1 id="设置其他参数">设置其他参数</h1>
+<p>35、点击“parameter tree”，进行WEISS所提供参数表中其它相关参数的设置；<br>
+<img src="https://img.zzzg.top/20250520231606894.png" alt="image-20250520225149596"></p>
+<p>36、例如，P911定位斜坡1，P913/P914运转转速CW/CCW，P916斜坡形式需设为“Jerk-Limited”；<br>
+<img src="https://img.zzzg.top/20250520231616480.png" alt="image-20250520225202404"></p>
+<p>37、例如，P933突变时间；<br>
+<img src="https://img.zzzg.top/20250520231626629.png" alt="image-20250520225213331"></p>
+<h1 id="手动控制">手动控制</h1>
+<p>38、参数配置为在线实时进行，完成后，点击“manual mode”手动模式；<br>
+<img src="https://img.zzzg.top/20250520231642297.png" alt="image-20250520225223204"></p>
+<p>39、点击“Activate manual mode”，激活手动模式。此时插上jumper plug，设置速度，方向，即可进行转台正反停控制；<br>
+<img src="https://img.zzzg.top/20250520231656405.png" alt="image-20250520225234230"></p>
+<p>40、手动模式下，转台运行正常后，将转台旋转至机械零点位置，点击“Deactivate manual mode”，退出手动模式，拔下jumper plug;	<br>
+<img src="https://img.zzzg.top/20250520231705779.png" alt="image-20250520225246305"></p>
+<h1 id="模块应用配置">模块应用配置</h1>
+<p>41、点击“Application Configurator”，进行模块应用配置；<br>
+<img src="https://img.zzzg.top/20250520231712618.png" alt="image-20250520225301025"></p>
+<p>42、点击“Create new configuration”,创建新的模块应用配置；<br>
+<img src="https://img.zzzg.top/20250520231719182.png" alt="image-20250520225312698"></p>
+<p>43、Application module 选择“transparent 6PD”;<br>
+<img src="https://img.zzzg.top/20250520231726816.png" alt="image-20250520225325321"></p>
+<p>44、点击“configuration”，完成后标志变绿色，点击“next”；<br>
+<img src="https://img.zzzg.top/20250520231734076.png" alt="image-20250520225340848"></p>
+<p>45、点击“Save complete configuration”，可保存应用配置文件；<br>
+<img src="https://img.zzzg.top/20250520231740533.png" alt="image-20250520225402973"></p>
+<p>46、点击“Document configuration”,可将应用配置保存为.pdf文件；<br>
+<img src="https://img.zzzg.top/20250520231747555.png" alt="image-20250520225422513"></p>
+<p>47、若应用配置软件版本不同，选择“with controller software”，将软件和应用配置下载至设备。过程持续可能20分钟，注意电脑和设备此时不能断电；<br>
+<img src="https://img.zzzg.top/20250520231757343.png" alt="image-20250520225434600"></p>
+<p>48、点击“确定”，重启设备;<br>
+<img src="https://img.zzzg.top/20250520231804084.png" alt="image-20250520225445136"></p>
+<p>49、应用配置完成；<br>
+<img src="https://img.zzzg.top/20250520231811471.png" alt="image-20250520225459428"></p>
+<h1 id="配置AMA0801">配置AMA0801</h1>
+<p>50、创建AMA0801模块；<br>
+<img src="https://img.zzzg.top/20250520231822010.png" alt="image-20250520225524162"></p>
+<p>51、点击“Load a configuration”，下载已保存的应用模块，或者点击“next”，开始初始化AMA0801模块；<br>
+<img src="https://img.zzzg.top/20250520231828978.png" alt="image-20250520225540943"></p>
+<p>52、总线参数和控制器配置页面，“Application mode”选择“Binary setpoint”;<br>
+<img src="https://img.zzzg.top/20250520231837827.png" alt="image-20250520225551310"></p>
+<p>53、刻度计算页面，“Diameter/spindle pitch”的单位选择“inc”;<br>
+<img src="https://img.zzzg.top/20250520231844945.png" alt="image-20250520225604832"></p>
+<p>54、参数和极限页面，若使用硬件限位开关，需将CW和CCW限位开关接到设备X5102_2，同时在软件上选择“YES”，“parameter tree”中将P603和P604端子功能设置为相应的限位功能。如果没有原点传感器，寻找参考点模式选择5，即将当前点作为原点。同时可根据WEISS参数表设置各种模式下极限速度；<br>
+<img src="https://img.zzzg.top/20250520231851607.png" alt="image-20250520225621665"></p>
+<p>55、设置定位和点动模式高低速、加减速时间，以及 至设置设备行走各个位置的速度及加减速时间；<br>
+<img src="https://img.zzzg.top/20250520231859909.png" alt="image-20250520225632316"></p>
+<p>56、设置定位窗口和设备行走的位置；<br>
+<img src="https://img.zzzg.top/20250520231908210.png" alt="image-20250520225645477"></p>
+<p>57、设置cam switch；<br>
+<img src="https://img.zzzg.top/20250520231915883.png" alt="image-20250520225706528"></p>
+<p>58、监控设置页面，建议使用其默认参数；<br>
+<img src="https://img.zzzg.top/20250520231922866.png" alt="image-20250520225717710"></p>
+<p>59、点击“save configutation”，可保存AMA配置文件；<br>
+<img src="https://img.zzzg.top/20250520231930036.png" alt="image-20250520225728063"></p>
+<p>60、点击“create documentation”，可将AMA配置保存为.pdf文件；<br>
+<img src="https://img.zzzg.top/20250520231936652.png" alt="image-20250520225738609"></p>
+<p>61、点击“download”，将AMA应用模块配置下载至设备；<br>
+<img src="https://img.zzzg.top/20250520231948547.png" alt="image-20250520225759312"></p>
+<h1 id="总线控制">总线控制</h1>
+<p>62、下载完成后，软件自动跳至总线控制监视器；<br>
+<img src="https://img.zzzg.top/20250520232005174.png" alt="image-20250520225808792"></p>
+<p>63、点击“control”，确定弹出对话框；<br>
+<img src="https://img.zzzg.top/20250520232013724.png" alt="image-20250520225818826"></p>
+<p>64、插上jumper plug，控制模式选为“reference mode（寻参模式）”，点击“start”，即可将当前机械零点设为电气零点；<br>
+<img src="https://img.zzzg.top/20250520232021615.png" alt="image-20250520225830987"></p>
+<p>65、寻参结束后，PO2状态字中当前位置会变为0 inc;<br>
+<img src="https://img.zzzg.top/20250520232029384.png" alt="image-20250520225841553"></p>
+<p>66、选择“jog mode（点动模式）”，即可模拟总线进行点动控制；<br>
+<img src="https://img.zzzg.top/20250520232037665.png" alt="image-20250520225851198"></p>
+<p>67、选择“positioning mode（定位模式）”，选择位置，即可模拟总线进行定位控制；<br>
+<img src="https://img.zzzg.top/20250520232045036.png" alt="image-20250520225859987"></p>
+<p>68、模拟总线控制转台运转正常之后，取消控制字，拔下jumper plug，点击“monitor”，退出控制模式；<br>
+<img src="https://img.zzzg.top/20250520232051720.png" alt="image-20250520225909761"></p>
+<h1 id="数据管理">数据管理</h1>
+<p>69、点击“Datamanagement”；<br>
+<img src="https://img.zzzg.top/20250520232100983.png" alt="image-20250520225920732"></p>
+<p>70、点击“upload”，将设备中数据备份到SD卡；<br>
+<img src="https://img.zzzg.top/20250520232108798.png" alt="image-20250520225930647"></p>
+<p>71、点击“start upload”，开始备份数据；<br>
+<img src="https://img.zzzg.top/20250520232116388.png" alt="image-20250520225958505"></p>
+<p>72、备份完成；<br>
+<img src="https://img.zzzg.top/20250520232124675.png" alt="image-20250520225942038"></p>
+<p>73、点击“export”，将power section参数导出；<br>
+<img src="https://img.zzzg.top/20250520232133052.png" alt="image-20250520230018000"></p>
+<p>74、点击“export”，将control and communication unit参数导出；<br>
+<img src="https://img.zzzg.top/20250520232141408.png" alt="image-20250520230027041"></p>
+<p>75、点击“save”，保存项目；<br>
+<img src="https://img.zzzg.top/20250520232149043.png" alt="image-20250520230037252"></p>
+<p>76、点击“export”，可将此项目导出为.exe文件；<br>
+<img src="https://img.zzzg.top/20250520232157540.png" alt="image-20250520230047342"></p>
+<h1 id="初始化">初始化</h1>
+<p>77、若需初始化控制器，可在“parameter tree”P802中选择“delivery state”，将控制器还原为出厂状态。<br>
+<img src="https://img.zzzg.top/20250520232205573.png" alt="image-20250520230056017"></p>
+<h1 id="补充">补充</h1>
+<p>1、变频器安全参照MOVIFIT设置右键点击20 Default<br>
+<img src="https://img.zzzg.top/20250522195109917.jpg" alt="img"></p>
+<p>2、变频器硬件组态输入输出数据为 8 WORD.<br>
+<img src="https://img.zzzg.top/20250522195116416.jpg" alt="img"></p>
+<p>3、选择<br>
+<img src="https://img.zzzg.top/20250522195121633.jpg" alt="img"><br>
+读取编码器中电机参数 ，电机NEXT<br>
+<img src="https://img.zzzg.top/20250522195127315.jpg" alt="img"></p>
+<p>4、开始设置变频器参数 电机START-UP SET1<br>
+<img src="https://img.zzzg.top/20250522195131943.jpg" alt="img"></p>
+<p>5、选择完成执行参数初始化<br>
+<img src="https://img.zzzg.top/20250522195136752.jpg" alt="img"></p>
+<p>6、选择私服控制<br>
+<img src="https://img.zzzg.top/20250522195141348.jpg" alt="img"></p>
+<p>7、选择电机型号。本项目中是读取编码器中电机数据故无需设置<br>
+<img src="https://img.zzzg.top/20250522195149268.jpg" alt="img"></p>
+<p>8、选择PositionWith IPOS<br>
+<img src="https://img.zzzg.top/20250522195155150.jpg" alt="img"></p>
+<p>9、选择矢量控制<br>
+<img src="https://img.zzzg.top/20250522195201283.jpg" alt="img"></p>
+<p>10、设置电机转动惯量和抱闸应用<br>
+<img src="https://img.zzzg.top/20250522195208507.jpg" alt="img"></p>
+<p>11、电机参数选择SEW建议值， APPLY PROPOSAL电机NEXT<br>
+<img src="https://img.zzzg.top/20250522195215400.jpg" alt="img"></p>
+<p>12、参数设置完成，电机完成将参数下载到变频器、<br>
+<img src="https://img.zzzg.top/20250522195221191.jpg" alt="img"></p>
+<p>13、设置变频器IPOS应用、选择Extened Positioning Via Bus<br>
+<img src="https://img.zzzg.top/20250522195226479.jpg" alt="img"></p>
+<p>14、电机NEXT<br>
+<img src="https://img.zzzg.top/20250522195231631.jpg" alt="img"></p>
+<p>15、设置滚床机械参数。由于采用脉冲定位方式故直接电机NEXT<br>
+<img src="https://img.zzzg.top/20250522195237098.jpg" alt="img"></p>
+<p>16、设置变频器软限位和校零方式<br>
+<img src="https://img.zzzg.top/20250522195242608.jpg" alt="img"></p>
+<p>17、参数设置完成电机DOWN load下载参数<br>
+<img src="https://img.zzzg.top/20250522195249177.jpg" alt="img"></p>
+<p>18、选择YES可以查看变频器控制字和状态字<br>
+<img src="https://img.zzzg.top/20250522195255788.jpg" alt="img"></p>
+<p>19、MONITOR MODE和 CONTROL模式可以监控变频器状态或者控制变频器定位（由PC控制）<br>
+<img src="https://img.zzzg.top/20250522195303798.jpg" alt="img"></p>
+<p>20、巡参模式控制字<br>
+<img src="https://img.zzzg.top/20250522195310346.jpg" alt="img"></p>
+<p>21、定位模式状态字。定位的前提是变频器必须巡参，需要设置目的值、速度、加减速度<br>
+<img src="https://img.zzzg.top/20250522195316220.jpg" alt="img"></p>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>MOVIDRIVE</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</title>
     <url>/posts/15f65055/</url>
     <content><![CDATA[<p>在大型物流分拣线、输送滚床和立库系统中，SEW <strong>MOVITRAC MC07B</strong> 常搭配 <strong>FSC11B</strong> 通讯子板与 <strong>DFE32B / UOH11B</strong> PROFINET IO 网关构成“<strong>1 个网关带 8 台变频器（SBus 子网）</strong>”的高性价比总线架构。本文重点补齐该架构的<strong>硬件接线、拨码开关坑点、完整总线参数表、3PD 报文换算公式及 EMC 抗干扰规范</strong>。</p>
@@ -5560,225 +5779,6 @@ lede源：<a href="https://github.com/coolsnowwolf/lede">https://github.com/cool
       </tags>
   </entry>
   <entry>
-    <title>SEW MOVIPRO调试步骤</title>
-    <url>/posts/f5fecf87/</url>
-    <content><![CDATA[<h1 id="创建项目-添加设备并配置">创建项目-添加设备并配置</h1>
-<p>1、打开MOVITOOLS MotionStudio软件，创建项目；<br>
-<img src="https://img.zzzg.top/20250520230954862.png" alt="image-20250520230940811"></p>
-<p>2、用Ethernet线缆连接电脑和MoviPro控制器的service unit。点击“communication”，创建通讯方式；<br>
-<img src="https://img.zzzg.top/20250520231006027.png" alt="image-20250520230948605"></p>
-<p>3、设备初始IP地址为192.168.10.4，将电脑IP地址与其设在同一网段下，点击“OK”即可建立Ethernet连接；如果设备IP地址已被更改，点击“edit”；<br>
-<img src="https://img.zzzg.top/20250520231113431.png" alt="image-20250520224324421"></p>
-<p>4、添加新的IP地址；<br>
-<img src="https://img.zzzg.top/20250520231011496.png" alt="image-20250520224341744"></p>
-<p>5、网络连接建立完成；<br>
-<img src="https://img.zzzg.top/20250520231122633.png" alt="image-20250520224354597"></p>
-<p>6、扫描网络中的设备；<br>
-<img src="https://img.zzzg.top/20250520231131139.png" alt="image-20250520224412310"></p>
-<p>7、设备扫描完成；<br>
-<img src="https://img.zzzg.top/20250520231137902.png" alt="image-20250520224428869"></p>
-<p>8、点击设备属性；<br>
-<img src="https://img.zzzg.top/20250520231146176.png" alt="image-20250520224518855"></p>
-<p>9、设置设备名称；<br>
-<img src="https://img.zzzg.top/20250520231200252.png" alt="image-20250520224532942"></p>
-<p>8、进行设备硬件配置；<br>
-<img src="https://img.zzzg.top/20250520231153579.png" alt="image-20250520224548176"></p>
-<p>11、选择需要配置的设备；<br>
-<img src="https://img.zzzg.top/20250520231210043.png" alt="image-20250520224559520"></p>
-<p>12、点击“确定”；<br>
-<img src="https://img.zzzg.top/20250520231221238.png" alt="image-20250520224613368"></p>
-<p>13、硬件配置完成；<br>
-<img src="https://img.zzzg.top/20250520231228687.png" alt="image-20250520224629428"></p>
-<h1 id="配置电机参数">配置电机参数</h1>
-<p>14、进行power section初始化；<br>
-<img src="https://img.zzzg.top/20250520231239923.png" alt="image-20250520224645469"></p>
-<p>15、点击“perform startup”，开始初始化；<br>
-<img src="https://img.zzzg.top/20250520231248547.png" alt="image-20250520224657723"></p>
-<p>16、如果编码器中有电机的电子铭牌。选择接受编码器铭牌信息，点击“next”;<br>
-<img src="https://img.zzzg.top/20250520231257891.png" alt="image-20250520224711463"></p>
-<p>17、如果编码器中没有电机的电子铭牌。需要对照电机铭牌，将编码器的电子铭牌手动输入 ；<br>
-<img src="https://img.zzzg.top/20250520231305618.png" alt="image-20250520224722270"></p>
-<p>18、对照电机铭牌，确认编码器型号，之后点击“next”；<br>
-<img src="https://img.zzzg.top/20250520231315922.png" alt="image-20250520224736776"></p>
-<p>19、编码器配置完成，点击“next”，开始电机初始化；<br>
-<img src="https://img.zzzg.top/20250520231327038.png" alt="image-20250520224747069"></p>
-<p>20、点击“startup set-1”,进行parameter set-1设置；<br>
-<img src="https://img.zzzg.top/20250520231334194.png" alt="image-20250520224801440"></p>
-<p>21、选择“Execute complete start-up（执行完整的初始化）”；<br>
-<img src="https://img.zzzg.top/20250520231349687.png" alt="image-20250520224813064"></p>
-<p>22、选择“Stand-alone motor &gt; Vector-controlled/Servo（独立电机 &gt; 矢量控制/伺服电机）”；<br>
-<img src="https://img.zzzg.top/20250520231358793.png" alt="image-20250520224822876"></p>
-<p>23、参照电机铭牌，检查电机及编码器信息是否准确；<br>
-<img src="https://img.zzzg.top/20250520231410958.png" alt="image-20250520224837420"></p>
-<p>24、检查电机类型信息；<br>
-<img src="https://img.zzzg.top/20250520231419435.png" alt="image-20250520224848845"></p>
-<p>25、输入电源电压，定义参数P835“电机温度传感器的响应”，定义参数P530“电机温度传感器类型”（例如TF/TH）；<br>
-<img src="https://img.zzzg.top/20250520231428193.png" alt="image-20250520224926604"></p>
-<p>26、选择“Yes, I use the encoder.（使用编码器）”；<br>
-<img src="https://img.zzzg.top/20250520231436016.png" alt="image-20250520224938904"></p>
-<p>27、操作模式选择“Positioning with IPOS（IPOS程序定位模式）”；<br>
-<img src="https://img.zzzg.top/20250520231442842.png" alt="image-20250520225002622"></p>
-<p>28、选择“CFC（电流矢量控制）模式”；<br>
-<img src="https://img.zzzg.top/20250520231449119.png" alt="image-20250520225015957"></p>
-<p>29、准确填写WEISS计算的load inertia（负载转动惯量），drive选择“With Backlash”；<br>
-<img src="https://img.zzzg.top/20250520231503423.png" alt="image-20250520225026004"></p>
-<p>30、相关参数使用WEISS所提供参数表中的建议参数，其它参数选择“Apply Proposal（使用推荐值）”；<br>
-<img src="https://img.zzzg.top/20250520231511679.png" alt="image-20250520225036799"></p>
-<p>31、转速控制器参数选择“Apply Proposal（使用推荐值）”；<br>
-<img src="https://img.zzzg.top/20250520231536940.png" alt="image-20250520225058582"></p>
-<p>32、 相关参数使用WEISS所提供参数表中的建议参数，剩余参数选择“Apply Proposal（使用推荐值）”；<br>
-<img src="https://img.zzzg.top/20250520231544207.png" alt="image-20250520225108975"></p>
-<p>33、点击“完成”，将初始化信息下载至控制器。如需配置parameter set-2，点击“download”，再进行参数包2的配置；<br>
-<img src="https://img.zzzg.top/20250520231552525.png" alt="image-20250520225121142"></p>
-<p>34、初始化完全完成后，会跳出提示框，点击“确定”；<br>
-<img src="https://img.zzzg.top/20250520231600145.png" alt="image-20250520225138383"></p>
-<h1 id="设置其他参数">设置其他参数</h1>
-<p>35、点击“parameter tree”，进行WEISS所提供参数表中其它相关参数的设置；<br>
-<img src="https://img.zzzg.top/20250520231606894.png" alt="image-20250520225149596"></p>
-<p>36、例如，P911定位斜坡1，P913/P914运转转速CW/CCW，P916斜坡形式需设为“Jerk-Limited”；<br>
-<img src="https://img.zzzg.top/20250520231616480.png" alt="image-20250520225202404"></p>
-<p>37、例如，P933突变时间；<br>
-<img src="https://img.zzzg.top/20250520231626629.png" alt="image-20250520225213331"></p>
-<h1 id="手动控制">手动控制</h1>
-<p>38、参数配置为在线实时进行，完成后，点击“manual mode”手动模式；<br>
-<img src="https://img.zzzg.top/20250520231642297.png" alt="image-20250520225223204"></p>
-<p>39、点击“Activate manual mode”，激活手动模式。此时插上jumper plug，设置速度，方向，即可进行转台正反停控制；<br>
-<img src="https://img.zzzg.top/20250520231656405.png" alt="image-20250520225234230"></p>
-<p>40、手动模式下，转台运行正常后，将转台旋转至机械零点位置，点击“Deactivate manual mode”，退出手动模式，拔下jumper plug;	<br>
-<img src="https://img.zzzg.top/20250520231705779.png" alt="image-20250520225246305"></p>
-<h1 id="模块应用配置">模块应用配置</h1>
-<p>41、点击“Application Configurator”，进行模块应用配置；<br>
-<img src="https://img.zzzg.top/20250520231712618.png" alt="image-20250520225301025"></p>
-<p>42、点击“Create new configuration”,创建新的模块应用配置；<br>
-<img src="https://img.zzzg.top/20250520231719182.png" alt="image-20250520225312698"></p>
-<p>43、Application module 选择“transparent 6PD”;<br>
-<img src="https://img.zzzg.top/20250520231726816.png" alt="image-20250520225325321"></p>
-<p>44、点击“configuration”，完成后标志变绿色，点击“next”；<br>
-<img src="https://img.zzzg.top/20250520231734076.png" alt="image-20250520225340848"></p>
-<p>45、点击“Save complete configuration”，可保存应用配置文件；<br>
-<img src="https://img.zzzg.top/20250520231740533.png" alt="image-20250520225402973"></p>
-<p>46、点击“Document configuration”,可将应用配置保存为.pdf文件；<br>
-<img src="https://img.zzzg.top/20250520231747555.png" alt="image-20250520225422513"></p>
-<p>47、若应用配置软件版本不同，选择“with controller software”，将软件和应用配置下载至设备。过程持续可能20分钟，注意电脑和设备此时不能断电；<br>
-<img src="https://img.zzzg.top/20250520231757343.png" alt="image-20250520225434600"></p>
-<p>48、点击“确定”，重启设备;<br>
-<img src="https://img.zzzg.top/20250520231804084.png" alt="image-20250520225445136"></p>
-<p>49、应用配置完成；<br>
-<img src="https://img.zzzg.top/20250520231811471.png" alt="image-20250520225459428"></p>
-<h1 id="配置AMA0801">配置AMA0801</h1>
-<p>50、创建AMA0801模块；<br>
-<img src="https://img.zzzg.top/20250520231822010.png" alt="image-20250520225524162"></p>
-<p>51、点击“Load a configuration”，下载已保存的应用模块，或者点击“next”，开始初始化AMA0801模块；<br>
-<img src="https://img.zzzg.top/20250520231828978.png" alt="image-20250520225540943"></p>
-<p>52、总线参数和控制器配置页面，“Application mode”选择“Binary setpoint”;<br>
-<img src="https://img.zzzg.top/20250520231837827.png" alt="image-20250520225551310"></p>
-<p>53、刻度计算页面，“Diameter/spindle pitch”的单位选择“inc”;<br>
-<img src="https://img.zzzg.top/20250520231844945.png" alt="image-20250520225604832"></p>
-<p>54、参数和极限页面，若使用硬件限位开关，需将CW和CCW限位开关接到设备X5102_2，同时在软件上选择“YES”，“parameter tree”中将P603和P604端子功能设置为相应的限位功能。如果没有原点传感器，寻找参考点模式选择5，即将当前点作为原点。同时可根据WEISS参数表设置各种模式下极限速度；<br>
-<img src="https://img.zzzg.top/20250520231851607.png" alt="image-20250520225621665"></p>
-<p>55、设置定位和点动模式高低速、加减速时间，以及 至设置设备行走各个位置的速度及加减速时间；<br>
-<img src="https://img.zzzg.top/20250520231859909.png" alt="image-20250520225632316"></p>
-<p>56、设置定位窗口和设备行走的位置；<br>
-<img src="https://img.zzzg.top/20250520231908210.png" alt="image-20250520225645477"></p>
-<p>57、设置cam switch；<br>
-<img src="https://img.zzzg.top/20250520231915883.png" alt="image-20250520225706528"></p>
-<p>58、监控设置页面，建议使用其默认参数；<br>
-<img src="https://img.zzzg.top/20250520231922866.png" alt="image-20250520225717710"></p>
-<p>59、点击“save configutation”，可保存AMA配置文件；<br>
-<img src="https://img.zzzg.top/20250520231930036.png" alt="image-20250520225728063"></p>
-<p>60、点击“create documentation”，可将AMA配置保存为.pdf文件；<br>
-<img src="https://img.zzzg.top/20250520231936652.png" alt="image-20250520225738609"></p>
-<p>61、点击“download”，将AMA应用模块配置下载至设备；<br>
-<img src="https://img.zzzg.top/20250520231948547.png" alt="image-20250520225759312"></p>
-<h1 id="总线控制">总线控制</h1>
-<p>62、下载完成后，软件自动跳至总线控制监视器；<br>
-<img src="https://img.zzzg.top/20250520232005174.png" alt="image-20250520225808792"></p>
-<p>63、点击“control”，确定弹出对话框；<br>
-<img src="https://img.zzzg.top/20250520232013724.png" alt="image-20250520225818826"></p>
-<p>64、插上jumper plug，控制模式选为“reference mode（寻参模式）”，点击“start”，即可将当前机械零点设为电气零点；<br>
-<img src="https://img.zzzg.top/20250520232021615.png" alt="image-20250520225830987"></p>
-<p>65、寻参结束后，PO2状态字中当前位置会变为0 inc;<br>
-<img src="https://img.zzzg.top/20250520232029384.png" alt="image-20250520225841553"></p>
-<p>66、选择“jog mode（点动模式）”，即可模拟总线进行点动控制；<br>
-<img src="https://img.zzzg.top/20250520232037665.png" alt="image-20250520225851198"></p>
-<p>67、选择“positioning mode（定位模式）”，选择位置，即可模拟总线进行定位控制；<br>
-<img src="https://img.zzzg.top/20250520232045036.png" alt="image-20250520225859987"></p>
-<p>68、模拟总线控制转台运转正常之后，取消控制字，拔下jumper plug，点击“monitor”，退出控制模式；<br>
-<img src="https://img.zzzg.top/20250520232051720.png" alt="image-20250520225909761"></p>
-<h1 id="数据管理">数据管理</h1>
-<p>69、点击“Datamanagement”；<br>
-<img src="https://img.zzzg.top/20250520232100983.png" alt="image-20250520225920732"></p>
-<p>70、点击“upload”，将设备中数据备份到SD卡；<br>
-<img src="https://img.zzzg.top/20250520232108798.png" alt="image-20250520225930647"></p>
-<p>71、点击“start upload”，开始备份数据；<br>
-<img src="https://img.zzzg.top/20250520232116388.png" alt="image-20250520225958505"></p>
-<p>72、备份完成；<br>
-<img src="https://img.zzzg.top/20250520232124675.png" alt="image-20250520225942038"></p>
-<p>73、点击“export”，将power section参数导出；<br>
-<img src="https://img.zzzg.top/20250520232133052.png" alt="image-20250520230018000"></p>
-<p>74、点击“export”，将control and communication unit参数导出；<br>
-<img src="https://img.zzzg.top/20250520232141408.png" alt="image-20250520230027041"></p>
-<p>75、点击“save”，保存项目；<br>
-<img src="https://img.zzzg.top/20250520232149043.png" alt="image-20250520230037252"></p>
-<p>76、点击“export”，可将此项目导出为.exe文件；<br>
-<img src="https://img.zzzg.top/20250520232157540.png" alt="image-20250520230047342"></p>
-<h1 id="初始化">初始化</h1>
-<p>77、若需初始化控制器，可在“parameter tree”P802中选择“delivery state”，将控制器还原为出厂状态。<br>
-<img src="https://img.zzzg.top/20250520232205573.png" alt="image-20250520230056017"></p>
-<h1 id="补充">补充</h1>
-<p>1、变频器安全参照MOVIFIT设置右键点击20 Default<br>
-<img src="https://img.zzzg.top/20250522195109917.jpg" alt="img"></p>
-<p>2、变频器硬件组态输入输出数据为 8 WORD.<br>
-<img src="https://img.zzzg.top/20250522195116416.jpg" alt="img"></p>
-<p>3、选择<br>
-<img src="https://img.zzzg.top/20250522195121633.jpg" alt="img"><br>
-读取编码器中电机参数 ，电机NEXT<br>
-<img src="https://img.zzzg.top/20250522195127315.jpg" alt="img"></p>
-<p>4、开始设置变频器参数 电机START-UP SET1<br>
-<img src="https://img.zzzg.top/20250522195131943.jpg" alt="img"></p>
-<p>5、选择完成执行参数初始化<br>
-<img src="https://img.zzzg.top/20250522195136752.jpg" alt="img"></p>
-<p>6、选择私服控制<br>
-<img src="https://img.zzzg.top/20250522195141348.jpg" alt="img"></p>
-<p>7、选择电机型号。本项目中是读取编码器中电机数据故无需设置<br>
-<img src="https://img.zzzg.top/20250522195149268.jpg" alt="img"></p>
-<p>8、选择PositionWith IPOS<br>
-<img src="https://img.zzzg.top/20250522195155150.jpg" alt="img"></p>
-<p>9、选择矢量控制<br>
-<img src="https://img.zzzg.top/20250522195201283.jpg" alt="img"></p>
-<p>10、设置电机转动惯量和抱闸应用<br>
-<img src="https://img.zzzg.top/20250522195208507.jpg" alt="img"></p>
-<p>11、电机参数选择SEW建议值， APPLY PROPOSAL电机NEXT<br>
-<img src="https://img.zzzg.top/20250522195215400.jpg" alt="img"></p>
-<p>12、参数设置完成，电机完成将参数下载到变频器、<br>
-<img src="https://img.zzzg.top/20250522195221191.jpg" alt="img"></p>
-<p>13、设置变频器IPOS应用、选择Extened Positioning Via Bus<br>
-<img src="https://img.zzzg.top/20250522195226479.jpg" alt="img"></p>
-<p>14、电机NEXT<br>
-<img src="https://img.zzzg.top/20250522195231631.jpg" alt="img"></p>
-<p>15、设置滚床机械参数。由于采用脉冲定位方式故直接电机NEXT<br>
-<img src="https://img.zzzg.top/20250522195237098.jpg" alt="img"></p>
-<p>16、设置变频器软限位和校零方式<br>
-<img src="https://img.zzzg.top/20250522195242608.jpg" alt="img"></p>
-<p>17、参数设置完成电机DOWN load下载参数<br>
-<img src="https://img.zzzg.top/20250522195249177.jpg" alt="img"></p>
-<p>18、选择YES可以查看变频器控制字和状态字<br>
-<img src="https://img.zzzg.top/20250522195255788.jpg" alt="img"></p>
-<p>19、MONITOR MODE和 CONTROL模式可以监控变频器状态或者控制变频器定位（由PC控制）<br>
-<img src="https://img.zzzg.top/20250522195303798.jpg" alt="img"></p>
-<p>20、巡参模式控制字<br>
-<img src="https://img.zzzg.top/20250522195310346.jpg" alt="img"></p>
-<p>21、定位模式状态字。定位的前提是变频器必须巡参，需要设置目的值、速度、加减速度<br>
-<img src="https://img.zzzg.top/20250522195316220.jpg" alt="img"></p>
-]]></content>
-      <categories>
-        <category>工业自动化</category>
-      </categories>
-      <tags>
-        <tag>MOVIDRIVE</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>SEW Scope曲线监控</title>
     <url>/posts/c4294855/</url>
     <content><![CDATA[<h3 id="打开备份的SEW文件，点击Scope">打开备份的SEW文件，点击Scope</h3>
@@ -5809,6 +5809,66 @@ lede源：<a href="https://github.com/coolsnowwolf/lede">https://github.com/cool
 <p>上载后会按颜色显示所抓的曲线，可以将光标在曲线上拖动，即可查看对应那一时间纵向每个曲线对应的数据</p>
 <p><img src="https://img.zzzg.top/20250722124743640.png" alt="image-20250722124742576"></p>
 <p>蓝色实际速度与绿色设定速度之间差距越小，速度环参数设定越合理。如出现波动需要重新设置转动惯量。</p>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>MOVIDRIVE</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>SEW-MC07B变频器-MOTION--STUDIO软件调试步骤、方法和技巧</title>
+    <url>/posts/421934fd/</url>
+    <content><![CDATA[<p><img src="https://img.zzzg.top/20250524205528464.PNG" alt="4"></p>
+<p><img src="https://img.zzzg.top/20250524205547050.PNG" alt="5"></p>
+<p><img src="https://img.zzzg.top/20250524205627985.PNG" alt="6"></p>
+<p><img src="https://img.zzzg.top/20250524205645010.PNG" alt="7"></p>
+<p><img src="https://img.zzzg.top/20250524205656950.PNG" alt="8"></p>
+<p><img src="https://img.zzzg.top/20250524205709394.PNG" alt="9"></p>
+<p><img src="https://img.zzzg.top/20250524205720726.PNG" alt="10"></p>
+<p><img src="https://img.zzzg.top/20250524205733378.PNG" alt="11"></p>
+<p><img src="https://img.zzzg.top/20250524205754775.PNG" alt="12"></p>
+<p><img src="https://img.zzzg.top/20250524205811663.PNG" alt="13"></p>
+<p><img src="https://img.zzzg.top/20250524205821221.PNG" alt="14"></p>
+<p><img src="https://img.zzzg.top/20250524205834316.PNG" alt="15"></p>
+<p><img src="https://img.zzzg.top/20250524205843533.PNG" alt="16"></p>
+<p><img src="https://img.zzzg.top/20250524205901797.PNG" alt="17"></p>
+<p><img src="https://img.zzzg.top/20250524205914973.PNG" alt="18"></p>
+<p><img src="https://img.zzzg.top/20250524205928160.PNG" alt="19"></p>
+<p><img src="https://img.zzzg.top/20250524205940302.PNG" alt="20"></p>
+<p><img src="https://img.zzzg.top/20250524205950644.PNG" alt="21"></p>
+<p><img src="https://img.zzzg.top/20250524210006913.PNG" alt="22"></p>
+<p><img src="https://img.zzzg.top/20250524210029075.PNG" alt="23"></p>
+<p><img src="https://img.zzzg.top/20250524210042996.PNG" alt="24"></p>
+<p><img src="https://img.zzzg.top/20250524210105981.PNG" alt="25"></p>
+<p><img src="https://img.zzzg.top/20250524210122505.PNG" alt="26"></p>
+<p><img src="https://img.zzzg.top/20250524210136340.PNG" alt="27"></p>
+<p><img src="https://img.zzzg.top/20250524210145600.PNG" alt="28"></p>
+<p><img src="https://img.zzzg.top/20250524210156379.PNG" alt="29"></p>
+<p><img src="https://img.zzzg.top/20250524210210502.PNG" alt="30"></p>
+<p><img src="https://img.zzzg.top/20250524210234883.PNG" alt="31"></p>
+<p><img src="https://img.zzzg.top/20250524210248367.PNG" alt="32"></p>
+<p><img src="https://img.zzzg.top/20250524210258079.PNG" alt="33"></p>
+<p><img src="https://img.zzzg.top/20250524210309675.PNG" alt="34"></p>
+<p><img src="https://img.zzzg.top/20250524210319649.PNG" alt="35"></p>
+<p><img src="https://img.zzzg.top/20250524210333008.PNG" alt="36"></p>
+<p><img src="https://img.zzzg.top/20250524210342988.PNG" alt="37"></p>
+<p><img src="https://img.zzzg.top/20250524210354944.PNG" alt="38"></p>
+<p><img src="https://img.zzzg.top/20250524210407861.PNG" alt="39"></p>
+<p><img src="https://img.zzzg.top/20250524210423100.PNG" alt="40"></p>
+<p><img src="https://img.zzzg.top/20250524210434359.PNG" alt="41"></p>
+<p><img src="https://img.zzzg.top/20250524210450567.PNG" alt="42"></p>
+<p><img src="https://img.zzzg.top/20250524210503106.PNG" alt="43"></p>
+<p><img src="https://img.zzzg.top/20250524210515428.PNG" alt="44"></p>
+<p><img src="https://img.zzzg.top/20250524210527098.PNG" alt="45"></p>
+<p><img src="https://img.zzzg.top/20250524210537936.PNG" alt="46"></p>
+<p><img src="https://img.zzzg.top/20250524210549531.PNG" alt="47"></p>
+<p><img src="https://img.zzzg.top/20250524210601981.PNG" alt="48"></p>
+<p><img src="https://img.zzzg.top/20250524210614094.PNG" alt="49"></p>
+<p><img src="https://img.zzzg.top/20250524210627091.PNG" alt="50"></p>
+<p><img src="https://img.zzzg.top/20250524210637201.PNG" alt="51"></p>
+<p><img src="https://img.zzzg.top/20250524210647926.PNG" alt="52"></p>
 ]]></content>
       <categories>
         <category>工业自动化</category>
@@ -6913,66 +6973,6 @@ MOVITOOLS MotionStudio：<a href="https://www.sew-eurodrive.cn/os/dud/?tab=softw
       </tags>
   </entry>
   <entry>
-    <title>SEW-MC07B变频器-MOTION--STUDIO软件调试步骤、方法和技巧</title>
-    <url>/posts/421934fd/</url>
-    <content><![CDATA[<p><img src="https://img.zzzg.top/20250524205528464.PNG" alt="4"></p>
-<p><img src="https://img.zzzg.top/20250524205547050.PNG" alt="5"></p>
-<p><img src="https://img.zzzg.top/20250524205627985.PNG" alt="6"></p>
-<p><img src="https://img.zzzg.top/20250524205645010.PNG" alt="7"></p>
-<p><img src="https://img.zzzg.top/20250524205656950.PNG" alt="8"></p>
-<p><img src="https://img.zzzg.top/20250524205709394.PNG" alt="9"></p>
-<p><img src="https://img.zzzg.top/20250524205720726.PNG" alt="10"></p>
-<p><img src="https://img.zzzg.top/20250524205733378.PNG" alt="11"></p>
-<p><img src="https://img.zzzg.top/20250524205754775.PNG" alt="12"></p>
-<p><img src="https://img.zzzg.top/20250524205811663.PNG" alt="13"></p>
-<p><img src="https://img.zzzg.top/20250524205821221.PNG" alt="14"></p>
-<p><img src="https://img.zzzg.top/20250524205834316.PNG" alt="15"></p>
-<p><img src="https://img.zzzg.top/20250524205843533.PNG" alt="16"></p>
-<p><img src="https://img.zzzg.top/20250524205901797.PNG" alt="17"></p>
-<p><img src="https://img.zzzg.top/20250524205914973.PNG" alt="18"></p>
-<p><img src="https://img.zzzg.top/20250524205928160.PNG" alt="19"></p>
-<p><img src="https://img.zzzg.top/20250524205940302.PNG" alt="20"></p>
-<p><img src="https://img.zzzg.top/20250524205950644.PNG" alt="21"></p>
-<p><img src="https://img.zzzg.top/20250524210006913.PNG" alt="22"></p>
-<p><img src="https://img.zzzg.top/20250524210029075.PNG" alt="23"></p>
-<p><img src="https://img.zzzg.top/20250524210042996.PNG" alt="24"></p>
-<p><img src="https://img.zzzg.top/20250524210105981.PNG" alt="25"></p>
-<p><img src="https://img.zzzg.top/20250524210122505.PNG" alt="26"></p>
-<p><img src="https://img.zzzg.top/20250524210136340.PNG" alt="27"></p>
-<p><img src="https://img.zzzg.top/20250524210145600.PNG" alt="28"></p>
-<p><img src="https://img.zzzg.top/20250524210156379.PNG" alt="29"></p>
-<p><img src="https://img.zzzg.top/20250524210210502.PNG" alt="30"></p>
-<p><img src="https://img.zzzg.top/20250524210234883.PNG" alt="31"></p>
-<p><img src="https://img.zzzg.top/20250524210248367.PNG" alt="32"></p>
-<p><img src="https://img.zzzg.top/20250524210258079.PNG" alt="33"></p>
-<p><img src="https://img.zzzg.top/20250524210309675.PNG" alt="34"></p>
-<p><img src="https://img.zzzg.top/20250524210319649.PNG" alt="35"></p>
-<p><img src="https://img.zzzg.top/20250524210333008.PNG" alt="36"></p>
-<p><img src="https://img.zzzg.top/20250524210342988.PNG" alt="37"></p>
-<p><img src="https://img.zzzg.top/20250524210354944.PNG" alt="38"></p>
-<p><img src="https://img.zzzg.top/20250524210407861.PNG" alt="39"></p>
-<p><img src="https://img.zzzg.top/20250524210423100.PNG" alt="40"></p>
-<p><img src="https://img.zzzg.top/20250524210434359.PNG" alt="41"></p>
-<p><img src="https://img.zzzg.top/20250524210450567.PNG" alt="42"></p>
-<p><img src="https://img.zzzg.top/20250524210503106.PNG" alt="43"></p>
-<p><img src="https://img.zzzg.top/20250524210515428.PNG" alt="44"></p>
-<p><img src="https://img.zzzg.top/20250524210527098.PNG" alt="45"></p>
-<p><img src="https://img.zzzg.top/20250524210537936.PNG" alt="46"></p>
-<p><img src="https://img.zzzg.top/20250524210549531.PNG" alt="47"></p>
-<p><img src="https://img.zzzg.top/20250524210601981.PNG" alt="48"></p>
-<p><img src="https://img.zzzg.top/20250524210614094.PNG" alt="49"></p>
-<p><img src="https://img.zzzg.top/20250524210627091.PNG" alt="50"></p>
-<p><img src="https://img.zzzg.top/20250524210637201.PNG" alt="51"></p>
-<p><img src="https://img.zzzg.top/20250524210647926.PNG" alt="52"></p>
-]]></content>
-      <categories>
-        <category>工业自动化</category>
-      </categories>
-      <tags>
-        <tag>MOVIDRIVE</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>SEW电机上电前快速检查与制动器（抱闸）检测、接线及排障指南</title>
     <url>/posts/0cd890ba/</url>
     <content><![CDATA[<p>在自动化输送线、剪刀叉升降滚床和立柱升降塔现场，SEW 减速电机往往安装在狭小的底部或高空工位。上电前如果仅靠肉眼查线，一旦存在虚接、压到线皮、内部自带整流块未拆或快/慢制动接反等问题，强行上电轻则抱闸不开报过流，重则直接烧毁电机和制动线圈。</p>
@@ -7649,6 +7649,72 @@ update.microsoft<br>
       </tags>
   </entry>
   <entry>
+    <title>hysteria2与reality共存安装</title>
+    <url>/posts/756577dc/</url>
+    <content><![CDATA[<h1 id="前言">前言</h1>
+<p>1.目前伪装最好的两种协议，一个代表tcp协议（reality）的目前巅峰，一个新型UDP协议（hysteria2）的宠儿。<br>
+2.这次用的sing-box搭建 <a href="https://sing-box.sagernet.org/zh">https://sing-box.sagernet.org/zh</a> 因为简单。之前一直用八合一，最大的问题就是各种伪装后，机器就只能拿来科学上网了，因为安装Nginx，搭建个网页啥的都很麻烦。<br>
+3.教程亮点，无需自备域名。<br>
+3.passwall发现没有类似的设置教程，所以出一个。</p>
+<h1 id="安装sing-box">安装sing-box</h1>
+<p>直接安装预发布版（支持hysteria2）</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash -c &quot;$(curl -L https://sing-box.vercel.app)&quot; @ install --beta</span><br></pre></td></tr></table></figure>
+<p>如何需要卸载</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash -c &quot;$(curl -L https://sing-box.vercel.app)&quot; @ remove</span><br></pre></td></tr></table></figure>
+<p>等会用得到的指令<br>
+重启</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">systemctl restart sing-box</span><br></pre></td></tr></table></figure>
+<p>状态</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">systemctl status sing-box</span><br></pre></td></tr></table></figure>
+<p>实时日志</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">journalctl -u sing-box -o cat -f</span><br></pre></td></tr></table></figure>
+<h1 id="服务端vps搭建">服务端vps搭建</h1>
+<p><strong>自签证书申请，<a href="http://xn--bing-zi0ix28eo9bc52etkhu4e.com">这里申请的是bing.com</a>，申请了10年，可以用到你vps商家跑路了</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">mkdir -p /etc/hysteria &amp;&amp; openssl ecparam -genkey -name prime256v1 -out /etc/hysteria/private.key &amp;&amp; openssl req -new -x509 -days 3650 -key /etc/hysteria/private.key -out /etc/hysteria/cert.pem -subj &quot;/CN=bing.com&quot;</span><br></pre></td></tr></table></figure>
+<p><strong>搭建组合选择</strong><br>
+参考网站 <a href="https://github.com/chika0801/sing-box-examples">https://github.com/chika0801/sing-box-examples</a> 后期可以根据需求自由组合<br>
+为什么选择reality和hysteria2<br>
+1.reality目前是TCP协议里面号称最安全的<br>
+2.hysteria2作者是最用心的，教程写得很清楚 <a href="https://v2.hysteria.network/zh/">https://v2.hysteria.network/zh/</a><br>
+开始<br>
+编辑confing文件</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">nano /usr/local/etc/sing-box/config.json</span><br></pre></td></tr></table></figure>
+<p>按照以下修改</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    &quot;inbounds&quot;: [</span><br><span class="line">        &#123;</span><br><span class="line">            &quot;type&quot;: &quot;hysteria2&quot;,</span><br><span class="line">            &quot;listen&quot;: &quot;::&quot;,</span><br><span class="line">            &quot;listen_port&quot;: 8443,</span><br><span class="line">            &quot;users&quot;: [</span><br><span class="line">                &#123;</span><br><span class="line">                    &quot;password&quot;: &quot;&quot; //你的密码</span><br><span class="line">                &#125;</span><br><span class="line">            ],</span><br><span class="line">            &quot;masquerade&quot;: &quot;https://bing.com&quot;,</span><br><span class="line">            &quot;tls&quot;: &#123;</span><br><span class="line">                &quot;enabled&quot;: true,</span><br><span class="line">                &quot;alpn&quot;: [</span><br><span class="line">                    &quot;h3&quot;</span><br><span class="line">                ],</span><br><span class="line">                &quot;certificate_path&quot;: &quot;/etc/hysteria/cert.pem&quot;,</span><br><span class="line">                &quot;key_path&quot;: &quot;/etc/hysteria/private.key&quot;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;,</span><br><span class="line">        &#123;</span><br><span class="line">            &quot;type&quot;: &quot;vless&quot;,</span><br><span class="line">            &quot;listen&quot;: &quot;::&quot;,</span><br><span class="line">            &quot;listen_port&quot;: 443,</span><br><span class="line">            &quot;users&quot;: [</span><br><span class="line">                &#123;</span><br><span class="line">                    &quot;uuid&quot;: &quot;&quot;, //vps上执行sing-box generate uuid</span><br><span class="line">                    &quot;flow&quot;: &quot;xtls-rprx-vision&quot;</span><br><span class="line">                &#125;</span><br><span class="line">            ],</span><br><span class="line">            &quot;tls&quot;: &#123;</span><br><span class="line">                &quot;enabled&quot;: true,</span><br><span class="line">                &quot;server_name&quot;: &quot;www.tesla.com&quot;,</span><br><span class="line">                &quot;reality&quot;: &#123;</span><br><span class="line">                    &quot;enabled&quot;: true,</span><br><span class="line">                    &quot;handshake&quot;: &#123;</span><br><span class="line">                        &quot;server&quot;: &quot;www.tesla.com&quot;,</span><br><span class="line">                        &quot;server_port&quot;: 443</span><br><span class="line">                    &#125;,</span><br><span class="line">                    &quot;private_key&quot;: &quot;&quot;, //vps上执行sing-box generate reality-keypair</span><br><span class="line">                    &quot;short_id&quot;: [</span><br><span class="line">                        &quot;0123456789abcdef&quot;// 0到f，长度为2的倍数，长度上限为16，默认这个也可以</span><br><span class="line">                    ]</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    ],</span><br><span class="line">    &quot;outbounds&quot;: [</span><br><span class="line">        &#123;</span><br><span class="line">            &quot;type&quot;: &quot;direct&quot;</span><br><span class="line">        &#125;</span><br><span class="line">    ]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>然后重启</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">systemctl restart sing-box</span><br></pre></td></tr></table></figure>
+<p>再查看日志</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">journalctl -u sing-box -o cat -f</span><br></pre></td></tr></table></figure>
+<p>没问题就OK拉，开始导入passwall了因为申请的是自签证书，所有设置，都是<strong>开启允许不安全连接</strong></p>
+<h1 id="hysteria2客户端配置文件">hysteria2客户端配置文件</h1>
+<h2 id="客户端配置文件">客户端配置文件</h2>
+<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">server:</span> <span class="string">ip:443</span></span><br><span class="line"><span class="attr">auth:</span> <span class="number">123456</span></span><br><span class="line"></span><br><span class="line"><span class="attr">bandwidth:</span></span><br><span class="line">  <span class="attr">up:</span> <span class="number">20</span> <span class="string">mbps</span></span><br><span class="line">  <span class="attr">down:</span> <span class="number">100</span> <span class="string">mbps</span></span><br><span class="line">  </span><br><span class="line"><span class="attr">tls:</span></span><br><span class="line">  <span class="attr">sni:</span> <span class="string">a.com</span></span><br><span class="line">  <span class="attr">insecure:</span> <span class="literal">false</span> <span class="comment">#使用自签域名时需要改成true</span></span><br><span class="line"></span><br><span class="line"><span class="attr">socks5:</span></span><br><span class="line">  <span class="attr">listen:</span> <span class="number">127.0</span><span class="number">.0</span><span class="number">.1</span><span class="string">:1080</span></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="attr">listen:</span> <span class="number">127.0</span><span class="number">.0</span><span class="number">.1</span><span class="string">:8080</span></span><br></pre></td></tr></table></figure>
+<h2 id="sing-box配置文件-Android-IOS">sing-box配置文件(Android/IOS)</h2>
+<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;dns&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;servers&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;cf&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;address&quot;</span><span class="punctuation">:</span> <span class="string">&quot;https://1.1.1.1/dns-query&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;local&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;address&quot;</span><span class="punctuation">:</span> <span class="string">&quot;223.5.5.5&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;detour&quot;</span><span class="punctuation">:</span> <span class="string">&quot;direct&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;address&quot;</span><span class="punctuation">:</span> <span class="string">&quot;rcode://success&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;rules&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;geosite&quot;</span><span class="punctuation">:</span> <span class="string">&quot;category-ads-all&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;server&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;disable_cache&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;outbound&quot;</span><span class="punctuation">:</span> <span class="string">&quot;any&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;server&quot;</span><span class="punctuation">:</span> <span class="string">&quot;local&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;geosite&quot;</span><span class="punctuation">:</span> <span class="string">&quot;cn&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;server&quot;</span><span class="punctuation">:</span> <span class="string">&quot;local&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;strategy&quot;</span><span class="punctuation">:</span> <span class="string">&quot;ipv4_only&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;inbounds&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;tun&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;inet4_address&quot;</span><span class="punctuation">:</span> <span class="string">&quot;172.19.0.1/30&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;auto_route&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;strict_route&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;sniff&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;outbounds&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;hysteria2&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;proxy&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;server&quot;</span><span class="punctuation">:</span> <span class="string">&quot;这里填ip&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;server_port&quot;</span><span class="punctuation">:</span> <span class="number">443</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;up_mbps&quot;</span><span class="punctuation">:</span> <span class="number">20</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;down_mbps&quot;</span><span class="punctuation">:</span> <span class="number">100</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;password&quot;</span><span class="punctuation">:</span> <span class="string">&quot;这里填密码&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tls&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;enabled&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;server_name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;a.com&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;insecure&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;direct&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;direct&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dns&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dns-out&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;route&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;rules&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;protocol&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dns&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;outbound&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dns-out&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;geosite&quot;</span><span class="punctuation">:</span> <span class="string">&quot;cn&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;geoip&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">          <span class="string">&quot;private&quot;</span><span class="punctuation">,</span></span><br><span class="line">          <span class="string">&quot;cn&quot;</span></span><br><span class="line">        <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;outbound&quot;</span><span class="punctuation">:</span> <span class="string">&quot;direct&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;geosite&quot;</span><span class="punctuation">:</span> <span class="string">&quot;category-ads-all&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;outbound&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;auto_detect_interface&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<h1 id="相关链接">相关链接</h1>
+<h2 id="客户端下载">客户端下载</h2>
+<p>v2rayN 下载：<a href="https://bulianglin.com/g/aHR0cHM6Ly9naXRodWIuY29tLzJkdXN0L3YycmF5Ti9yZWxlYXNlcy9sYXRlc3Q">https://github.com/2dust/v2rayN/releases/latest</a><br>
+Hysteria 2下载：<a href="https://bulianglin.com/g/aHR0cHM6Ly9naXRodWIuY29tL2FwZXJuZXQvaHlzdGVyaWEvcmVsZWFzZXM">https://github.com/apernet/hysteria/releases</a><br>
+Hysteria 2文档：<a href="https://bulianglin.com/g/aHR0cHM6Ly92Mi5oeXN0ZXJpYS5uZXR3b3JrL3poLw">https://v2.hysteria.network/zh/</a><br>
+sing-box文档：<a href="https://bulianglin.com/g/aHR0cHM6Ly9zaW5nLWJveC5zYWdlcm5ldC5vcmcvemgv">https://sing-box.sagernet.org/zh/</a><br>
+Android客户端（SFA）：<a href="https://bulianglin.com/g/aHR0cHM6Ly9pbnN0YWxsLmFwcGNlbnRlci5tcy91c2Vycy9uZWtvaGFzZWthaS9hcHBzL3NmYS9kaXN0cmlidXRpb25fZ3JvdXBzL3B1YmxpY3Rlc3Q">https://install.appcenter.ms/users/nekohasekai/apps/sfa/distribution_groups/publictest</a><br>
+IOS客户端（TestFlight）：<a href="https://bulianglin.com/g/aHR0cHM6Ly90ZXN0ZmxpZ2h0LmFwcGxlLmNvbS9qb2luL0FjcU80NEZI">https://testflight.apple.com/join/AcqO44FH</a> （1.5.0 beta版支持Hysteria 2）<br>
+IOS客户端（AppStore）：<a href="https://bulianglin.com/g/aHR0cHM6Ly9hcHBzLmFwcGxlLmNvbS91cy9hcHAvc2luZy1ib3gvaWQ2NDUxMjcyNjcz">https://apps.apple.com/us/app/sing-box/id6451272673</a> （暂不支持Hysteria 2）</p>
+<h2 id="视频教程参考">视频教程参考</h2>
+<p>2023年最安全协议hysteria2和reality同时搭建 | 无需自备域名 | passwall设置hysteria2方法：<a href="https://youtu.be/S0jSGOdeTs4?si=w4vYPa44zIoQ4zHv">https://youtu.be/S0jSGOdeTs4?si=w4vYPa44zIoQ4zHv</a></p>
+<p>【遥遥领先】黑科技！垃圾VPS线路网速大幅提升！第二代hysteria节点搭建教程，歇斯底里为什么可以提升网速？windows/ios/android手机移动端使用方式，sing-box配置hy2方式：<a href="https://youtu.be/CXj-ID33MhU?si=bgcrlIpW5BwOc9uL">https://youtu.be/CXj-ID33MhU?si=bgcrlIpW5BwOc9uL</a></p>
+<h2 id="文档参考">文档参考</h2>
+<p>视频1：<a href="https://ybfl.xyz/sites/283.html">https://ybfl.xyz/sites/283.html</a></p>
+<p>视频2：<a href="https://bulianglin.com/archives/hysteria2.html">https://bulianglin.com/archives/hysteria2.html</a></p>
+]]></content>
+      <categories>
+        <category>网络技术</category>
+      </categories>
+      <tags>
+        <tag>网络代理</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>imazingapp文件使用方法</title>
     <url>/posts/7db93401/</url>
     <content><![CDATA[<ol>
@@ -7700,71 +7766,6 @@ update.microsoft<br>
       </categories>
       <tags>
         <tag>iMazing</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>x-ui最稳妥的魔术面板</title>
-    <url>/posts/af28068c/</url>
-    <content><![CDATA[<p><strong>最近经常有人被封端口，我自己搭的这个方案没被封过，现在分享出来。</strong></p>
-<h2 id="系统：Debian10-11">系统：Debian10-11</h2>
-<p>首先要确保自己的vps是纯净的系统，不要商家预装的，在系统启动后操作DD重装脚本进行安装纯净版系统</p>
-<h2 id="第一步：DD重装Debian10系统：">第一步：DD重装Debian10系统：</h2>
-<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">wget -N --no-check-certificate https://raw.githubusercontent.com/qingee/dd/master/InstallNET.sh &amp;&amp; chmod +x InstallNET.sh &amp;&amp; ./InstallNET.sh -d 10 -v 64 -p &quot;notetoday&quot; -port &quot;22&quot;</span><br></pre></td></tr></table></figure>
-<p>系统root密码：<code>notetoday</code><br>
-更改root密码：<code>passwd</code> 或者 <code>passwd root</code>输入你想要设置的密码即可，在ssh命令窗口输入密码<code>不显示是正常的</code></p>
-<h2 id="第二步：安装WARP接管VPS的出站ip（加入香港节点WireGuard异常：可以去Github）">第二步：安装WARP接管VPS的出站ip（加入香港节点WireGuard异常：可以去<a href="https://github.com/fscarmen/warp">Github</a>）</h2>
-<blockquote>
-<p>apt update<br>
-apt install curl -y<br>
-apt install gnupg2 -y<br>
-apt install wget -y<br>
-# 自动配置 WARP WireGuard IPv4 网络<br>
-bash &lt;(curl -fsSL <a href="http://git.io/warp.sh">git.io/warp.sh</a>) 4<br>
-echo &quot;1&quot; &gt; /proc/sys/net/ipv6/conf/all/disable_ipv6</p>
-</blockquote>
-<p>这个配置后你vps向外请求的所有ip都不是本机的真实ip，速度可能会有所影响，但是会很安全</p>
-<h2 id="第三步：-安装适用于流媒体的XanMod内核开启BBR2（FQ-PIE）：">第三步： 安装适用于流媒体的XanMod内核开启BBR2（FQ+PIE）：</h2>
-<blockquote>
-<ol>
-<li>Register the PGP key:</li>
-</ol>
-<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">wget -qO - https://dl.xanmod.org/archive.key | sudo gpg --dearmor -o /usr/share/keyrings/xanmod-archive-keyring.gpg</span><br></pre></td></tr></table></figure>
-<ol start="2">
-<li>Add the repository:</li>
-</ol>
-<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">echo &#x27;deb [signed-by=/usr/share/keyrings/xanmod-archive-keyring.gpg] http://deb.xanmod.org releases main&#x27; | sudo tee /etc/apt/sources.list.d/xanmod-release.list</span><br></pre></td></tr></table></figure>
-<ol start="3">
-<li>Then update and install:  <strong>⇲</strong> Check platform compatibility in <strong>x86-64 psABI level reference</strong> below.</li>
-</ol>
-<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">sudo apt update &amp;&amp; sudo apt install linux-xanmod-x64v3</span><br></pre></td></tr></table></figure>
-<ol start="4">
-<li>Reboot</li>
-</ol>
-</blockquote>
-<p>执行完命令代码后等待系统重启，重启完成后执行以下脚本开启<code>BBR2</code></p>
-<blockquote>
-<p>bash &lt;(curl -Lso- <a href="https://git.io/kernel.sh">https://git.io/kernel.sh</a>)</p>
-</blockquote>
-<p><a href=""><img src="https://img.zzzg.top/202311061449957.png" alt="2022-10-22T05:09:28.png"></a><br>
-<a href=""><img src="https://img.zzzg.top/202311061450569.png" alt="2022-10-22T05:13:42.png"></a><br>
-<a href=""><img src="https://img.zzzg.top/202311061450421.png" alt="2022-10-22T05:15:10.png"></a><br>
-再次运行上面的代码，查看参数是否和下图一样，如果是一样的就是开启成功了<br>
-<a href=""><img src="https://img.zzzg.top/202311061450627.png" alt="2022-10-22T05:17:17.png"></a></p>
-<h2 id="第四步：安装x-ui面板"><strong>第四步：安装x-ui面板</strong></h2>
-<blockquote></blockquote>
-<h2 id="PS：安装VPS开源MW控制面板（要装就装，不装也没事）"><strong>PS：安装VPS开源MW控制面板（要装就装，不装也没事）</strong></h2>
-<p>使用这套配置操作，所有IP 都是CDNip</p>
-<p><a href="https://www.notetoday.net/note/111.html">Linux主机开源面板：mdserver-web，完全免费，界面仿宝塔面板</a></p>
-<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://gcore.jsdelivr.net/gh/midoks/mdserver-web@latest/scripts/install.sh | bash</span><br><span class="line">curl -fsSL  https://raw.githubusercontent.com/midoks/mdserver-web/dev/scripts/update_dev.sh | bash</span><br></pre></td></tr></table></figure>
-<p><a href=""><img src="https://img.zzzg.top/202311061450166.png" alt="2022-10-22T05:25:00.png"></a><br>
-记住控制面板的信息登录上去后在安全里<code>关闭防火墙</code></p>
-<p>或者海外宝塔：<a href="https://www.aapanel.com/new/download.html">https://www.aapanel.com/new/download.html</a></p>
-]]></content>
-      <categories>
-        <category>网络技术</category>
-      </categories>
-      <tags>
-        <tag>网络代理</tag>
       </tags>
   </entry>
   <entry>
@@ -7853,6 +7854,98 @@ echo &quot;1&quot; &gt; /proc/sys/net/ipv6/conf/all/disable_ipv6</p>
       </categories>
       <tags>
         <tag>sopFestoCMMT</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>tmux后台工具使用方法</title>
+    <url>/posts/3117353a/</url>
+    <content><![CDATA[<p>tmux多路后台会话功能 即使SSH断开程序也可以在内置会话中执行 实现后台稳定运行<br>
+<img src="https://img.zzzg.top/202305051618430.png" alt=""></p>
+<p>有长时间任务或者后台程序运行需求大家可以使用tmux，比如编译程序，推流直播，SSH连接不稳定等等场景需求。你可以把这些程序存放到一个独立会话中，让他自己运作，完全不影响SSH主会话。</p>
+<p>即使SSH断了，你在tmux中的程序也不会断连。</p>
+<p>安装</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">apt update -y &amp;&amp; apt install -y tmux</span><br></pre></td></tr></table></figure>
+<p>创建一个会话进入（可多开N个后台会话）</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">tmux new -s my1</span><br></pre></td></tr></table></figure>
+<p><img src="https://img.zzzg.top/202305051620536.png" alt=""></p>
+<p>退出会话不中断 Crl+b然后d</p>
+<p>重新进入会话</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">tmux attach-session -t my1</span><br></pre></td></tr></table></figure>
+<p>查看所有tmux会话</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">tmux list-sessions</span><br></pre></td></tr></table></figure>
+<p>删除会话</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">tmux kill-session -t my1</span><br><span class="line">crl+d</span><br></pre></td></tr></table></figure>
+]]></content>
+      <categories>
+        <category>运维技术</category>
+      </categories>
+      <tags>
+        <tag>运维工具</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>x-ui最稳妥的魔术面板</title>
+    <url>/posts/af28068c/</url>
+    <content><![CDATA[<p><strong>最近经常有人被封端口，我自己搭的这个方案没被封过，现在分享出来。</strong></p>
+<h2 id="系统：Debian10-11">系统：Debian10-11</h2>
+<p>首先要确保自己的vps是纯净的系统，不要商家预装的，在系统启动后操作DD重装脚本进行安装纯净版系统</p>
+<h2 id="第一步：DD重装Debian10系统：">第一步：DD重装Debian10系统：</h2>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">wget -N --no-check-certificate https://raw.githubusercontent.com/qingee/dd/master/InstallNET.sh &amp;&amp; chmod +x InstallNET.sh &amp;&amp; ./InstallNET.sh -d 10 -v 64 -p &quot;notetoday&quot; -port &quot;22&quot;</span><br></pre></td></tr></table></figure>
+<p>系统root密码：<code>notetoday</code><br>
+更改root密码：<code>passwd</code> 或者 <code>passwd root</code>输入你想要设置的密码即可，在ssh命令窗口输入密码<code>不显示是正常的</code></p>
+<h2 id="第二步：安装WARP接管VPS的出站ip（加入香港节点WireGuard异常：可以去Github）">第二步：安装WARP接管VPS的出站ip（加入香港节点WireGuard异常：可以去<a href="https://github.com/fscarmen/warp">Github</a>）</h2>
+<blockquote>
+<p>apt update<br>
+apt install curl -y<br>
+apt install gnupg2 -y<br>
+apt install wget -y<br>
+# 自动配置 WARP WireGuard IPv4 网络<br>
+bash &lt;(curl -fsSL <a href="http://git.io/warp.sh">git.io/warp.sh</a>) 4<br>
+echo &quot;1&quot; &gt; /proc/sys/net/ipv6/conf/all/disable_ipv6</p>
+</blockquote>
+<p>这个配置后你vps向外请求的所有ip都不是本机的真实ip，速度可能会有所影响，但是会很安全</p>
+<h2 id="第三步：-安装适用于流媒体的XanMod内核开启BBR2（FQ-PIE）：">第三步： 安装适用于流媒体的XanMod内核开启BBR2（FQ+PIE）：</h2>
+<blockquote>
+<ol>
+<li>Register the PGP key:</li>
+</ol>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">wget -qO - https://dl.xanmod.org/archive.key | sudo gpg --dearmor -o /usr/share/keyrings/xanmod-archive-keyring.gpg</span><br></pre></td></tr></table></figure>
+<ol start="2">
+<li>Add the repository:</li>
+</ol>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">echo &#x27;deb [signed-by=/usr/share/keyrings/xanmod-archive-keyring.gpg] http://deb.xanmod.org releases main&#x27; | sudo tee /etc/apt/sources.list.d/xanmod-release.list</span><br></pre></td></tr></table></figure>
+<ol start="3">
+<li>Then update and install:  <strong>⇲</strong> Check platform compatibility in <strong>x86-64 psABI level reference</strong> below.</li>
+</ol>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">sudo apt update &amp;&amp; sudo apt install linux-xanmod-x64v3</span><br></pre></td></tr></table></figure>
+<ol start="4">
+<li>Reboot</li>
+</ol>
+</blockquote>
+<p>执行完命令代码后等待系统重启，重启完成后执行以下脚本开启<code>BBR2</code></p>
+<blockquote>
+<p>bash &lt;(curl -Lso- <a href="https://git.io/kernel.sh">https://git.io/kernel.sh</a>)</p>
+</blockquote>
+<p><a href=""><img src="https://img.zzzg.top/202311061449957.png" alt="2022-10-22T05:09:28.png"></a><br>
+<a href=""><img src="https://img.zzzg.top/202311061450569.png" alt="2022-10-22T05:13:42.png"></a><br>
+<a href=""><img src="https://img.zzzg.top/202311061450421.png" alt="2022-10-22T05:15:10.png"></a><br>
+再次运行上面的代码，查看参数是否和下图一样，如果是一样的就是开启成功了<br>
+<a href=""><img src="https://img.zzzg.top/202311061450627.png" alt="2022-10-22T05:17:17.png"></a></p>
+<h2 id="第四步：安装x-ui面板"><strong>第四步：安装x-ui面板</strong></h2>
+<blockquote></blockquote>
+<h2 id="PS：安装VPS开源MW控制面板（要装就装，不装也没事）"><strong>PS：安装VPS开源MW控制面板（要装就装，不装也没事）</strong></h2>
+<p>使用这套配置操作，所有IP 都是CDNip</p>
+<p><a href="https://www.notetoday.net/note/111.html">Linux主机开源面板：mdserver-web，完全免费，界面仿宝塔面板</a></p>
+<figure class="highlight shell"><table><tr><td class="code"><pre><span class="line">curl -fsSL https://gcore.jsdelivr.net/gh/midoks/mdserver-web@latest/scripts/install.sh | bash</span><br><span class="line">curl -fsSL  https://raw.githubusercontent.com/midoks/mdserver-web/dev/scripts/update_dev.sh | bash</span><br></pre></td></tr></table></figure>
+<p><a href=""><img src="https://img.zzzg.top/202311061450166.png" alt="2022-10-22T05:25:00.png"></a><br>
+记住控制面板的信息登录上去后在安全里<code>关闭防火墙</code></p>
+<p>或者海外宝塔：<a href="https://www.aapanel.com/new/download.html">https://www.aapanel.com/new/download.html</a></p>
+]]></content>
+      <categories>
+        <category>网络技术</category>
+      </categories>
+      <tags>
+        <tag>网络代理</tag>
       </tags>
   </entry>
   <entry>
@@ -8170,99 +8263,6 @@ echo &quot;1&quot; &gt; /proc/sys/net/ipv6/conf/all/disable_ipv6</p>
         <tag>PID整定</tag>
         <tag>TRACE</tag>
         <tag>运动控制</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>hysteria2与reality共存安装</title>
-    <url>/posts/756577dc/</url>
-    <content><![CDATA[<h1 id="前言">前言</h1>
-<p>1.目前伪装最好的两种协议，一个代表tcp协议（reality）的目前巅峰，一个新型UDP协议（hysteria2）的宠儿。<br>
-2.这次用的sing-box搭建 <a href="https://sing-box.sagernet.org/zh">https://sing-box.sagernet.org/zh</a> 因为简单。之前一直用八合一，最大的问题就是各种伪装后，机器就只能拿来科学上网了，因为安装Nginx，搭建个网页啥的都很麻烦。<br>
-3.教程亮点，无需自备域名。<br>
-3.passwall发现没有类似的设置教程，所以出一个。</p>
-<h1 id="安装sing-box">安装sing-box</h1>
-<p>直接安装预发布版（支持hysteria2）</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash -c &quot;$(curl -L https://sing-box.vercel.app)&quot; @ install --beta</span><br></pre></td></tr></table></figure>
-<p>如何需要卸载</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash -c &quot;$(curl -L https://sing-box.vercel.app)&quot; @ remove</span><br></pre></td></tr></table></figure>
-<p>等会用得到的指令<br>
-重启</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">systemctl restart sing-box</span><br></pre></td></tr></table></figure>
-<p>状态</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">systemctl status sing-box</span><br></pre></td></tr></table></figure>
-<p>实时日志</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">journalctl -u sing-box -o cat -f</span><br></pre></td></tr></table></figure>
-<h1 id="服务端vps搭建">服务端vps搭建</h1>
-<p><strong>自签证书申请，<a href="http://xn--bing-zi0ix28eo9bc52etkhu4e.com">这里申请的是bing.com</a>，申请了10年，可以用到你vps商家跑路了</strong></p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">mkdir -p /etc/hysteria &amp;&amp; openssl ecparam -genkey -name prime256v1 -out /etc/hysteria/private.key &amp;&amp; openssl req -new -x509 -days 3650 -key /etc/hysteria/private.key -out /etc/hysteria/cert.pem -subj &quot;/CN=bing.com&quot;</span><br></pre></td></tr></table></figure>
-<p><strong>搭建组合选择</strong><br>
-参考网站 <a href="https://github.com/chika0801/sing-box-examples">https://github.com/chika0801/sing-box-examples</a> 后期可以根据需求自由组合<br>
-为什么选择reality和hysteria2<br>
-1.reality目前是TCP协议里面号称最安全的<br>
-2.hysteria2作者是最用心的，教程写得很清楚 <a href="https://v2.hysteria.network/zh/">https://v2.hysteria.network/zh/</a><br>
-开始<br>
-编辑confing文件</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">nano /usr/local/etc/sing-box/config.json</span><br></pre></td></tr></table></figure>
-<p>按照以下修改</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">&#123;</span><br><span class="line">    &quot;inbounds&quot;: [</span><br><span class="line">        &#123;</span><br><span class="line">            &quot;type&quot;: &quot;hysteria2&quot;,</span><br><span class="line">            &quot;listen&quot;: &quot;::&quot;,</span><br><span class="line">            &quot;listen_port&quot;: 8443,</span><br><span class="line">            &quot;users&quot;: [</span><br><span class="line">                &#123;</span><br><span class="line">                    &quot;password&quot;: &quot;&quot; //你的密码</span><br><span class="line">                &#125;</span><br><span class="line">            ],</span><br><span class="line">            &quot;masquerade&quot;: &quot;https://bing.com&quot;,</span><br><span class="line">            &quot;tls&quot;: &#123;</span><br><span class="line">                &quot;enabled&quot;: true,</span><br><span class="line">                &quot;alpn&quot;: [</span><br><span class="line">                    &quot;h3&quot;</span><br><span class="line">                ],</span><br><span class="line">                &quot;certificate_path&quot;: &quot;/etc/hysteria/cert.pem&quot;,</span><br><span class="line">                &quot;key_path&quot;: &quot;/etc/hysteria/private.key&quot;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;,</span><br><span class="line">        &#123;</span><br><span class="line">            &quot;type&quot;: &quot;vless&quot;,</span><br><span class="line">            &quot;listen&quot;: &quot;::&quot;,</span><br><span class="line">            &quot;listen_port&quot;: 443,</span><br><span class="line">            &quot;users&quot;: [</span><br><span class="line">                &#123;</span><br><span class="line">                    &quot;uuid&quot;: &quot;&quot;, //vps上执行sing-box generate uuid</span><br><span class="line">                    &quot;flow&quot;: &quot;xtls-rprx-vision&quot;</span><br><span class="line">                &#125;</span><br><span class="line">            ],</span><br><span class="line">            &quot;tls&quot;: &#123;</span><br><span class="line">                &quot;enabled&quot;: true,</span><br><span class="line">                &quot;server_name&quot;: &quot;www.tesla.com&quot;,</span><br><span class="line">                &quot;reality&quot;: &#123;</span><br><span class="line">                    &quot;enabled&quot;: true,</span><br><span class="line">                    &quot;handshake&quot;: &#123;</span><br><span class="line">                        &quot;server&quot;: &quot;www.tesla.com&quot;,</span><br><span class="line">                        &quot;server_port&quot;: 443</span><br><span class="line">                    &#125;,</span><br><span class="line">                    &quot;private_key&quot;: &quot;&quot;, //vps上执行sing-box generate reality-keypair</span><br><span class="line">                    &quot;short_id&quot;: [</span><br><span class="line">                        &quot;0123456789abcdef&quot;// 0到f，长度为2的倍数，长度上限为16，默认这个也可以</span><br><span class="line">                    ]</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    ],</span><br><span class="line">    &quot;outbounds&quot;: [</span><br><span class="line">        &#123;</span><br><span class="line">            &quot;type&quot;: &quot;direct&quot;</span><br><span class="line">        &#125;</span><br><span class="line">    ]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-<p>然后重启</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">systemctl restart sing-box</span><br></pre></td></tr></table></figure>
-<p>再查看日志</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">journalctl -u sing-box -o cat -f</span><br></pre></td></tr></table></figure>
-<p>没问题就OK拉，开始导入passwall了因为申请的是自签证书，所有设置，都是<strong>开启允许不安全连接</strong></p>
-<h1 id="hysteria2客户端配置文件">hysteria2客户端配置文件</h1>
-<h2 id="客户端配置文件">客户端配置文件</h2>
-<figure class="highlight yaml"><table><tr><td class="code"><pre><span class="line"><span class="attr">server:</span> <span class="string">ip:443</span></span><br><span class="line"><span class="attr">auth:</span> <span class="number">123456</span></span><br><span class="line"></span><br><span class="line"><span class="attr">bandwidth:</span></span><br><span class="line">  <span class="attr">up:</span> <span class="number">20</span> <span class="string">mbps</span></span><br><span class="line">  <span class="attr">down:</span> <span class="number">100</span> <span class="string">mbps</span></span><br><span class="line">  </span><br><span class="line"><span class="attr">tls:</span></span><br><span class="line">  <span class="attr">sni:</span> <span class="string">a.com</span></span><br><span class="line">  <span class="attr">insecure:</span> <span class="literal">false</span> <span class="comment">#使用自签域名时需要改成true</span></span><br><span class="line"></span><br><span class="line"><span class="attr">socks5:</span></span><br><span class="line">  <span class="attr">listen:</span> <span class="number">127.0</span><span class="number">.0</span><span class="number">.1</span><span class="string">:1080</span></span><br><span class="line"><span class="attr">http:</span></span><br><span class="line">  <span class="attr">listen:</span> <span class="number">127.0</span><span class="number">.0</span><span class="number">.1</span><span class="string">:8080</span></span><br></pre></td></tr></table></figure>
-<h2 id="sing-box配置文件-Android-IOS">sing-box配置文件(Android/IOS)</h2>
-<figure class="highlight json"><table><tr><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;dns&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;servers&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;cf&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;address&quot;</span><span class="punctuation">:</span> <span class="string">&quot;https://1.1.1.1/dns-query&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;local&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;address&quot;</span><span class="punctuation">:</span> <span class="string">&quot;223.5.5.5&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;detour&quot;</span><span class="punctuation">:</span> <span class="string">&quot;direct&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;address&quot;</span><span class="punctuation">:</span> <span class="string">&quot;rcode://success&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;rules&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;geosite&quot;</span><span class="punctuation">:</span> <span class="string">&quot;category-ads-all&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;server&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;disable_cache&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;outbound&quot;</span><span class="punctuation">:</span> <span class="string">&quot;any&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;server&quot;</span><span class="punctuation">:</span> <span class="string">&quot;local&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;geosite&quot;</span><span class="punctuation">:</span> <span class="string">&quot;cn&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;server&quot;</span><span class="punctuation">:</span> <span class="string">&quot;local&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;strategy&quot;</span><span class="punctuation">:</span> <span class="string">&quot;ipv4_only&quot;</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;inbounds&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;tun&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;inet4_address&quot;</span><span class="punctuation">:</span> <span class="string">&quot;172.19.0.1/30&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;auto_route&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;strict_route&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;sniff&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;outbounds&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;hysteria2&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;proxy&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;server&quot;</span><span class="punctuation">:</span> <span class="string">&quot;这里填ip&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;server_port&quot;</span><span class="punctuation">:</span> <span class="number">443</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;up_mbps&quot;</span><span class="punctuation">:</span> <span class="number">20</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;down_mbps&quot;</span><span class="punctuation">:</span> <span class="number">100</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;password&quot;</span><span class="punctuation">:</span> <span class="string">&quot;这里填密码&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tls&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;enabled&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;server_name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;a.com&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;insecure&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;direct&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;direct&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dns&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;tag&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dns-out&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;route&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;rules&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;protocol&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dns&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;outbound&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dns-out&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;geosite&quot;</span><span class="punctuation">:</span> <span class="string">&quot;cn&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;geoip&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">          <span class="string">&quot;private&quot;</span><span class="punctuation">,</span></span><br><span class="line">          <span class="string">&quot;cn&quot;</span></span><br><span class="line">        <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;outbound&quot;</span><span class="punctuation">:</span> <span class="string">&quot;direct&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;geosite&quot;</span><span class="punctuation">:</span> <span class="string">&quot;category-ads-all&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;outbound&quot;</span><span class="punctuation">:</span> <span class="string">&quot;block&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;auto_detect_interface&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
-<h1 id="相关链接">相关链接</h1>
-<h2 id="客户端下载">客户端下载</h2>
-<p>v2rayN 下载：<a href="https://bulianglin.com/g/aHR0cHM6Ly9naXRodWIuY29tLzJkdXN0L3YycmF5Ti9yZWxlYXNlcy9sYXRlc3Q">https://github.com/2dust/v2rayN/releases/latest</a><br>
-Hysteria 2下载：<a href="https://bulianglin.com/g/aHR0cHM6Ly9naXRodWIuY29tL2FwZXJuZXQvaHlzdGVyaWEvcmVsZWFzZXM">https://github.com/apernet/hysteria/releases</a><br>
-Hysteria 2文档：<a href="https://bulianglin.com/g/aHR0cHM6Ly92Mi5oeXN0ZXJpYS5uZXR3b3JrL3poLw">https://v2.hysteria.network/zh/</a><br>
-sing-box文档：<a href="https://bulianglin.com/g/aHR0cHM6Ly9zaW5nLWJveC5zYWdlcm5ldC5vcmcvemgv">https://sing-box.sagernet.org/zh/</a><br>
-Android客户端（SFA）：<a href="https://bulianglin.com/g/aHR0cHM6Ly9pbnN0YWxsLmFwcGNlbnRlci5tcy91c2Vycy9uZWtvaGFzZWthaS9hcHBzL3NmYS9kaXN0cmlidXRpb25fZ3JvdXBzL3B1YmxpY3Rlc3Q">https://install.appcenter.ms/users/nekohasekai/apps/sfa/distribution_groups/publictest</a><br>
-IOS客户端（TestFlight）：<a href="https://bulianglin.com/g/aHR0cHM6Ly90ZXN0ZmxpZ2h0LmFwcGxlLmNvbS9qb2luL0FjcU80NEZI">https://testflight.apple.com/join/AcqO44FH</a> （1.5.0 beta版支持Hysteria 2）<br>
-IOS客户端（AppStore）：<a href="https://bulianglin.com/g/aHR0cHM6Ly9hcHBzLmFwcGxlLmNvbS91cy9hcHAvc2luZy1ib3gvaWQ2NDUxMjcyNjcz">https://apps.apple.com/us/app/sing-box/id6451272673</a> （暂不支持Hysteria 2）</p>
-<h2 id="视频教程参考">视频教程参考</h2>
-<p>2023年最安全协议hysteria2和reality同时搭建 | 无需自备域名 | passwall设置hysteria2方法：<a href="https://youtu.be/S0jSGOdeTs4?si=w4vYPa44zIoQ4zHv">https://youtu.be/S0jSGOdeTs4?si=w4vYPa44zIoQ4zHv</a></p>
-<p>【遥遥领先】黑科技！垃圾VPS线路网速大幅提升！第二代hysteria节点搭建教程，歇斯底里为什么可以提升网速？windows/ios/android手机移动端使用方式，sing-box配置hy2方式：<a href="https://youtu.be/CXj-ID33MhU?si=bgcrlIpW5BwOc9uL">https://youtu.be/CXj-ID33MhU?si=bgcrlIpW5BwOc9uL</a></p>
-<h2 id="文档参考">文档参考</h2>
-<p>视频1：<a href="https://ybfl.xyz/sites/283.html">https://ybfl.xyz/sites/283.html</a></p>
-<p>视频2：<a href="https://bulianglin.com/archives/hysteria2.html">https://bulianglin.com/archives/hysteria2.html</a></p>
-]]></content>
-      <categories>
-        <category>网络技术</category>
-      </categories>
-      <tags>
-        <tag>网络代理</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>tmux后台工具使用方法</title>
-    <url>/posts/3117353a/</url>
-    <content><![CDATA[<p>tmux多路后台会话功能 即使SSH断开程序也可以在内置会话中执行 实现后台稳定运行<br>
-<img src="https://img.zzzg.top/202305051618430.png" alt=""></p>
-<p>有长时间任务或者后台程序运行需求大家可以使用tmux，比如编译程序，推流直播，SSH连接不稳定等等场景需求。你可以把这些程序存放到一个独立会话中，让他自己运作，完全不影响SSH主会话。</p>
-<p>即使SSH断了，你在tmux中的程序也不会断连。</p>
-<p>安装</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">apt update -y &amp;&amp; apt install -y tmux</span><br></pre></td></tr></table></figure>
-<p>创建一个会话进入（可多开N个后台会话）</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">tmux new -s my1</span><br></pre></td></tr></table></figure>
-<p><img src="https://img.zzzg.top/202305051620536.png" alt=""></p>
-<p>退出会话不中断 Crl+b然后d</p>
-<p>重新进入会话</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">tmux attach-session -t my1</span><br></pre></td></tr></table></figure>
-<p>查看所有tmux会话</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">tmux list-sessions</span><br></pre></td></tr></table></figure>
-<p>删除会话</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">tmux kill-session -t my1</span><br><span class="line">crl+d</span><br></pre></td></tr></table></figure>
-]]></content>
-      <categories>
-        <category>运维技术</category>
-      </categories>
-      <tags>
-        <tag>运维工具</tag>
       </tags>
   </entry>
   <entry>
@@ -8612,6 +8612,37 @@ IOS客户端（AppStore）：<a href="https://bulianglin.com/g/aHR0cHM6Ly9hcHBzL
       </tags>
   </entry>
   <entry>
+    <title>备份Hexo博客到开源仓库</title>
+    <url>/posts/5836c89e/</url>
+    <content><![CDATA[<p>本教程以 gitee 举例，GitHub 同理。</p>
+<h1 id="创建-gitee-仓库">创建 gitee 仓库</h1>
+<p>直接 gitee 官网右上角创建仓库即可，名字什么的自定义，最好创建私人仓库。</p>
+<h1 id="初始化本地仓库">初始化本地仓库</h1>
+<p>在本地 hexo 目录运行命令行</p>
+<p>输入</p>
+<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line">git init</span><br></pre></td></tr></table></figure>
+<p>然后输入</p>
+<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line">git remote add origin git@gitee.com:yuqi15/blog-backup.git</span><br></pre></td></tr></table></figure>
+<p>注意：这里是使用你自己创建仓库的链接，刚创建好会在页面上提示</p>
+<p><img src="https://img.zzzg.top/202303031601529.png" alt=""></p>
+<h1 id="上传到-gitee">上传到 gitee</h1>
+<p>依次在命令行里面运行下面命令</p>
+<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line">git add .</span><br><span class="line">git commit -m &quot;update&quot;</span><br><span class="line">git push origin master --force</span><br></pre></td></tr></table></figure>
+<p>运行成功就上传完成了</p>
+<h1 id="新设备恢复-hexo-博客">新设备恢复 hexo 博客</h1>
+<p>1、安装 node</p>
+<p>2、安装 Git</p>
+<p>3、在你需要恢复博客的文件夹里面使用命令行执行</p>
+<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line">cnpm install hexo-cli -g</span><br><span class="line">git clone 你备份的仓库地址</span><br><span class="line">cnpm install</span><br></pre></td></tr></table></figure>
+]]></content>
+      <categories>
+        <category>博客运维</category>
+      </categories>
+      <tags>
+        <tag>Hexo</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>安卓14 + HttpCanary 抓包设置</title>
     <url>/posts/5fb4c97d/</url>
     <content><![CDATA[<h1 id="前言">前言</h1>
@@ -8676,34 +8707,139 @@ IOS客户端（AppStore）：<a href="https://bulianglin.com/g/aHR0cHM6Ly9hcHBzL
       </tags>
   </entry>
   <entry>
-    <title>备份Hexo博客到开源仓库</title>
-    <url>/posts/5836c89e/</url>
-    <content><![CDATA[<p>本教程以 gitee 举例，GitHub 同理。</p>
-<h1 id="创建-gitee-仓库">创建 gitee 仓库</h1>
-<p>直接 gitee 官网右上角创建仓库即可，名字什么的自定义，最好创建私人仓库。</p>
-<h1 id="初始化本地仓库">初始化本地仓库</h1>
-<p>在本地 hexo 目录运行命令行</p>
-<p>输入</p>
-<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line">git init</span><br></pre></td></tr></table></figure>
-<p>然后输入</p>
-<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line">git remote add origin git@gitee.com:yuqi15/blog-backup.git</span><br></pre></td></tr></table></figure>
-<p>注意：这里是使用你自己创建仓库的链接，刚创建好会在页面上提示</p>
-<p><img src="https://img.zzzg.top/202303031601529.png" alt=""></p>
-<h1 id="上传到-gitee">上传到 gitee</h1>
-<p>依次在命令行里面运行下面命令</p>
-<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line">git add .</span><br><span class="line">git commit -m &quot;update&quot;</span><br><span class="line">git push origin master --force</span><br></pre></td></tr></table></figure>
-<p>运行成功就上传完成了</p>
-<h1 id="新设备恢复-hexo-博客">新设备恢复 hexo 博客</h1>
-<p>1、安装 node</p>
-<p>2、安装 Git</p>
-<p>3、在你需要恢复博客的文件夹里面使用命令行执行</p>
-<figure class="highlight cmd"><table><tr><td class="code"><pre><span class="line">cnpm install hexo-cli -g</span><br><span class="line">git clone 你备份的仓库地址</span><br><span class="line">cnpm install</span><br></pre></td></tr></table></figure>
+    <title>安装了VMware Tools，但无法实现文件的拖拽和复制粘贴---解决方案</title>
+    <url>/posts/a580ef34/</url>
+    <content><![CDATA[<p>环境：Windows11，VMware17Pro，ubuntu-23.10.1</p>
+<p>我给虚拟机装好Ubuntu系统后，它默认是安装好vmtools的</p>
+<p>而且这些选项默认是勾选的，但是我无法实现宿主机和虚拟机之间文件的拖拽和复制粘贴</p>
+<p>如果你遇到了和我一样的问题，且网上很多博文提供的解决方案都无法解决你的问题，那么请往下看</p>
+<p>我试了各路大神的解决方案，基本都行不通</p>
+<p>只有一篇标题和这个问题相关度不高的文章，提到了一种重装VMware tools的方法，我试了一下终于解决了问题</p>
+<p>这里要说一下，网上的很多文章用cd里带的VMware tools压缩包来重新安装（还要手动输yes的那个方法），我试了，根本没有用</p>
+<p>毕竟初始安装的就是那个版本，再重新安装一下并没有意义</p>
+<p>真正的解决方案其实很方便：</p>
+<p>打开终端</p>
+<p>1.卸载VMware Tools</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sudo apt-get autoremove open-vm-tools</span><br></pre></td></tr></table></figure>
+<p>2.联网安装VMware tools</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sudo apt-get install open-vm-tools-desktop</span><br></pre></td></tr></table></figure>
+<p>如果出错了，就执行下面两行命令</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sudo apt-get update</span><br><span class="line">sudo apt-get install open-vm-tools-desktop fuse</span><br></pre></td></tr></table></figure>
+<p>3.重启虚拟机即可</p>
 ]]></content>
       <categories>
-        <category>博客运维</category>
+        <category>故障排除</category>
       </categories>
       <tags>
-        <tag>Hexo</tag>
+        <tag>虚拟机</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>常用VPS脚本</title>
+    <url>/posts/6469b43f/</url>
+    <content><![CDATA[<h2 id="1、DD重装脚本">1、DD重装脚本</h2>
+<p>史上最强脚本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget --no-check-certificate -qO InstallNET.sh &#x27;https://raw.githubusercontent.com/leitbogioro/Tools/master/Linux_reinstall/InstallNET.sh&#x27; &amp;&amp; chmod a+x InstallNET.sh &amp;&amp; bash InstallNET.sh -debian 12 -pwd &#x27;password&#x27;</span><br></pre></td></tr></table></figure>
+<p>萌咖大佬的脚本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(wget --no-check-certificate -qO- &#x27;https://raw.githubusercontent.com/MoeClub/Note/master/InstallNET.sh&#x27;) -d 11 -v 64 -p 密码 -port 端口 -a -firmware</span><br></pre></td></tr></table></figure>
+<p>beta.gs大佬的脚本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget --no-check-certificate -O NewReinstall.sh https://raw.githubusercontent.com/fcurrk/reinstall/master/NewReinstall.sh &amp;&amp; chmod a+x NewReinstall.sh &amp;&amp; bash NewReinstall.sh</span><br></pre></td></tr></table></figure>
+<p>DD windows（使用史上最强DD脚本）</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sSL https://raw.githubusercontent.com/leitbogioro/Tools/master/Linux_reinstall/InstallNET.sh) -windows 10  -lang &quot;cn&quot;</span><br></pre></td></tr></table></figure>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">账户：Administrator</span><br><span class="line">密码：Teddysun.com</span><br></pre></td></tr></table></figure>
+<h2 id="2、综合测试脚本">2、综合测试脚本</h2>
+<p>LemonBench</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -qO- https://raw.githubusercontent.com/LemonBench/LemonBench/main/LemonBench.sh | bash -s -- --fast</span><br></pre></td></tr></table></figure>
+<p>融合怪</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(wget -qO- --no-check-certificate https://gitlab.com/spiritysdx/za/-/raw/main/ecs.sh)</span><br></pre></td></tr></table></figure>
+<p>NodeBench</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL https://raw.githubusercontent.com/LloydAsp/NodeBench/main/NodeBench.sh)</span><br></pre></td></tr></table></figure>
+<h2 id="3、性能测试">3、性能测试</h2>
+<p>GB6 跑分脚本，附带宽测试：</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL yabs.sh | bash</span><br></pre></td></tr></table></figure>
+<p>GB6 剔除带宽测试，因为都是国外节点测试，国内跑没多大意义：</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL yabs.sh | bash -s -- -i</span><br></pre></td></tr></table></figure>
+<p>GB5 跑分脚本，附带宽测试：</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL yabs.sh | bash -5</span><br></pre></td></tr></table></figure>
+<p>GB5 剔除带宽测试：</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL yabs.sh | bash -s -- -i -5</span><br></pre></td></tr></table></figure>
+<h2 id="4、流媒体及IP质量测试">4、流媒体及IP质量测试</h2>
+<p>最常用版本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -L -s check.unlock.media)</span><br></pre></td></tr></table></figure>
+<p>原生检测脚本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL Media.Check.Place)</span><br></pre></td></tr></table></figure>
+<p>准确度最高</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -L -s https://github.com/1-stream/RegionRestrictionCheck/raw/main/check.sh)</span><br></pre></td></tr></table></figure>
+<p>IP质量体检脚本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL IP.Check.Place)</span><br></pre></td></tr></table></figure>
+<h2 id="5、测速脚本">5、测速脚本</h2>
+<p>Speedtest</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL bash.icu/speedtest)</span><br></pre></td></tr></table></figure>
+<p>Taier</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL res.yserver.ink/taier.sh)</span><br></pre></td></tr></table></figure>
+<p>hyperspeed</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -Lso- https://bench.im/hyperspeed)</span><br></pre></td></tr></table></figure>
+<p>全球测速</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL network-speed.xyz | bash</span><br></pre></td></tr></table></figure>
+<h2 id="6、回程测试">6、回程测试</h2>
+<p>直接显示回程（小白用这个）</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl https://raw.githubusercontent.com/ludashi2020/backtrace/main/install.sh -sSf | sh</span><br></pre></td></tr></table></figure>
+<p>回程详细测试（推荐）</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N --no-check-certificate https://raw.githubusercontent.com/Chennhaoo/Shell_Bash/master/AutoTrace.sh &amp;&amp; chmod +x AutoTrace.sh &amp;&amp; bash AutoTrace.sh</span><br></pre></td></tr></table></figure>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget https://ghproxy.com/https://raw.githubusercontent.com/vpsxb/testrace/main/testrace.sh -O testrace.sh &amp;&amp; bash testrace.sh</span><br></pre></td></tr></table></figure>
+<h2 id="7、功能脚本">7、功能脚本</h2>
+<p>添加SWAP</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget https://www.moerats.com/usr/shell/swap.sh &amp;&amp; bash swap.sh</span><br></pre></td></tr></table></figure>
+<p>Fail2ban</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget --no-check-certificate https://raw.githubusercontent.com/FunctionClub/Fail2ban/master/fail2ban.sh &amp;&amp; bash fail2ban.sh 2&gt;&amp;1 | tee fail2ban.log</span><br></pre></td></tr></table></figure>
+<p>一键开启BBR，适用于较新的Debian、Ubuntu</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">echo &quot;net.core.default_qdisc=fq&quot; &gt;&gt; /etc/sysctl.conf</span><br><span class="line">echo &quot;net.ipv4.tcp_congestion_control=bbr&quot; &gt;&gt; /etc/sysctl.conf</span><br><span class="line">sysctl -p</span><br><span class="line">sysctl net.ipv4.tcp_available_congestion_control</span><br><span class="line">lsmod | grep bbr</span><br></pre></td></tr></table></figure>
+<p>多功能BBR安装脚本</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N --no-check-certificate &quot;https://gist.github.com/zeruns/a0ec603f20d1b86de6a774a8ba27588f/raw/4f9957ae23f5efb2bb7c57a198ae2cffebfb1c56/tcp.sh&quot; &amp;&amp; chmod +x tcp.sh &amp;&amp; ./tcp.sh</span><br></pre></td></tr></table></figure>
+<p>锐速/BBRPLUS/BBR2/BBR3</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -O tcpx.sh &quot;https://github.com/ylx2016/Linux-NetSpeed/raw/master/tcpx.sh&quot; &amp;&amp; chmod +x tcpx.sh &amp;&amp; ./tcpx.sh</span><br></pre></td></tr></table></figure>
+<p>TCP窗口调优</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget http://sh.nekoneko.cloud/tools.sh -O tools.sh &amp;&amp; bash tools.sh</span><br></pre></td></tr></table></figure>
+<p>添加warp</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N https://gitlab.com/fscarmen/warp/-/raw/main/menu.sh &amp;&amp; bash menu.sh [option] [lisence/url/token]</span><br></pre></td></tr></table></figure>
+<p>25端口开放测试</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">telnet smtp.aol.com 25</span><br></pre></td></tr></table></figure>
+<h2 id="8、一键安装常用环境及软件">8、一键安装常用环境及软件</h2>
+<p>docker</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sSL https://get.daocloud.io/docker | sh</span><br></pre></td></tr></table></figure>
+<p>Python</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -O https://raw.githubusercontent.com/lx969788249/lxspacepy/master/pyinstall.sh &amp;&amp; chmod +x pyinstall.sh &amp;&amp; ./pyinstall.sh</span><br></pre></td></tr></table></figure>
+<p>iperf3</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">apt install iperf3</span><br></pre></td></tr></table></figure>
+<p>realm</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -L https://raw.githubusercontent.com/zhouh047/realm-oneclick-install/main/realm.sh) -i</span><br></pre></td></tr></table></figure>
+<p>gost</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget --no-check-certificate -O gost.sh https://raw.githubusercontent.com/qqrrooty/EZgost/main/gost.sh &amp;&amp; chmod +x gost.sh &amp;&amp; ./gost.sh</span><br></pre></td></tr></table></figure>
+<p>极光面板</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -fsSL https://raw.githubusercontent.com/Aurora-Admin-Panel/deploy/main/install.sh)</span><br></pre></td></tr></table></figure>
+<p>哪吒监控</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -L https://raw.githubusercontent.com/naiba/nezha/master/script/install.sh  -o nezha.sh &amp;&amp; chmod +x nezha.sh &amp;&amp; sudo ./nezha.sh</span><br></pre></td></tr></table></figure>
+<p>WARP</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N https://gitlab.com/fscarmen/warp/-/raw/main/menu.sh &amp;&amp; bash menu.sh</span><br></pre></td></tr></table></figure>
+<p>Aria2</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N git.io/aria2.sh &amp;&amp; chmod +x aria2.sh &amp;&amp; ./aria2.sh</span><br></pre></td></tr></table></figure>
+<p>宝塔</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -O install.sh http://v7.hostcli.com/install/install-ubuntu_6.0.sh &amp;&amp; sudo bash install.sh</span><br></pre></td></tr></table></figure>
+<p>PVE虚拟化</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(wget -qO- --no-check-certificate https://raw.githubusercontent.com/oneclickvirt/pve/main/scripts/build_backend.sh)</span><br></pre></td></tr></table></figure>
+<p>Argox</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(wget -qO- https://raw.githubusercontent.com/fscarmen/argox/main/argox.sh)</span><br></pre></td></tr></table></figure>
+<h2 id="9、综合功能脚本">9、综合功能脚本</h2>
+<p>科技lion</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">apt update -y  &amp;&amp; apt install -y curl</span><br><span class="line"></span><br><span class="line">bash &lt;(curl -sL kejilion.sh)</span><br></pre></td></tr></table></figure>
+<p>SKY-BOX</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -O box.sh https://raw.githubusercontent.com/BlueSkyXN/SKY-BOX/main/box.sh &amp;&amp; chmod +x box.sh &amp;&amp; clear &amp;&amp; ./box.sh</span><br></pre></td></tr></table></figure>
+]]></content>
+      <categories>
+        <category>运维技术</category>
+      </categories>
+      <tags>
+        <tag>运维工具</tag>
       </tags>
   </entry>
   <entry>
@@ -9544,6 +9680,154 @@ IOS客户端（AppStore）：<a href="https://bulianglin.com/g/aHR0cHM6Ly9hcHBzL
       </tags>
   </entry>
   <entry>
+    <title>康耐视In-Sight视觉相机作业调试实战：调光、定位、ViDi EL分类与多作业切换</title>
+    <url>/posts/2ad9ae5a/</url>
+    <content><![CDATA[<p>前文已分别介绍了康耐视视觉相机的 <a href="/posts/e3c5665a/">PROFINET 通讯组态</a>、<a href="/posts/d6f2cb72/">FTP 自动存图与清理</a> 以及 <a href="/posts/1e7a47d2/">NTP 时间同步</a>。本文聚焦最核心的<strong>相机侧视觉作业（Job）实战调试流程</strong>——以 <strong>In-Sight Vision Suite（EasyBuilder 界面）</strong> 为例，完整演示从网络协议微调、采图调光、特征定位、<strong>ViDi EL 分类工具</strong>学习、数学逻辑汇总到输出数据映射与 PLC 多配方切换的全过程。</p>
+<h1 id="相机-IP-与-PROFINET-协议配置要点">相机 IP 与 PROFINET 协议配置要点</h1>
+<ol>
+<li><strong>设置相机 IP 地址</strong>：在 In-Sight Vision Suite 首页选中相机，点击下方网络配置，将相机 IP 设置为与 PLC、调试电脑处于同一网段（子网掩码 <code>255</code> 对应位相同，<code>0</code> 对应位不同且不能为 <code>0</code> 或 <code>255</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011710491.png" alt="设置康耐视相机 IP 地址与子网掩码"></p>
+<ol start="2">
+<li><strong>启用 PROFINET 与“绕过用户数据”</strong>：
+<ul>
+<li>确认相机处于正确连接状态（蓝色图标），单击“实用程序”下的“<strong>工业以太网</strong>”，在协议下拉框中选择 <strong><code>PROFINET</code></strong>。</li>
+<li><strong>实用细节——启用绕过用户数据（Bypass User Data）</strong>：
+<ul>
+<li><strong>勾选</strong>后，PLC 修改 <code>User Data</code> 中的数据后无需再将 <code>Set User Data</code> 置 <code>1</code>，直接触发相机拍照即可同步接收到新数据；</li>
+<li><strong>不勾选</strong>时，PLC 必须先将 <code>Set User Data</code> 置 <code>1</code> 写入数据，再触发拍照。</li>
+</ul>
+</li>
+<li>保存后等待相机重启生效。<strong>注意：PROFINET 协议仅支持 <code>ENET0</code> 接口，<code>ENET1</code> 网口不支持。</strong></li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011712785.png" alt="配置工业以太网 PROFINET 协议与接口说明"></p>
+<h1 id="新建作业与图像采集调光">新建作业与图像采集调光</h1>
+<p>进入 EasyBuilder 调试界面，新建作业并在左侧“<strong>图像</strong>”栏依次调整采集参数：</p>
+<ol>
+<li><strong>拍照</strong>：采集实时样张；</li>
+<li><strong>自动调整灯光</strong>：快速寻找基础亮度与曝光；</li>
+<li><strong>HDR 模式</strong>：对反光较强的钣金/金属件建议尝试开启 HDR，观察明暗细节是否有明显改善；</li>
+<li><strong>高级设置</strong>：如 IS82/83 等型号可在高级设置中更改最大曝光时间；</li>
+<li><strong>自动聚焦</strong>：完成清晰度对焦。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011716005.png" alt="新建作业并进行采图、灯光、HDR 与自动聚焦设置"></p>
+<h1 id="添加定位工具（查找图案）与现场阈值经验">添加定位工具（查找图案）与现场阈值经验</h1>
+<p>定位工具用于为整幅图像建立<strong>动态基准坐标系</strong>，使后续检查工具能够跟随工件的位置偏移自动移动。</p>
+<ol>
+<li><strong>添加“查找图案”定位工具</strong>：进入左侧“<strong>检查</strong>”菜单，添加“<strong>查找图案（PatMax / Pattern）</strong>”定位工具。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011719292.png" alt="在检查工具箱中添加查找图案定位工具"></p>
+<ol start="2">
+<li><strong>区域掩膜与存图路径设置</strong>：
+<ul>
+<li>可在模型搜索窗口内添加子区域并填充<strong>斜线掩膜</strong>，屏蔽背景杂乱或反光剧烈的无关区域；</li>
+<li><strong>选框原则</strong>：定位框应优先选在<strong>结构简单、稳定不变、轮廓线条清晰</strong>的特征处；真正需要检测的特征区域<strong>不必</strong>包含在定位框内部；</li>
+<li>顺手在底部图库条设置拍照本地存储位置，点击<strong>红色录图圆点</strong>激活后，每次拍照会自动按编号保存样图，便于后续深度学习训练。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011722727.png" alt="模型搜索窗口斜线掩膜与拍照存储路径设置"></p>
+<ol start="3">
+<li><strong>重新训练模型与阈值调参经验</strong>：
+<ul>
+<li><strong>① 训练模型</strong>：如需调整特征区域，手动拖动模型框后点击“<strong>训练</strong>”更新基准模型；</li>
+<li><strong>② 角度误差</strong>：按工件实际来料旋转公差合理放宽角度范围；</li>
+<li><strong>③ 接受阈值与对比阈值（现场避坑）</strong>：定位工具的<strong>接受阈值不建议设得过高</strong>，一般设为 <strong><code>45</code> 左右</strong>即可（若设太高，零件微小波动或反光变化就会导致定位失败）；<strong>对比阈值保持默认 <code>10</code></strong> 即可。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011725627.png" alt="定位工具模型训练、角度误差及接受阈值设置"></p>
+<h1 id="添加-ViDi-EL-分类工具与多特征绑定原则">添加 ViDi EL 分类工具与多特征绑定原则</h1>
+<h2 id="添加分类工具与样本学习">添加分类工具与样本学习</h2>
+<ol>
+<li>打开“检查”工具箱，展开 <strong><code>ViDi EL</code></strong> 组并选择“<strong>分类（Classify）</strong>”工具，在图像中框选待检特征区域 ROI 后点击“确定”。
+<blockquote>
+<p><strong>注意</strong>：<code>ViDi EL</code> 工具的 ROI <strong>仅支持矩形</strong>，不支持其他不规则形状和掩膜。</p>
+</blockquote>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011729696.png" alt="在 ViDi EL 工具组中添加分类工具并框选 ROI"></p>
+<ol start="2">
+<li><strong>修改类别名与添加 OK/NG 样本</strong>：
+<ul>
+<li>将默认的中文标签“确定”修改为标准英文 <strong><code>OK</code></strong>（与 <strong><code>NG</code></strong> 对应）；</li>
+<li>打开前面采集保存的样图，逐张标注 <code>OK</code> 或 <code>NG</code> 样本加入学习；</li>
+<li><strong>分类阈值建议</strong>：与定位工具相反，<strong>分类工具的置信度阈值建议适当设高，推荐 <code>65</code> 以上</strong>，防止边缘模糊件被误判为 OK。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011732392.png" alt="修改分类标签为 OK 并添加 OK/NG 训练样本"></p>
+<h2 id="多特征点检测的定位绑定铁律">多特征点检测的定位绑定铁律</h2>
+<p>当同一视野内存在多个待检特征点时，务必遵守以下两条顺序与绑定原则：</p>
+<ol>
+<li><strong>先定位、后检查</strong>：添加顺序必须保证定位工具在前、识别工具在后（例如“定位 1 → 识别 1 → 定位 2 → 识别 2”或“定位 1 → 定位 2 → 识别 1 → 识别 2”），将识别框拖入对应定位特征区即可自动绑定基准；</li>
+<li><strong>同一零件多特征只绑一个定位</strong>：如果多个待检点位于<strong>同一个刚性零件</strong>上，强烈建议<strong>只建立 1 个定位工具，让多个分类工具全部绑定该定位</strong>。若为每个点各自建定位工具，极易造成多定位误差叠加，引发搜索框大幅偏移。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011734692.png" alt="同一零件多特征点绑定单个定位工具示例"></p>
+<h1 id="添加数学工具汇总综合判定逻辑">添加数学工具汇总综合判定逻辑</h1>
+<p>当作业包含多个分类工具（如本例中的 <code>分类_1</code>、<code>分类_2</code>、<code>分类_3</code>）时，可通过“<strong>数学（Math）</strong>”工具将各工具结果做逻辑汇总，输出单一综合结果给 PLC。</p>
+<ol>
+<li>在“检查”工具箱中添加 <strong><code>数学</code></strong> 工具（生成 <code>数学_1</code> 电子表格）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011740122.png" alt="在工具箱中添加数学逻辑工具"></p>
+<ol start="2">
+<li>选中单元格后点击公式栏右侧的<strong>链接属性图标</strong>，打开工具属性列表。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011743239.png" alt="在数学工具表格中选择工具属性链接"></p>
+<ol start="3">
+<li>依次将定位工具 <code>图案1</code> 的通过状态及各分类工具（<code>分类1</code>、<code>分类2</code>、<code>分类3</code>）的 <strong><code>预期类 (OK)</code> / <code>通过</code></strong> 结果链接至表格对应单元格（例如 <code>A1</code> 放定位通过，<code>B0 ~ D0</code> 放分类结果，<code>B2 ~ D2</code> 放各分类通过状态）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011746465.png" alt="将分类1预期类属性链接至数学单元格"></p>
+<p><img src="https://img.zzzg.top/20261129011750958.png" alt="继续链接其余分类工具状态至单元格"></p>
+<p><img src="https://img.zzzg.top/20261129011753942.png" alt="确认各特征点单元格数值均为 1.000"></p>
+<ol start="4">
+<li><strong>编写逻辑汇总函数</strong>：
+<ul>
+<li>在 <code>B3</code>（以及 <code>C3</code>、<code>D3</code>）输入逻辑与表达式 <code>=And(A1, B2)</code>，确保定位与该点分类同时通过时输出 <code>1.000</code>；</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011757061.png" alt="编写 And 逻辑表达式关联定位与分类结果"></p>
+<ul>
+<li>在汇总输出单元格 <code>A4</code> 输入综合逻辑函数（如示例中的 <code>=Or(B3, C3, D3)</code>；若工艺要求所有特征点同时合格才放行，则改为 <code>=And(B3, C3, D3)</code>），确认最终输出位显示 <code>1.000</code>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129011759654.png" alt="在 A4 单元格汇总最终逻辑输出位 1.000"></p>
+<h1 id="通信格式化数据映射与多作业命名切换">通信格式化数据映射与多作业命名切换</h1>
+<h2 id="PROFINET-输入-输出格式化数据映射">PROFINET 输入/输出格式化数据映射</h2>
+<ol>
+<li>点击左侧“<strong>通信</strong>”菜单，确认“工业以太网 - PROFINET”下的目标协议为 <code>PROFINET</code>，点击右侧“<strong>格式化数据</strong>”按钮。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011802111.png" alt="进入通信页面点击格式化数据"></p>
+<ol start="2">
+<li>配置收发数据区：
+<ul>
+<li><strong>上方“输入”区（<code>+</code> 号）</strong>：可按需添加接收 PLC 下发的数据（<code>User Data</code>，最多支持 4 个模块，例如用于存图命名的车型码、VIN 码等）；</li>
+<li><strong>下方“输出”区（<code>+</code> 号）</strong>：点击 <code>+</code> → 展开 <strong><code>数学1</code></strong> → 选择汇总输出单元格 <strong><code>A4 (1.000)</code></strong>，将数据类型设为 <strong><code>16 位整数</code></strong>（占 2 字节，实时预览 <code>00000 01 00</code> 即十进制 <code>1</code>）。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011804219.png" alt="将数学工具汇总位 A4 映射为 16 位整数输出给 PLC"></p>
+<h2 id="保存作业与-PLC-按-Job-Number-切换配方">保存作业与 PLC 按 Job Number 切换配方</h2>
+<ol>
+<li>点击软件左上角<strong>保存图标</strong>保存当前视觉作业；</li>
+<li><strong>多作业命名规范</strong>：若需要 PLC 通过 PROFINET 的 <strong><code>Job Number</code></strong> 动态切换不同工件的视觉配方，作业名称必须以<strong>数字编号开头</strong>（如 <code>1</code>、<code>2</code>、<code>3</code>），数字后可加下划线和易读后缀以便维护识别（例如 <code>1_ModelA</code>、<code>2_ModelB</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129011806670.png" alt="保存作业并按数字编号前缀命名以支持 PLC 切换"></p>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>PROFINET</tag>
+        <tag>Cognex</tag>
+        <tag>康耐视</tag>
+        <tag>视觉检测</tag>
+        <tag>ViDi EL</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>康耐视视觉相机FTP存图完整方案（FileZilla Server+IS2800存图命名+定时清理）</title>
     <url>/posts/d6f2cb72/</url>
     <content><![CDATA[<blockquote>
@@ -9948,6 +10232,26 @@ ipv6.txt 为 IPv6 数据文件</p>
       </tags>
   </entry>
   <entry>
+    <title>电脑谷歌浏览器糖心使用教程</title>
+    <url>/posts/77efc3f1/</url>
+    <content><![CDATA[<p>1、先安装油猴插件<br>
+<a href="https://greasyfork.org/scripts/461743-%E7%B3%96%E5%BF%83/code/%E7%B3%96%E5%BF%83.user.js">油猴插件</a><br>
+2、安装更改 ua 插件（挂梯子扶墙，打开 chrome 应用商店安装）<br>
+<a href="https://chrome.google.com/webstore/detail/user-agent-switcher-and-m/bhchdcejhohfmigjafbampogmaanbfkg">https://chrome.google.com/webstore/detail/user-agent-switcher-and-m/bhchdcejhohfmigjafbampogmaanbfkg</a><br>
+3、按照这个教程(使用拓展插件进行修改)设置 ua<br>
+<a href="https://blog.csdn.net/m0_46665077/article/details/125713310#22__31">https://blog.csdn.net/m0_46665077/article/details/125713310#22__31</a><br>
+下面是 UA：</p>
+<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">Mozilla/5.0(iPhone;CPUiPhoneOS11_4_1likeMacOSX)AppleWebKit/537.36(KHTML,likeGecko)Chrome/77.0.3865.116MobileSafari/11.0Mobile/58.0Firefox/12F70Safari/537.36Quark/3.8.4.128UCBrowser/12.0.4.985baiduboxapp/3.2.5.10MQQBrowser/7.2.1.2965XiaoMi/MiuiBrowser/11.9.2SearchCraft/2.0.0ALiSearchApp/2.4AliApp(TB/9.5.6)BingWeb/6.2TBS/537.36Weiyun/6.9.37(Android)Weiyun(zh-Hans)/537.36</span><br></pre></td></tr></table></figure>
+<p>4、最后打开网址<a href="https://txh016.com/">https://txh016.com</a>奔放</p>
+]]></content>
+      <categories>
+        <category>油猴脚本</category>
+      </categories>
+      <tags>
+        <tag>18+</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>短信转发神器,合宙 Air780E,700E 开发板刷机教程</title>
     <url>/posts/15b05887/</url>
     <content><![CDATA[<p>此教程只针对拿板子做短信转发器用，其他高阶操作（定位、联网、语音）需要自由拓展发挥。</p>
@@ -10012,26 +10316,6 @@ ipv6.txt 为 IPv6 数据文件</p>
       </categories>
       <tags>
         <tag>短信转发</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>电脑谷歌浏览器糖心使用教程</title>
-    <url>/posts/77efc3f1/</url>
-    <content><![CDATA[<p>1、先安装油猴插件<br>
-<a href="https://greasyfork.org/scripts/461743-%E7%B3%96%E5%BF%83/code/%E7%B3%96%E5%BF%83.user.js">油猴插件</a><br>
-2、安装更改 ua 插件（挂梯子扶墙，打开 chrome 应用商店安装）<br>
-<a href="https://chrome.google.com/webstore/detail/user-agent-switcher-and-m/bhchdcejhohfmigjafbampogmaanbfkg">https://chrome.google.com/webstore/detail/user-agent-switcher-and-m/bhchdcejhohfmigjafbampogmaanbfkg</a><br>
-3、按照这个教程(使用拓展插件进行修改)设置 ua<br>
-<a href="https://blog.csdn.net/m0_46665077/article/details/125713310#22__31">https://blog.csdn.net/m0_46665077/article/details/125713310#22__31</a><br>
-下面是 UA：</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">Mozilla/5.0(iPhone;CPUiPhoneOS11_4_1likeMacOSX)AppleWebKit/537.36(KHTML,likeGecko)Chrome/77.0.3865.116MobileSafari/11.0Mobile/58.0Firefox/12F70Safari/537.36Quark/3.8.4.128UCBrowser/12.0.4.985baiduboxapp/3.2.5.10MQQBrowser/7.2.1.2965XiaoMi/MiuiBrowser/11.9.2SearchCraft/2.0.0ALiSearchApp/2.4AliApp(TB/9.5.6)BingWeb/6.2TBS/537.36Weiyun/6.9.37(Android)Weiyun(zh-Hans)/537.36</span><br></pre></td></tr></table></figure>
-<p>4、最后打开网址<a href="https://txh016.com/">https://txh016.com</a>奔放</p>
-]]></content>
-      <categories>
-        <category>油猴脚本</category>
-      </categories>
-      <tags>
-        <tag>18+</tag>
       </tags>
   </entry>
   <entry>
@@ -12293,142 +12577,6 @@ A：<strong>不可以</strong>，EPOS 与 TO 模式下回零开关都必须接�
       </categories>
       <tags>
         <tag>工业软件</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>安装了VMware Tools，但无法实现文件的拖拽和复制粘贴---解决方案</title>
-    <url>/posts/a580ef34/</url>
-    <content><![CDATA[<p>环境：Windows11，VMware17Pro，ubuntu-23.10.1</p>
-<p>我给虚拟机装好Ubuntu系统后，它默认是安装好vmtools的</p>
-<p>而且这些选项默认是勾选的，但是我无法实现宿主机和虚拟机之间文件的拖拽和复制粘贴</p>
-<p>如果你遇到了和我一样的问题，且网上很多博文提供的解决方案都无法解决你的问题，那么请往下看</p>
-<p>我试了各路大神的解决方案，基本都行不通</p>
-<p>只有一篇标题和这个问题相关度不高的文章，提到了一种重装VMware tools的方法，我试了一下终于解决了问题</p>
-<p>这里要说一下，网上的很多文章用cd里带的VMware tools压缩包来重新安装（还要手动输yes的那个方法），我试了，根本没有用</p>
-<p>毕竟初始安装的就是那个版本，再重新安装一下并没有意义</p>
-<p>真正的解决方案其实很方便：</p>
-<p>打开终端</p>
-<p>1.卸载VMware Tools</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sudo apt-get autoremove open-vm-tools</span><br></pre></td></tr></table></figure>
-<p>2.联网安装VMware tools</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sudo apt-get install open-vm-tools-desktop</span><br></pre></td></tr></table></figure>
-<p>如果出错了，就执行下面两行命令</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">sudo apt-get update</span><br><span class="line">sudo apt-get install open-vm-tools-desktop fuse</span><br></pre></td></tr></table></figure>
-<p>3.重启虚拟机即可</p>
-]]></content>
-      <categories>
-        <category>故障排除</category>
-      </categories>
-      <tags>
-        <tag>虚拟机</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>常用VPS脚本</title>
-    <url>/posts/6469b43f/</url>
-    <content><![CDATA[<h2 id="1、DD重装脚本">1、DD重装脚本</h2>
-<p>史上最强脚本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget --no-check-certificate -qO InstallNET.sh &#x27;https://raw.githubusercontent.com/leitbogioro/Tools/master/Linux_reinstall/InstallNET.sh&#x27; &amp;&amp; chmod a+x InstallNET.sh &amp;&amp; bash InstallNET.sh -debian 12 -pwd &#x27;password&#x27;</span><br></pre></td></tr></table></figure>
-<p>萌咖大佬的脚本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(wget --no-check-certificate -qO- &#x27;https://raw.githubusercontent.com/MoeClub/Note/master/InstallNET.sh&#x27;) -d 11 -v 64 -p 密码 -port 端口 -a -firmware</span><br></pre></td></tr></table></figure>
-<p>beta.gs大佬的脚本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget --no-check-certificate -O NewReinstall.sh https://raw.githubusercontent.com/fcurrk/reinstall/master/NewReinstall.sh &amp;&amp; chmod a+x NewReinstall.sh &amp;&amp; bash NewReinstall.sh</span><br></pre></td></tr></table></figure>
-<p>DD windows（使用史上最强DD脚本）</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sSL https://raw.githubusercontent.com/leitbogioro/Tools/master/Linux_reinstall/InstallNET.sh) -windows 10  -lang &quot;cn&quot;</span><br></pre></td></tr></table></figure>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">账户：Administrator</span><br><span class="line">密码：Teddysun.com</span><br></pre></td></tr></table></figure>
-<h2 id="2、综合测试脚本">2、综合测试脚本</h2>
-<p>LemonBench</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -qO- https://raw.githubusercontent.com/LemonBench/LemonBench/main/LemonBench.sh | bash -s -- --fast</span><br></pre></td></tr></table></figure>
-<p>融合怪</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(wget -qO- --no-check-certificate https://gitlab.com/spiritysdx/za/-/raw/main/ecs.sh)</span><br></pre></td></tr></table></figure>
-<p>NodeBench</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL https://raw.githubusercontent.com/LloydAsp/NodeBench/main/NodeBench.sh)</span><br></pre></td></tr></table></figure>
-<h2 id="3、性能测试">3、性能测试</h2>
-<p>GB6 跑分脚本，附带宽测试：</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL yabs.sh | bash</span><br></pre></td></tr></table></figure>
-<p>GB6 剔除带宽测试，因为都是国外节点测试，国内跑没多大意义：</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL yabs.sh | bash -s -- -i</span><br></pre></td></tr></table></figure>
-<p>GB5 跑分脚本，附带宽测试：</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL yabs.sh | bash -5</span><br></pre></td></tr></table></figure>
-<p>GB5 剔除带宽测试：</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL yabs.sh | bash -s -- -i -5</span><br></pre></td></tr></table></figure>
-<h2 id="4、流媒体及IP质量测试">4、流媒体及IP质量测试</h2>
-<p>最常用版本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -L -s check.unlock.media)</span><br></pre></td></tr></table></figure>
-<p>原生检测脚本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL Media.Check.Place)</span><br></pre></td></tr></table></figure>
-<p>准确度最高</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -L -s https://github.com/1-stream/RegionRestrictionCheck/raw/main/check.sh)</span><br></pre></td></tr></table></figure>
-<p>IP质量体检脚本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL IP.Check.Place)</span><br></pre></td></tr></table></figure>
-<h2 id="5、测速脚本">5、测速脚本</h2>
-<p>Speedtest</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL bash.icu/speedtest)</span><br></pre></td></tr></table></figure>
-<p>Taier</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -sL res.yserver.ink/taier.sh)</span><br></pre></td></tr></table></figure>
-<p>hyperspeed</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -Lso- https://bench.im/hyperspeed)</span><br></pre></td></tr></table></figure>
-<p>全球测速</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sL network-speed.xyz | bash</span><br></pre></td></tr></table></figure>
-<h2 id="6、回程测试">6、回程测试</h2>
-<p>直接显示回程（小白用这个）</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl https://raw.githubusercontent.com/ludashi2020/backtrace/main/install.sh -sSf | sh</span><br></pre></td></tr></table></figure>
-<p>回程详细测试（推荐）</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N --no-check-certificate https://raw.githubusercontent.com/Chennhaoo/Shell_Bash/master/AutoTrace.sh &amp;&amp; chmod +x AutoTrace.sh &amp;&amp; bash AutoTrace.sh</span><br></pre></td></tr></table></figure>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget https://ghproxy.com/https://raw.githubusercontent.com/vpsxb/testrace/main/testrace.sh -O testrace.sh &amp;&amp; bash testrace.sh</span><br></pre></td></tr></table></figure>
-<h2 id="7、功能脚本">7、功能脚本</h2>
-<p>添加SWAP</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget https://www.moerats.com/usr/shell/swap.sh &amp;&amp; bash swap.sh</span><br></pre></td></tr></table></figure>
-<p>Fail2ban</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget --no-check-certificate https://raw.githubusercontent.com/FunctionClub/Fail2ban/master/fail2ban.sh &amp;&amp; bash fail2ban.sh 2&gt;&amp;1 | tee fail2ban.log</span><br></pre></td></tr></table></figure>
-<p>一键开启BBR，适用于较新的Debian、Ubuntu</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">echo &quot;net.core.default_qdisc=fq&quot; &gt;&gt; /etc/sysctl.conf</span><br><span class="line">echo &quot;net.ipv4.tcp_congestion_control=bbr&quot; &gt;&gt; /etc/sysctl.conf</span><br><span class="line">sysctl -p</span><br><span class="line">sysctl net.ipv4.tcp_available_congestion_control</span><br><span class="line">lsmod | grep bbr</span><br></pre></td></tr></table></figure>
-<p>多功能BBR安装脚本</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N --no-check-certificate &quot;https://gist.github.com/zeruns/a0ec603f20d1b86de6a774a8ba27588f/raw/4f9957ae23f5efb2bb7c57a198ae2cffebfb1c56/tcp.sh&quot; &amp;&amp; chmod +x tcp.sh &amp;&amp; ./tcp.sh</span><br></pre></td></tr></table></figure>
-<p>锐速/BBRPLUS/BBR2/BBR3</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -O tcpx.sh &quot;https://github.com/ylx2016/Linux-NetSpeed/raw/master/tcpx.sh&quot; &amp;&amp; chmod +x tcpx.sh &amp;&amp; ./tcpx.sh</span><br></pre></td></tr></table></figure>
-<p>TCP窗口调优</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget http://sh.nekoneko.cloud/tools.sh -O tools.sh &amp;&amp; bash tools.sh</span><br></pre></td></tr></table></figure>
-<p>添加warp</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N https://gitlab.com/fscarmen/warp/-/raw/main/menu.sh &amp;&amp; bash menu.sh [option] [lisence/url/token]</span><br></pre></td></tr></table></figure>
-<p>25端口开放测试</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">telnet smtp.aol.com 25</span><br></pre></td></tr></table></figure>
-<h2 id="8、一键安装常用环境及软件">8、一键安装常用环境及软件</h2>
-<p>docker</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -sSL https://get.daocloud.io/docker | sh</span><br></pre></td></tr></table></figure>
-<p>Python</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -O https://raw.githubusercontent.com/lx969788249/lxspacepy/master/pyinstall.sh &amp;&amp; chmod +x pyinstall.sh &amp;&amp; ./pyinstall.sh</span><br></pre></td></tr></table></figure>
-<p>iperf3</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">apt install iperf3</span><br></pre></td></tr></table></figure>
-<p>realm</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -L https://raw.githubusercontent.com/zhouh047/realm-oneclick-install/main/realm.sh) -i</span><br></pre></td></tr></table></figure>
-<p>gost</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget --no-check-certificate -O gost.sh https://raw.githubusercontent.com/qqrrooty/EZgost/main/gost.sh &amp;&amp; chmod +x gost.sh &amp;&amp; ./gost.sh</span><br></pre></td></tr></table></figure>
-<p>极光面板</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(curl -fsSL https://raw.githubusercontent.com/Aurora-Admin-Panel/deploy/main/install.sh)</span><br></pre></td></tr></table></figure>
-<p>哪吒监控</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">curl -L https://raw.githubusercontent.com/naiba/nezha/master/script/install.sh  -o nezha.sh &amp;&amp; chmod +x nezha.sh &amp;&amp; sudo ./nezha.sh</span><br></pre></td></tr></table></figure>
-<p>WARP</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N https://gitlab.com/fscarmen/warp/-/raw/main/menu.sh &amp;&amp; bash menu.sh</span><br></pre></td></tr></table></figure>
-<p>Aria2</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -N git.io/aria2.sh &amp;&amp; chmod +x aria2.sh &amp;&amp; ./aria2.sh</span><br></pre></td></tr></table></figure>
-<p>宝塔</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -O install.sh http://v7.hostcli.com/install/install-ubuntu_6.0.sh &amp;&amp; sudo bash install.sh</span><br></pre></td></tr></table></figure>
-<p>PVE虚拟化</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(wget -qO- --no-check-certificate https://raw.githubusercontent.com/oneclickvirt/pve/main/scripts/build_backend.sh)</span><br></pre></td></tr></table></figure>
-<p>Argox</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">bash &lt;(wget -qO- https://raw.githubusercontent.com/fscarmen/argox/main/argox.sh)</span><br></pre></td></tr></table></figure>
-<h2 id="9、综合功能脚本">9、综合功能脚本</h2>
-<p>科技lion</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">apt update -y  &amp;&amp; apt install -y curl</span><br><span class="line"></span><br><span class="line">bash &lt;(curl -sL kejilion.sh)</span><br></pre></td></tr></table></figure>
-<p>SKY-BOX</p>
-<figure class="highlight plaintext"><table><tr><td class="code"><pre><span class="line">wget -O box.sh https://raw.githubusercontent.com/BlueSkyXN/SKY-BOX/main/box.sh &amp;&amp; chmod +x box.sh &amp;&amp; clear &amp;&amp; ./box.sh</span><br></pre></td></tr></table></figure>
-]]></content>
-      <categories>
-        <category>运维技术</category>
-      </categories>
-      <tags>
-        <tag>运维工具</tag>
       </tags>
   </entry>
 </search>
