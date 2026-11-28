@@ -3088,6 +3088,183 @@ lede源：<a href="https://github.com/coolsnowwolf/lede">https://github.com/cool
       </tags>
   </entry>
   <entry>
+    <title>SEW MOVIDRIVE MDX61B调试步骤</title>
+    <url>/posts/175f8f8b/</url>
+    <content><![CDATA[<h1 id="通用配置">通用配置</h1>
+<p>1、打开MOVITOOLS MotionStudio软件，创建项目；</p>
+<p><img src="https://img.zzzg.top/20250524222200677.png" alt="image-20250524222158605"></p>
+<p>2、用USB11A连接电脑和MDX61B控制器的XT插槽，扫描网络上的设备；</p>
+<p><img src="https://img.zzzg.top/20250524214422270.png" alt="image-20250524211702428"></p>
+<p>3、选择“configure device”，对连接到的设备进行硬件配置；</p>
+<p><img src="https://img.zzzg.top/20250524222219097.png" alt="image-20250524222217162"></p>
+<p>4、定义硬件名称，点击“finish”开始硬件配置；</p>
+<p><img src="https://img.zzzg.top/20250524214515558.png" alt="image-20250524211926639"></p>
+<p>5、硬件配置中；</p>
+<p><img src="https://img.zzzg.top/20250524222233810.png" alt="image-20250524222232341"></p>
+<p>6、硬件配置完成后，去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，然后点击“startup”；</p>
+<p><img src="https://img.zzzg.top/20250524214629567.png" alt="image-20250524211945592"></p>
+<p>7、点击“perform startup”，开始初始化；</p>
+<p><img src="https://img.zzzg.top/20250524222248819.png" alt="image-20250524222247221"></p>
+<p>8、点击“startup set-1”,进行parameter set-1设置（ 如果需要两套参数运行，parameter set-2设置采取同样步骤）；</p>
+<p><img src="https://img.zzzg.top/20250524214718661.png" alt="image-20250524212003793"></p>
+<p>9、选择“Execute complete start-up（执行完整的初始化）”；</p>
+<p><img src="https://img.zzzg.top/20250524214754774.png" alt="image-20250524212013954"></p>
+<p>10、选择“Stand-alone motor &gt; Vector-controlled/Servo（独立电机 &gt; 矢量控制/伺服电机）”；</p>
+<p><img src="https://img.zzzg.top/20250524222306518.png" alt="image-20250524222301415"></p>
+<p>11、参照电机铭牌，检查电机及编码器信息是否准确；</p>
+<p><img src="https://img.zzzg.top/20250524214839482.png" alt="image-20250524212033383"></p>
+<p>12、检查电机类型信息；</p>
+<p><img src="https://img.zzzg.top/20250524214901384.png" alt="image-20250524212042192"></p>
+<p>13、输入电源电压，定义参数P835“电机温度传感器的响应”，定义参数P530“电机温度传感器类型”（例如TF/TH）；</p>
+<p><img src="https://img.zzzg.top/20250524222319681.png" alt="image-20250524222318491"></p>
+<p>14、选择“Yes, I use the encoder.（使用编码器）”；</p>
+<p><img src="https://img.zzzg.top/20250524222329566.png" alt="image-20250524222328165"></p>
+<p>15、操作模式选择“Positioning with IPOS（IPOS程序定位模式）”；</p>
+<p><img src="https://img.zzzg.top/20250524222338371.png" alt="image-20250524222337164"></p>
+<p>16、选择“CFC（电流矢量控制）模式”；</p>
+<p><img src="https://img.zzzg.top/20250524215033099.png" alt="image-20250524212118749"></p>
+<p>17、准确填写WEISS计算的load inertia（负载转动惯量），drive选择“With Backlash”；</p>
+<p><img src="https://img.zzzg.top/20250524222357175.png" alt="image-20250524222356136"></p>
+<p>18、相关参数使用WEISS所提供参数表中的推荐参数（另P501=0.2），其它参数选择“Apply Proposal（使用推荐值）”；</p>
+<p><img src="https://img.zzzg.top/20250524222404328.png" alt="image-20250524212137433"></p>
+<p>19、转速控制器参数选择“Apply Proposal（使用推荐值）”；</p>
+<p><img src="https://img.zzzg.top/20250524222410408.png" alt="image-20250524212146117"></p>
+<p>20、 P100“设定值源”和P101“控制信号源”选择“FIELDBUS”，其它相关参数使用WEISS所提供参数表中的建议参数，剩余参数选择“Apply Proposal（使用推荐值）”；</p>
+<p><img src="https://img.zzzg.top/20250524222422069.png" alt="image-20250524212156638"></p>
+<p>21、点击“完成”，将初始化信息下载至控制器。如需配置parameter set-2，点击“download”，再进行参数包2的配置；</p>
+<p><img src="https://img.zzzg.top/20250524222458272.png" alt="image-20250524212205450"></p>
+<p>22、初始化完全完成后，会跳出提示框，点击“确定”；</p>
+<p><img src="https://img.zzzg.top/20250524222523810.png" alt="image-20250524212214711"></p>
+<p>23、点击“parameter tree”，进行WEISS所提供参数表中其它相关参数的设置；</p>
+<p><img src="https://img.zzzg.top/20250524222531028.png" alt="image-20250524212224521"></p>
+<p>24、例如，P911定位斜坡1，P913/P914运转转速CW/CCW，P916斜坡形式需设为“Jerk-Limited”；</p>
+<p><img src="https://img.zzzg.top/20250524222539252.png" alt="image-20250524212234215"></p>
+<p>25、例如，P933突变时间0.3；</p>
+<p><img src="https://img.zzzg.top/20250524222546210.png" alt="image-20250524212244471"></p>
+<p>26、参数配置为在线实时进行，完成后，点击“manual mode”手动模式；</p>
+<p><img src="https://img.zzzg.top/20250524222553364.png" alt="image-20250524212254703"></p>
+<p>27、点击“Activate manual mode”，激活手动模式；</p>
+<p><img src="https://img.zzzg.top/20250524222604903.png" alt="image-20250524212314539"></p>
+<p>28、连接控制器X13/DIΦΦ“控制器禁止”端子的二进制输入；</p>
+<p><img src="https://img.zzzg.top/20250524222615343.png" alt="image-20250524212325422"></p>
+<p>29、选择控制速度，旋转方向，点击“start”或“stop”进行启停控制；</p>
+<p><img src="https://img.zzzg.top/20250524222625158.png" alt="image-20250524212334707"></p>
+<p>30、手动模式下，转台运行正常后，点击“Deactivate manual mode”;</p>
+<p><img src="https://img.zzzg.top/20250524222633542.png" alt="image-20250524212344985"></p>
+<p>31、选择“是”，退出手动模式；</p>
+<p><img src="https://img.zzzg.top/20250524222641778.png" alt="image-20250524212354086"></p>
+<h1 id="variable-setpoint-0801">variable setpoint-0801</h1>
+<p>32、创建AMA0801模块；</p>
+<p><img src="https://img.zzzg.top/20250524222649124.png" alt="image-20250524212632424"></p>
+<p>33、去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，点击“next”，开始初始化AMA0801模块；</p>
+<p><img src="https://img.zzzg.top/20250524222656438.png" alt="image-20250524212642466"></p>
+<p>34、总线参数和控制器配置页面，建议使用其默认参数；</p>
+<p><img src="https://img.zzzg.top/20250524222707316.png" alt="image-20250524212651974"></p>
+<p>35、刻度计算页面，“Diameter/spindle pitch”的单位选择“inc”；</p>
+<p><img src="https://img.zzzg.top/20250524222716007.png" alt="image-20250524212701771"></p>
+<p>36、参数和极限页面，若使用硬件限位开关，需将CW和CCW限位开关分别接到控制器X13/DI Φ 4和X13/DI Φ 5端子，同时在软件上选择“YES”，“parameter tree”中将P603和P604端子功能设置为相应的限位功能；如果没有原点传感器，寻找参考点模式选择5，即将当前点作为原点；</p>
+<p><img src="https://img.zzzg.top/20250524222723909.png" alt="image-20250524212710360"></p>
+<p>37、监控设置页面，建议使用其默认参数；</p>
+<p><img src="https://img.zzzg.top/20250524222733109.png" alt="image-20250524212722391"></p>
+<p>38、点击“download”，将AMA模块设置下载到控制器；</p>
+<p><img src="https://img.zzzg.top/20250524222740535.png" alt="image-20250524212739438"></p>
+<p>39、下载完成后，软件自动跳至总线控制监视器；</p>
+<p><img src="https://img.zzzg.top/20250524222749673.png" alt="image-20250524212744631"></p>
+<p>40、更改二进制输入设置，若不使用二进制输入控制X13/DI Φ 1“ENABLE/STOP”，必须将“parameter tree”中P600设为“NO FUNCTION”，若不使用原点传感器，将P602“Reference Cam”设为“NO FUNCTION”，若不使用硬件限位开关，将P603和P604设为“NO FUNCTION”;</p>
+<p><img src="https://img.zzzg.top/20250524222755552.png" alt="image-20250524212757219"></p>
+<p>41、点击“control”，确定弹出对话框；</p>
+<p><img src="https://img.zzzg.top/20250524222802302.png" alt="image-20250524212807300"></p>
+<p>42、连接控制器X13/DIΦΦ“控制器禁止”端子的二进制输入（若使用控制器X13/DIΦ1“ENABLE/STOP”端子，同时需连接其二进制输入），选择控制信号进行模拟总线控制，测试转台；</p>
+<p><img src="https://img.zzzg.top/20250524222810802.png" alt="image-20250524212816806"></p>
+<p>43、模拟总线控制正常后，退出此模式。选择“Export”，将配置的参数导出到文件，之后可将其导入到相似的控制系统中；</p>
+<p><img src="https://img.zzzg.top/20250524222817521.png" alt="image-20250524212826315"></p>
+<p>44、可选择“project &gt; save(as)”，保存项目；</p>
+<p><img src="https://img.zzzg.top/20250524222823830.png" alt="image-20250524212836779"></p>
+<p>45、可选择“project &gt; export”，导出项目到压缩文件；</p>
+<p><img src="https://img.zzzg.top/20250524222830169.png" alt="image-20250524212846979"></p>
+<p>46、若后期设备应用有更改，需初始化控制器，可在“parameter tree”P802中选择“delivery state”，将控制器还原为出厂状态。</p>
+<p><img src="https://img.zzzg.top/20250524222838525.png" alt="image-20250524212857194"></p>
+<h1 id="binary-setpoint-0801">binary setpoint-0801</h1>
+<p>32、创建AMA0801模块；</p>
+<p><img src="https://img.zzzg.top/20250524222649124.png" alt="image-20250524212632424"></p>
+<p>33、去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，点击“next”，开始初始化AMA0801模块；</p>
+<p><img src="https://img.zzzg.top/20250524222656438.png" alt="image-20250524212642466"></p>
+<p>34、总线参数和控制器配置页面，application mode选择“binary setpoint”，其它建议使用其默认参数；</p>
+<p><img src="https://img.zzzg.top/20250524222939640.png" alt="image-20250524213430979"></p>
+<p>35、刻度计算页面，“Diameter/spindle pitch”的单位选择“inc”；</p>
+<p><img src="https://img.zzzg.top/20250524222943220.png" alt="image-20250524213441697"></p>
+<p>36、参数和极限页面，若使用硬件限位开关，需将CW和CCW限位开关分别接到控制器X13/DI Φ 4和X13/DI Φ 5端子，同时在软件上选择“YES”，“parameter tree”中将P603和P604端子功能设置为相应的限位功能；如果没有原点传感器，寻找参考点模式选择5，即将当前点作为原点；</p>
+<p><img src="https://img.zzzg.top/20250524222955853.png" alt="image-20250524213451117"></p>
+<p>37、binary drive parameter页面， positioning mode parameter菜单下设置定位模式高速，低速及加减速时间。Jog mode菜单下设置点动模式高速，低速及加减速时间（默认即可）。Parameter positions菜单下设置低速类型，和每个位置的速度及加减速时间；</p>
+<p><img src="https://img.zzzg.top/20250524223004046.png" alt="image-20250524213500200"></p>
+<p>38、binary positions页面，设置定位窗口，及各个位置对应的脉冲值；</p>
+<p><img src="https://img.zzzg.top/20250524223010702.png" alt="image-20250524213509244"></p>
+<p>39、cam switch页面，可以根据需要设置电子凸轮输出；</p>
+<p><img src="https://img.zzzg.top/20250524223017843.png" alt="image-20250524213517976"></p>
+<p>40、监控设置页面，建议使用其默认参数；</p>
+<p><img src="https://img.zzzg.top/20250524223023736.png" alt="image-20250524213526703"></p>
+<p>41、点击“download”，将AMA模块设置下载到控制器；</p>
+<p><img src="https://img.zzzg.top/20250524223030369.png" alt="image-20250524213535882"></p>
+<p>42、下载完成后，软件自动跳至总线控制监视器；</p>
+<p><img src="https://img.zzzg.top/20250524223036608.png" alt="image-20250524213543946"></p>
+<p>43、更改二进制输入设置，若不使用二进制输入控制X13/DI Φ 1“ENABLE/STOP”，必须将“parameter tree”中P600设为“NO FUNCTION”，若不使用原点传感器，将P602“Reference Cam”设为“NO FUNCTION”，若不使用硬件限位开关，将P603和P604设为“NO FUNCTION”;</p>
+<p><img src="https://img.zzzg.top/20250524223043954.png" alt="image-20250524213553082"></p>
+<p>44、点击“control”，确定弹出对话框；</p>
+<p><img src="https://img.zzzg.top/20250524223050371.png" alt="image-20250524213601980"></p>
+<p>45、连接控制器X13/DIΦΦ“控制器禁止”端子的二进制输入（若使用控制器X13/DIΦ1“ENABLE/STOP”端子，同时需连接其二进制输入），选择控制信号进行模拟总线控制，运转转台；</p>
+<p><img src="https://img.zzzg.top/20250524223056920.png" alt="image-20250524213610505"></p>
+<p>46、模拟总线控制正常后，退出此模式。选择“Export”，将配置的参数导出到文件，之后可将其导入到相似的控制系统中；</p>
+<p><img src="https://img.zzzg.top/20250524223104812.png" alt="image-20250524213624044"></p>
+<p>47、可选择“project &gt; save(as)”，保存项目；</p>
+<p><img src="https://img.zzzg.top/20250524223110515.png" alt="image-20250524213632422"></p>
+<p>48、可选择“project &gt; export”，导出项目到压缩文件；</p>
+<p><img src="https://img.zzzg.top/20250524223117373.png" alt="image-20250524213640973"></p>
+<p>49、若后期设备应用有更改，需初始化控制器，可在“parameter tree”P802中选择“delivery state”，将控制器还原为出厂状态。</p>
+<p><img src="https://img.zzzg.top/20250524223125031.png" alt="image-20250524213649646"></p>
+<h1 id="modulo-positioning-0801">modulo positioning-0801</h1>
+<p>32、去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，开始创建modulo positioning定位模块；</p>
+<p><img src="https://img.zzzg.top/20250524223131691.png" alt="image-20250524213728571"></p>
+<p>33、上位机若为总线控制，选择“bus”；若为I/O端子控制，选择“terminals”;</p>
+<p><img src="https://img.zzzg.top/20250524223138021.png" alt="image-20250524213737345"></p>
+<p>34、选择角度单位（脉冲/度/0.1度三种可选）；输入整数形式的齿轮箱和外部减速比，然后点击“caculation”；选择位置信息来源（电机编码器/外部增量式编码器/外部绝对式编码器三种可选，一般为电机编码器）；选择寻零方式（5和8均为设置当前点为电气零点）；</p>
+<p><img src="https://img.zzzg.top/20250524223145296.png" alt="image-20250524213746623"></p>
+<p>35、设置自动模式最高速度，点动模式最高速度和速度控制（所有模式）最高速度；</p>
+<p><img src="https://img.zzzg.top/20250524223152806.png" alt="image-20250524213756528"></p>
+<p>36、将模块下载到变频器中；</p>
+<p><img src="https://img.zzzg.top/20250524223158888.png" alt="image-20250524213805596"></p>
+<p>37、模块下载到变频器后，点击“是”进入模块的监视模式；</p>
+<p><img src="https://img.zzzg.top/20250524223204888.png" alt="image-20250524213815689"></p>
+<p>38、模块的监视画面如下。上位机发命令时，命令信息在此画面都可以监视到；</p>
+<p><img src="https://img.zzzg.top/20250524223210999.png" alt="image-20250524213824716"></p>
+<p>39、点击“control”，进入模块的控制模式。注意：进入控制模式后，上位机的命令就会失效；</p>
+<p><img src="https://img.zzzg.top/20250524223218155.png" alt="image-20250524213833544"></p>
+<p>40、更改二进制输入设置，若不使用二进制输入控制X13/DI Φ 1“ENABLE/STOP”，必须将“parameter tree”中P600设为“NO FUNCTION”，若不使用原点传感器，将P602“Reference Cam”设为“NO FUNCTION”，若不使用硬件限位开关，将P603和P604设为“NO FUNCTION”;</p>
+<p><img src="https://img.zzzg.top/20250524223224784.png" alt="image-20250524213842052"></p>
+<p>41、模块的控制画面如下。激活控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，即可通过此画面编辑命令，发送命令给设备；同时设备的状态也可反馈出来；</p>
+<p><img src="https://img.zzzg.top/20250524223231542.png" alt="image-20250524213850363"></p>
+<p>42、模拟控制设备完成后，需要退出控制模式，否则上位机的命令无效。退出时需要首先去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入；</p>
+<p><img src="https://img.zzzg.top/20250524223238289.png" alt="image-20250524213859973"></p>
+<p>43、注意，退出到监视模式，激活控制器X13/DIΦΦ“控制器禁止”端子的二进制输入后，上位机的命令就会生效；</p>
+<p><img src="https://img.zzzg.top/20250524223244280.png" alt="image-20250524213907974"></p>
+<p>44、注意，退出到监视模式，激活控制器X13/DIΦΦ“控制器禁止”端子的二进制输入后，上位机的命令就会生效。此时可编写上位机程序，通过程序来控制设备运行；</p>
+<p><img src="https://img.zzzg.top/20250524223252008.png" alt="image-20250524213917553"></p>
+<p>45、选择“Export”，将配置的参数导出到文件，之后可将其导入到相似的控制系统中；</p>
+<p><img src="https://img.zzzg.top/20250524223259199.png" alt="image-20250524213925898"></p>
+<p>46、可选择“project &gt; save(as)”，保存项目；</p>
+<p><img src="https://img.zzzg.top/20250524223305688.png" alt="image-20250524213933807"></p>
+<p>47、可选择“project &gt; export”，导出项目到压缩文件；</p>
+<p><img src="https://img.zzzg.top/20250524223312296.png" alt="image-20250524213941933"></p>
+<p>48、若后期设备应用有更改，需初始化控制器，可在“parameter tree”P802中选择“delivery state”，将控制器还原为出厂状态。</p>
+<p><img src="https://img.zzzg.top/20250524223317731.png" alt="image-20250524213949868"></p>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>MOVIDRIVE</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>SEW MOVI-C MOVIKIT Position Velocity配置向导</title>
     <url>/posts/2c372529/</url>
     <content><![CDATA[<blockquote>
@@ -4935,183 +5112,6 @@ lede源：<a href="https://github.com/coolsnowwolf/lede">https://github.com/cool
         <tag>SEW</tag>
         <tag>MOVI-C</tag>
         <tag>MOVIKIT</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>SEW MOVIDRIVE MDX61B调试步骤</title>
-    <url>/posts/175f8f8b/</url>
-    <content><![CDATA[<h1 id="通用配置">通用配置</h1>
-<p>1、打开MOVITOOLS MotionStudio软件，创建项目；</p>
-<p><img src="https://img.zzzg.top/20250524222200677.png" alt="image-20250524222158605"></p>
-<p>2、用USB11A连接电脑和MDX61B控制器的XT插槽，扫描网络上的设备；</p>
-<p><img src="https://img.zzzg.top/20250524214422270.png" alt="image-20250524211702428"></p>
-<p>3、选择“configure device”，对连接到的设备进行硬件配置；</p>
-<p><img src="https://img.zzzg.top/20250524222219097.png" alt="image-20250524222217162"></p>
-<p>4、定义硬件名称，点击“finish”开始硬件配置；</p>
-<p><img src="https://img.zzzg.top/20250524214515558.png" alt="image-20250524211926639"></p>
-<p>5、硬件配置中；</p>
-<p><img src="https://img.zzzg.top/20250524222233810.png" alt="image-20250524222232341"></p>
-<p>6、硬件配置完成后，去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，然后点击“startup”；</p>
-<p><img src="https://img.zzzg.top/20250524214629567.png" alt="image-20250524211945592"></p>
-<p>7、点击“perform startup”，开始初始化；</p>
-<p><img src="https://img.zzzg.top/20250524222248819.png" alt="image-20250524222247221"></p>
-<p>8、点击“startup set-1”,进行parameter set-1设置（ 如果需要两套参数运行，parameter set-2设置采取同样步骤）；</p>
-<p><img src="https://img.zzzg.top/20250524214718661.png" alt="image-20250524212003793"></p>
-<p>9、选择“Execute complete start-up（执行完整的初始化）”；</p>
-<p><img src="https://img.zzzg.top/20250524214754774.png" alt="image-20250524212013954"></p>
-<p>10、选择“Stand-alone motor &gt; Vector-controlled/Servo（独立电机 &gt; 矢量控制/伺服电机）”；</p>
-<p><img src="https://img.zzzg.top/20250524222306518.png" alt="image-20250524222301415"></p>
-<p>11、参照电机铭牌，检查电机及编码器信息是否准确；</p>
-<p><img src="https://img.zzzg.top/20250524214839482.png" alt="image-20250524212033383"></p>
-<p>12、检查电机类型信息；</p>
-<p><img src="https://img.zzzg.top/20250524214901384.png" alt="image-20250524212042192"></p>
-<p>13、输入电源电压，定义参数P835“电机温度传感器的响应”，定义参数P530“电机温度传感器类型”（例如TF/TH）；</p>
-<p><img src="https://img.zzzg.top/20250524222319681.png" alt="image-20250524222318491"></p>
-<p>14、选择“Yes, I use the encoder.（使用编码器）”；</p>
-<p><img src="https://img.zzzg.top/20250524222329566.png" alt="image-20250524222328165"></p>
-<p>15、操作模式选择“Positioning with IPOS（IPOS程序定位模式）”；</p>
-<p><img src="https://img.zzzg.top/20250524222338371.png" alt="image-20250524222337164"></p>
-<p>16、选择“CFC（电流矢量控制）模式”；</p>
-<p><img src="https://img.zzzg.top/20250524215033099.png" alt="image-20250524212118749"></p>
-<p>17、准确填写WEISS计算的load inertia（负载转动惯量），drive选择“With Backlash”；</p>
-<p><img src="https://img.zzzg.top/20250524222357175.png" alt="image-20250524222356136"></p>
-<p>18、相关参数使用WEISS所提供参数表中的推荐参数（另P501=0.2），其它参数选择“Apply Proposal（使用推荐值）”；</p>
-<p><img src="https://img.zzzg.top/20250524222404328.png" alt="image-20250524212137433"></p>
-<p>19、转速控制器参数选择“Apply Proposal（使用推荐值）”；</p>
-<p><img src="https://img.zzzg.top/20250524222410408.png" alt="image-20250524212146117"></p>
-<p>20、 P100“设定值源”和P101“控制信号源”选择“FIELDBUS”，其它相关参数使用WEISS所提供参数表中的建议参数，剩余参数选择“Apply Proposal（使用推荐值）”；</p>
-<p><img src="https://img.zzzg.top/20250524222422069.png" alt="image-20250524212156638"></p>
-<p>21、点击“完成”，将初始化信息下载至控制器。如需配置parameter set-2，点击“download”，再进行参数包2的配置；</p>
-<p><img src="https://img.zzzg.top/20250524222458272.png" alt="image-20250524212205450"></p>
-<p>22、初始化完全完成后，会跳出提示框，点击“确定”；</p>
-<p><img src="https://img.zzzg.top/20250524222523810.png" alt="image-20250524212214711"></p>
-<p>23、点击“parameter tree”，进行WEISS所提供参数表中其它相关参数的设置；</p>
-<p><img src="https://img.zzzg.top/20250524222531028.png" alt="image-20250524212224521"></p>
-<p>24、例如，P911定位斜坡1，P913/P914运转转速CW/CCW，P916斜坡形式需设为“Jerk-Limited”；</p>
-<p><img src="https://img.zzzg.top/20250524222539252.png" alt="image-20250524212234215"></p>
-<p>25、例如，P933突变时间0.3；</p>
-<p><img src="https://img.zzzg.top/20250524222546210.png" alt="image-20250524212244471"></p>
-<p>26、参数配置为在线实时进行，完成后，点击“manual mode”手动模式；</p>
-<p><img src="https://img.zzzg.top/20250524222553364.png" alt="image-20250524212254703"></p>
-<p>27、点击“Activate manual mode”，激活手动模式；</p>
-<p><img src="https://img.zzzg.top/20250524222604903.png" alt="image-20250524212314539"></p>
-<p>28、连接控制器X13/DIΦΦ“控制器禁止”端子的二进制输入；</p>
-<p><img src="https://img.zzzg.top/20250524222615343.png" alt="image-20250524212325422"></p>
-<p>29、选择控制速度，旋转方向，点击“start”或“stop”进行启停控制；</p>
-<p><img src="https://img.zzzg.top/20250524222625158.png" alt="image-20250524212334707"></p>
-<p>30、手动模式下，转台运行正常后，点击“Deactivate manual mode”;</p>
-<p><img src="https://img.zzzg.top/20250524222633542.png" alt="image-20250524212344985"></p>
-<p>31、选择“是”，退出手动模式；</p>
-<p><img src="https://img.zzzg.top/20250524222641778.png" alt="image-20250524212354086"></p>
-<h1 id="variable-setpoint-0801">variable setpoint-0801</h1>
-<p>32、创建AMA0801模块；</p>
-<p><img src="https://img.zzzg.top/20250524222649124.png" alt="image-20250524212632424"></p>
-<p>33、去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，点击“next”，开始初始化AMA0801模块；</p>
-<p><img src="https://img.zzzg.top/20250524222656438.png" alt="image-20250524212642466"></p>
-<p>34、总线参数和控制器配置页面，建议使用其默认参数；</p>
-<p><img src="https://img.zzzg.top/20250524222707316.png" alt="image-20250524212651974"></p>
-<p>35、刻度计算页面，“Diameter/spindle pitch”的单位选择“inc”；</p>
-<p><img src="https://img.zzzg.top/20250524222716007.png" alt="image-20250524212701771"></p>
-<p>36、参数和极限页面，若使用硬件限位开关，需将CW和CCW限位开关分别接到控制器X13/DI Φ 4和X13/DI Φ 5端子，同时在软件上选择“YES”，“parameter tree”中将P603和P604端子功能设置为相应的限位功能；如果没有原点传感器，寻找参考点模式选择5，即将当前点作为原点；</p>
-<p><img src="https://img.zzzg.top/20250524222723909.png" alt="image-20250524212710360"></p>
-<p>37、监控设置页面，建议使用其默认参数；</p>
-<p><img src="https://img.zzzg.top/20250524222733109.png" alt="image-20250524212722391"></p>
-<p>38、点击“download”，将AMA模块设置下载到控制器；</p>
-<p><img src="https://img.zzzg.top/20250524222740535.png" alt="image-20250524212739438"></p>
-<p>39、下载完成后，软件自动跳至总线控制监视器；</p>
-<p><img src="https://img.zzzg.top/20250524222749673.png" alt="image-20250524212744631"></p>
-<p>40、更改二进制输入设置，若不使用二进制输入控制X13/DI Φ 1“ENABLE/STOP”，必须将“parameter tree”中P600设为“NO FUNCTION”，若不使用原点传感器，将P602“Reference Cam”设为“NO FUNCTION”，若不使用硬件限位开关，将P603和P604设为“NO FUNCTION”;</p>
-<p><img src="https://img.zzzg.top/20250524222755552.png" alt="image-20250524212757219"></p>
-<p>41、点击“control”，确定弹出对话框；</p>
-<p><img src="https://img.zzzg.top/20250524222802302.png" alt="image-20250524212807300"></p>
-<p>42、连接控制器X13/DIΦΦ“控制器禁止”端子的二进制输入（若使用控制器X13/DIΦ1“ENABLE/STOP”端子，同时需连接其二进制输入），选择控制信号进行模拟总线控制，测试转台；</p>
-<p><img src="https://img.zzzg.top/20250524222810802.png" alt="image-20250524212816806"></p>
-<p>43、模拟总线控制正常后，退出此模式。选择“Export”，将配置的参数导出到文件，之后可将其导入到相似的控制系统中；</p>
-<p><img src="https://img.zzzg.top/20250524222817521.png" alt="image-20250524212826315"></p>
-<p>44、可选择“project &gt; save(as)”，保存项目；</p>
-<p><img src="https://img.zzzg.top/20250524222823830.png" alt="image-20250524212836779"></p>
-<p>45、可选择“project &gt; export”，导出项目到压缩文件；</p>
-<p><img src="https://img.zzzg.top/20250524222830169.png" alt="image-20250524212846979"></p>
-<p>46、若后期设备应用有更改，需初始化控制器，可在“parameter tree”P802中选择“delivery state”，将控制器还原为出厂状态。</p>
-<p><img src="https://img.zzzg.top/20250524222838525.png" alt="image-20250524212857194"></p>
-<h1 id="binary-setpoint-0801">binary setpoint-0801</h1>
-<p>32、创建AMA0801模块；</p>
-<p><img src="https://img.zzzg.top/20250524222649124.png" alt="image-20250524212632424"></p>
-<p>33、去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，点击“next”，开始初始化AMA0801模块；</p>
-<p><img src="https://img.zzzg.top/20250524222656438.png" alt="image-20250524212642466"></p>
-<p>34、总线参数和控制器配置页面，application mode选择“binary setpoint”，其它建议使用其默认参数；</p>
-<p><img src="https://img.zzzg.top/20250524222939640.png" alt="image-20250524213430979"></p>
-<p>35、刻度计算页面，“Diameter/spindle pitch”的单位选择“inc”；</p>
-<p><img src="https://img.zzzg.top/20250524222943220.png" alt="image-20250524213441697"></p>
-<p>36、参数和极限页面，若使用硬件限位开关，需将CW和CCW限位开关分别接到控制器X13/DI Φ 4和X13/DI Φ 5端子，同时在软件上选择“YES”，“parameter tree”中将P603和P604端子功能设置为相应的限位功能；如果没有原点传感器，寻找参考点模式选择5，即将当前点作为原点；</p>
-<p><img src="https://img.zzzg.top/20250524222955853.png" alt="image-20250524213451117"></p>
-<p>37、binary drive parameter页面， positioning mode parameter菜单下设置定位模式高速，低速及加减速时间。Jog mode菜单下设置点动模式高速，低速及加减速时间（默认即可）。Parameter positions菜单下设置低速类型，和每个位置的速度及加减速时间；</p>
-<p><img src="https://img.zzzg.top/20250524223004046.png" alt="image-20250524213500200"></p>
-<p>38、binary positions页面，设置定位窗口，及各个位置对应的脉冲值；</p>
-<p><img src="https://img.zzzg.top/20250524223010702.png" alt="image-20250524213509244"></p>
-<p>39、cam switch页面，可以根据需要设置电子凸轮输出；</p>
-<p><img src="https://img.zzzg.top/20250524223017843.png" alt="image-20250524213517976"></p>
-<p>40、监控设置页面，建议使用其默认参数；</p>
-<p><img src="https://img.zzzg.top/20250524223023736.png" alt="image-20250524213526703"></p>
-<p>41、点击“download”，将AMA模块设置下载到控制器；</p>
-<p><img src="https://img.zzzg.top/20250524223030369.png" alt="image-20250524213535882"></p>
-<p>42、下载完成后，软件自动跳至总线控制监视器；</p>
-<p><img src="https://img.zzzg.top/20250524223036608.png" alt="image-20250524213543946"></p>
-<p>43、更改二进制输入设置，若不使用二进制输入控制X13/DI Φ 1“ENABLE/STOP”，必须将“parameter tree”中P600设为“NO FUNCTION”，若不使用原点传感器，将P602“Reference Cam”设为“NO FUNCTION”，若不使用硬件限位开关，将P603和P604设为“NO FUNCTION”;</p>
-<p><img src="https://img.zzzg.top/20250524223043954.png" alt="image-20250524213553082"></p>
-<p>44、点击“control”，确定弹出对话框；</p>
-<p><img src="https://img.zzzg.top/20250524223050371.png" alt="image-20250524213601980"></p>
-<p>45、连接控制器X13/DIΦΦ“控制器禁止”端子的二进制输入（若使用控制器X13/DIΦ1“ENABLE/STOP”端子，同时需连接其二进制输入），选择控制信号进行模拟总线控制，运转转台；</p>
-<p><img src="https://img.zzzg.top/20250524223056920.png" alt="image-20250524213610505"></p>
-<p>46、模拟总线控制正常后，退出此模式。选择“Export”，将配置的参数导出到文件，之后可将其导入到相似的控制系统中；</p>
-<p><img src="https://img.zzzg.top/20250524223104812.png" alt="image-20250524213624044"></p>
-<p>47、可选择“project &gt; save(as)”，保存项目；</p>
-<p><img src="https://img.zzzg.top/20250524223110515.png" alt="image-20250524213632422"></p>
-<p>48、可选择“project &gt; export”，导出项目到压缩文件；</p>
-<p><img src="https://img.zzzg.top/20250524223117373.png" alt="image-20250524213640973"></p>
-<p>49、若后期设备应用有更改，需初始化控制器，可在“parameter tree”P802中选择“delivery state”，将控制器还原为出厂状态。</p>
-<p><img src="https://img.zzzg.top/20250524223125031.png" alt="image-20250524213649646"></p>
-<h1 id="modulo-positioning-0801">modulo positioning-0801</h1>
-<p>32、去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，开始创建modulo positioning定位模块；</p>
-<p><img src="https://img.zzzg.top/20250524223131691.png" alt="image-20250524213728571"></p>
-<p>33、上位机若为总线控制，选择“bus”；若为I/O端子控制，选择“terminals”;</p>
-<p><img src="https://img.zzzg.top/20250524223138021.png" alt="image-20250524213737345"></p>
-<p>34、选择角度单位（脉冲/度/0.1度三种可选）；输入整数形式的齿轮箱和外部减速比，然后点击“caculation”；选择位置信息来源（电机编码器/外部增量式编码器/外部绝对式编码器三种可选，一般为电机编码器）；选择寻零方式（5和8均为设置当前点为电气零点）；</p>
-<p><img src="https://img.zzzg.top/20250524223145296.png" alt="image-20250524213746623"></p>
-<p>35、设置自动模式最高速度，点动模式最高速度和速度控制（所有模式）最高速度；</p>
-<p><img src="https://img.zzzg.top/20250524223152806.png" alt="image-20250524213756528"></p>
-<p>36、将模块下载到变频器中；</p>
-<p><img src="https://img.zzzg.top/20250524223158888.png" alt="image-20250524213805596"></p>
-<p>37、模块下载到变频器后，点击“是”进入模块的监视模式；</p>
-<p><img src="https://img.zzzg.top/20250524223204888.png" alt="image-20250524213815689"></p>
-<p>38、模块的监视画面如下。上位机发命令时，命令信息在此画面都可以监视到；</p>
-<p><img src="https://img.zzzg.top/20250524223210999.png" alt="image-20250524213824716"></p>
-<p>39、点击“control”，进入模块的控制模式。注意：进入控制模式后，上位机的命令就会失效；</p>
-<p><img src="https://img.zzzg.top/20250524223218155.png" alt="image-20250524213833544"></p>
-<p>40、更改二进制输入设置，若不使用二进制输入控制X13/DI Φ 1“ENABLE/STOP”，必须将“parameter tree”中P600设为“NO FUNCTION”，若不使用原点传感器，将P602“Reference Cam”设为“NO FUNCTION”，若不使用硬件限位开关，将P603和P604设为“NO FUNCTION”;</p>
-<p><img src="https://img.zzzg.top/20250524223224784.png" alt="image-20250524213842052"></p>
-<p>41、模块的控制画面如下。激活控制器X13/DIΦΦ“控制器禁止”端子的二进制输入，即可通过此画面编辑命令，发送命令给设备；同时设备的状态也可反馈出来；</p>
-<p><img src="https://img.zzzg.top/20250524223231542.png" alt="image-20250524213850363"></p>
-<p>42、模拟控制设备完成后，需要退出控制模式，否则上位机的命令无效。退出时需要首先去除控制器X13/DIΦΦ“控制器禁止”端子的二进制输入；</p>
-<p><img src="https://img.zzzg.top/20250524223238289.png" alt="image-20250524213859973"></p>
-<p>43、注意，退出到监视模式，激活控制器X13/DIΦΦ“控制器禁止”端子的二进制输入后，上位机的命令就会生效；</p>
-<p><img src="https://img.zzzg.top/20250524223244280.png" alt="image-20250524213907974"></p>
-<p>44、注意，退出到监视模式，激活控制器X13/DIΦΦ“控制器禁止”端子的二进制输入后，上位机的命令就会生效。此时可编写上位机程序，通过程序来控制设备运行；</p>
-<p><img src="https://img.zzzg.top/20250524223252008.png" alt="image-20250524213917553"></p>
-<p>45、选择“Export”，将配置的参数导出到文件，之后可将其导入到相似的控制系统中；</p>
-<p><img src="https://img.zzzg.top/20250524223259199.png" alt="image-20250524213925898"></p>
-<p>46、可选择“project &gt; save(as)”，保存项目；</p>
-<p><img src="https://img.zzzg.top/20250524223305688.png" alt="image-20250524213933807"></p>
-<p>47、可选择“project &gt; export”，导出项目到压缩文件；</p>
-<p><img src="https://img.zzzg.top/20250524223312296.png" alt="image-20250524213941933"></p>
-<p>48、若后期设备应用有更改，需初始化控制器，可在“parameter tree”P802中选择“delivery state”，将控制器还原为出厂状态。</p>
-<p><img src="https://img.zzzg.top/20250524223317731.png" alt="image-20250524213949868"></p>
-]]></content>
-      <categories>
-        <category>工业自动化</category>
-      </categories>
-      <tags>
-        <tag>MOVIDRIVE</tag>
       </tags>
   </entry>
   <entry>
@@ -7537,153 +7537,6 @@ echo &quot;1&quot; &gt; /proc/sys/net/ipv6/conf/all/disable_ipv6</p>
       </tags>
   </entry>
   <entry>
-    <title>台达ASDA-B3A-P系列伺服与西门子PLC通讯调试流程</title>
-    <url>/posts/a3c8d2a2/</url>
-    <content><![CDATA[<h2 id="调试软件及PLC控制系统"><strong>调试软件及PLC控制系统</strong></h2>
-<p>PLC：西门子1214C</p>
-<p>伺服驱动器：台达ASDA-B3A-P</p>
-<p>调试软件：ASDA_SOFT_V7.0.2.0</p>
-<h2 id="硬件连接"><strong>硬件连接</strong></h2>
-<p>使用调试线缆连接伺服驱动器，并在调试软件中新增设备。</p>
-<p><img src="https://img.zzzg.top/20251004165707821.png" alt="image-20250827091314154"></p>
-<p>装置选择：<strong>B3</strong>，点击<strong>搜寻</strong>按钮，刷新设备；通讯设备选择如图显示，点击<strong>新增</strong>按钮，添加设备。</p>
-<p><img src="https://img.zzzg.top/20251004165713534.png" alt="image-20250827091127366"></p>
-<p>点击确认，载入伺服参数。</p>
-<p><img src="https://img.zzzg.top/20251004165718445.png" alt="image-20250827091544329"></p>
-<h2 id="重置伺服参数"><strong>重置伺服参数</strong></h2>
-<p>新增伺服驱动器推荐重置参数后，再开始设置参数，避免出现参数异常。</p>
-<p>选择参数编辑器，并修改<strong>P2.008</strong>参数为<strong>10</strong>，即可重置伺服参数。</p>
-<p>参数功能：</p>
-<table>
-<thead>
-<tr>
-<th><strong>参数码</strong></th>
-<th><strong>功能</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>10</td>
-<td>P0 ~ P7 群参数重置(重置后请重新上电)</td>
-</tr>
-<tr>
-<td>20</td>
-<td>P4.010 可写入</td>
-</tr>
-<tr>
-<td>22</td>
-<td>P4.011 ~ P4.021 可写入</td>
-</tr>
-<tr>
-<td>30、35</td>
-<td>储存 Capture 的数据</td>
-</tr>
-<tr>
-<td>271</td>
-<td>先将 P2.069.X 设为 1 后并将伺服重上电以开启绝对型功能。 接着将 P2.008 设为 271，再将 P2.071 设为 0x0001，以建立絶对型原点坐标。</td>
-</tr>
-<tr>
-<td>406</td>
-<td>开启强制 DO 模式</td>
-</tr>
-<tr>
-<td>400</td>
-<td>在开启强制 DO 模式下，可立即切换回正常 DO 模式</td>
-</tr>
-</tbody>
-</table>
-<p><img src="https://img.zzzg.top/20251004165722947.png" alt="image-20250827091830252"></p>
-<p>修改参数后，点击写入参数，并重启伺服驱动器。</p>
-<p><img src="https://img.zzzg.top/20251004165727220.png" alt="image-20250827092714578"></p>
-<h2 id="伺服参数配置"><strong>伺服参数配置</strong></h2>
-<p>重启伺服驱动器，并重新连接驱动器，然后打开参数编辑器。</p>
-<h3 id="1、设置断电保持功能"><strong>1、设置断电保持功能</strong></h3>
-<p>修改参数<strong>P3.012</strong>为<strong>0x0100</strong>，使得相关参数可以在驱动器重新上下电或是进行通讯重置后，维持原本的设定值。</p>
-<p><img src="https://img.zzzg.top/20251004165733423.png" alt="image-20250827092854518"></p>
-<p>相关参数 - PROFINET：</p>
-<p><img src="https://img.zzzg.top/20251004165739903.png" alt="image-20250827093405877"></p>
-<h3 id="2、设置IO信号"><strong>2、设置IO信号</strong></h3>
-<p>点击<strong>数位IO/寸动控制</strong>，再点击<strong>编辑DI/O功能项目</strong>，设置驱动器IO信号。</p>
-<p><img src="https://img.zzzg.top/20251004165744883.png" alt="image-20250827093805363"></p>
-<p>选择驱动器IO功能，以及常开常闭功能切换。</p>
-<p><img src="https://img.zzzg.top/20251004165750726.png" alt="image-20250827094213544"></p>
-<h2 id="设置电子齿轮比"><strong>设置电子齿轮比</strong></h2>
-<p>点击设置<strong>电子齿轮比</strong>，设置电子齿轮比分子分母，并写入参数。</p>
-<p><img src="https://img.zzzg.top/20251004165757791.png" alt="image-20250827094427665"></p>
-<h2 id="修改电机方向"><strong>修改电机方向</strong></h2>
-<p>在一般设定页面，可修改电机旋转方向。</p>
-<p><img src="https://img.zzzg.top/20251004165801856.png" alt="image-20250827094639583"></p>
-<h2 id="西门子组态编程"><strong>西门子组态编程</strong></h2>
-<h3 id="1、硬件组态"><strong>1、硬件组态</strong></h3>
-<p>在博图中组态驱动器并分配IP。</p>
-<p><img src="https://img.zzzg.top/20251004165806204.png" alt="image-20250827094944515"></p>
-<p>该示例组态111报文进行位置控制，并组态了750报文进行扭矩控制。</p>
-<blockquote>
-<p>扭矩控制可根据实际需求删除。</p>
-</blockquote>
-<p><img src="https://img.zzzg.top/20251004165812028.png" alt="image-20250827095019990"></p>
-<h3 id="2、编程控制"><strong>2、编程控制</strong></h3>
-<p>位置控制使用FB284功能块。</p>
-<p><img src="https://img.zzzg.top/20251004165816474.png" alt="image-20250827095337764"></p>
-<p><strong>注意：该驱动器部分参数无法通过FB284写入，需通过SinaparaS功能块写入PNU参数</strong></p>
-<p>推荐PNU写入参数：</p>
-<table>
-<thead>
-<tr>
-<th><strong>名称</strong></th>
-<th><strong>功能</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PNU10</td>
-<td>原点复归模式</td>
-</tr>
-<tr>
-<td>PNU11</td>
-<td>原点偏移值</td>
-</tr>
-<tr>
-<td>PNU12</td>
-<td>原点复归第一段速度</td>
-</tr>
-<tr>
-<td>PNU13</td>
-<td>原点复归第二段速度</td>
-</tr>
-<tr>
-<td>PNU14</td>
-<td>原点复归加/减速时间</td>
-</tr>
-<tr>
-<td>PNU23</td>
-<td>EPOS Jog 1 寸动速度</td>
-</tr>
-<tr>
-<td>PNU24</td>
-<td>EPOS Jog 2 寸动速度</td>
-</tr>
-<tr>
-<td>PNU43</td>
-<td>最高加速度</td>
-</tr>
-<tr>
-<td>PNU44</td>
-<td>最高减速度</td>
-</tr>
-</tbody>
-</table>
-<p>PNU参数一览：</p>
-<p><img src="https://img.zzzg.top/20251004165824949.png" alt="image-20250827095708123"></p>
-]]></content>
-      <categories>
-        <category>工业自动化</category>
-      </categories>
-      <tags>
-        <tag>台达</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>在WSL2中使用Clash Verge代理连接</title>
     <url>/posts/af89448b/</url>
     <content><![CDATA[<blockquote>
@@ -8951,6 +8804,153 @@ echo &quot;1&quot; &gt; /proc/sys/net/ipv6/conf/all/disable_ipv6</p>
       </tags>
   </entry>
   <entry>
+    <title>台达ASDA-B3A-P系列伺服与西门子PLC通讯调试流程</title>
+    <url>/posts/a3c8d2a2/</url>
+    <content><![CDATA[<h2 id="调试软件及PLC控制系统"><strong>调试软件及PLC控制系统</strong></h2>
+<p>PLC：西门子1214C</p>
+<p>伺服驱动器：台达ASDA-B3A-P</p>
+<p>调试软件：ASDA_SOFT_V7.0.2.0</p>
+<h2 id="硬件连接"><strong>硬件连接</strong></h2>
+<p>使用调试线缆连接伺服驱动器，并在调试软件中新增设备。</p>
+<p><img src="https://img.zzzg.top/20251004165707821.png" alt="image-20250827091314154"></p>
+<p>装置选择：<strong>B3</strong>，点击<strong>搜寻</strong>按钮，刷新设备；通讯设备选择如图显示，点击<strong>新增</strong>按钮，添加设备。</p>
+<p><img src="https://img.zzzg.top/20251004165713534.png" alt="image-20250827091127366"></p>
+<p>点击确认，载入伺服参数。</p>
+<p><img src="https://img.zzzg.top/20251004165718445.png" alt="image-20250827091544329"></p>
+<h2 id="重置伺服参数"><strong>重置伺服参数</strong></h2>
+<p>新增伺服驱动器推荐重置参数后，再开始设置参数，避免出现参数异常。</p>
+<p>选择参数编辑器，并修改<strong>P2.008</strong>参数为<strong>10</strong>，即可重置伺服参数。</p>
+<p>参数功能：</p>
+<table>
+<thead>
+<tr>
+<th><strong>参数码</strong></th>
+<th><strong>功能</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>P0 ~ P7 群参数重置(重置后请重新上电)</td>
+</tr>
+<tr>
+<td>20</td>
+<td>P4.010 可写入</td>
+</tr>
+<tr>
+<td>22</td>
+<td>P4.011 ~ P4.021 可写入</td>
+</tr>
+<tr>
+<td>30、35</td>
+<td>储存 Capture 的数据</td>
+</tr>
+<tr>
+<td>271</td>
+<td>先将 P2.069.X 设为 1 后并将伺服重上电以开启绝对型功能。 接着将 P2.008 设为 271，再将 P2.071 设为 0x0001，以建立絶对型原点坐标。</td>
+</tr>
+<tr>
+<td>406</td>
+<td>开启强制 DO 模式</td>
+</tr>
+<tr>
+<td>400</td>
+<td>在开启强制 DO 模式下，可立即切换回正常 DO 模式</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://img.zzzg.top/20251004165722947.png" alt="image-20250827091830252"></p>
+<p>修改参数后，点击写入参数，并重启伺服驱动器。</p>
+<p><img src="https://img.zzzg.top/20251004165727220.png" alt="image-20250827092714578"></p>
+<h2 id="伺服参数配置"><strong>伺服参数配置</strong></h2>
+<p>重启伺服驱动器，并重新连接驱动器，然后打开参数编辑器。</p>
+<h3 id="1、设置断电保持功能"><strong>1、设置断电保持功能</strong></h3>
+<p>修改参数<strong>P3.012</strong>为<strong>0x0100</strong>，使得相关参数可以在驱动器重新上下电或是进行通讯重置后，维持原本的设定值。</p>
+<p><img src="https://img.zzzg.top/20251004165733423.png" alt="image-20250827092854518"></p>
+<p>相关参数 - PROFINET：</p>
+<p><img src="https://img.zzzg.top/20251004165739903.png" alt="image-20250827093405877"></p>
+<h3 id="2、设置IO信号"><strong>2、设置IO信号</strong></h3>
+<p>点击<strong>数位IO/寸动控制</strong>，再点击<strong>编辑DI/O功能项目</strong>，设置驱动器IO信号。</p>
+<p><img src="https://img.zzzg.top/20251004165744883.png" alt="image-20250827093805363"></p>
+<p>选择驱动器IO功能，以及常开常闭功能切换。</p>
+<p><img src="https://img.zzzg.top/20251004165750726.png" alt="image-20250827094213544"></p>
+<h2 id="设置电子齿轮比"><strong>设置电子齿轮比</strong></h2>
+<p>点击设置<strong>电子齿轮比</strong>，设置电子齿轮比分子分母，并写入参数。</p>
+<p><img src="https://img.zzzg.top/20251004165757791.png" alt="image-20250827094427665"></p>
+<h2 id="修改电机方向"><strong>修改电机方向</strong></h2>
+<p>在一般设定页面，可修改电机旋转方向。</p>
+<p><img src="https://img.zzzg.top/20251004165801856.png" alt="image-20250827094639583"></p>
+<h2 id="西门子组态编程"><strong>西门子组态编程</strong></h2>
+<h3 id="1、硬件组态"><strong>1、硬件组态</strong></h3>
+<p>在博图中组态驱动器并分配IP。</p>
+<p><img src="https://img.zzzg.top/20251004165806204.png" alt="image-20250827094944515"></p>
+<p>该示例组态111报文进行位置控制，并组态了750报文进行扭矩控制。</p>
+<blockquote>
+<p>扭矩控制可根据实际需求删除。</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20251004165812028.png" alt="image-20250827095019990"></p>
+<h3 id="2、编程控制"><strong>2、编程控制</strong></h3>
+<p>位置控制使用FB284功能块。</p>
+<p><img src="https://img.zzzg.top/20251004165816474.png" alt="image-20250827095337764"></p>
+<p><strong>注意：该驱动器部分参数无法通过FB284写入，需通过SinaparaS功能块写入PNU参数</strong></p>
+<p>推荐PNU写入参数：</p>
+<table>
+<thead>
+<tr>
+<th><strong>名称</strong></th>
+<th><strong>功能</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PNU10</td>
+<td>原点复归模式</td>
+</tr>
+<tr>
+<td>PNU11</td>
+<td>原点偏移值</td>
+</tr>
+<tr>
+<td>PNU12</td>
+<td>原点复归第一段速度</td>
+</tr>
+<tr>
+<td>PNU13</td>
+<td>原点复归第二段速度</td>
+</tr>
+<tr>
+<td>PNU14</td>
+<td>原点复归加/减速时间</td>
+</tr>
+<tr>
+<td>PNU23</td>
+<td>EPOS Jog 1 寸动速度</td>
+</tr>
+<tr>
+<td>PNU24</td>
+<td>EPOS Jog 2 寸动速度</td>
+</tr>
+<tr>
+<td>PNU43</td>
+<td>最高加速度</td>
+</tr>
+<tr>
+<td>PNU44</td>
+<td>最高减速度</td>
+</tr>
+</tbody>
+</table>
+<p>PNU参数一览：</p>
+<p><img src="https://img.zzzg.top/20251004165824949.png" alt="image-20250827095708123"></p>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>台达</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>使用itzg/docker-minecraft-server快速搭建Minecraft服务器指南</title>
     <url>/posts/d28cec10/</url>
     <content><![CDATA[<h1 id="项目概述">项目概述</h1>
@@ -9810,6 +9810,709 @@ ipv6.txt 为 IPv6 数据文件</p>
       </categories>
       <tags>
         <tag>无线模块</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）</title>
+    <url>/posts/1100b7db/</url>
+    <content><![CDATA[<h1 id="1-概述">1 概述</h1>
+<p>西门子 S7-1200 / S7-1500 PLC 可通过 PROFINET 通信连接 <strong>SINAMICS V90 PN</strong> 伺服驱动器，并调用西门子标准驱动库中的 <strong><code>SINA_POS</code>（FB284）</strong> 功能块实现 V90 PN 的内部基本定位（EPOS）控制。</p>
+<p>获取 <strong>FB284</strong> 功能块的两种方式（任选其一）：</p>
+<ol>
+<li>安装 <strong>Startdrive</strong> 软件，TIA Portal 会自动集成驱动库（<a href="https://support.industry.siemens.com/cs/us/en/view/68034568">官方下载 68034568</a>）；</li>
+<li>在 TIA Portal 中单独导入 <strong><code>SINAMICS Blocks DriveLib</code></strong> 库文件（<a href="https://support.industry.siemens.com/cs/ww/en/view/109475044">官方下载 109475044</a>）。</li>
+</ol>
+<hr>
+<h1 id="2-SINA-POS（FB284）功能块介绍">2 SINA_POS（FB284）功能块介绍</h1>
+<p>功能块 <code>SINA_POS (FB284)</code> 在 TIA Portal 指令库 <code>Drive_Lib_S7_1200_1500</code> 中的位置如下：</p>
+<p><img src="https://img.zzzg.top/20261129002040669.png" alt="FB284 在指令库中的位置与调用"></p>
+<ul>
+<li><strong>适用调用组织块</strong>：循环组织块 <code>OB1</code> 或循环中断组织块（如 <code>OB32</code>）；</li>
+<li><strong>驱动侧前提</strong>：必须在 V90 PN 侧激活 <strong>基本定位控制（EPOS）</strong>，并选择 <strong>西门子标准报文 111（PZD-12/12）</strong>。</li>
+</ul>
+<h2 id="2-1-输入管脚说明">2.1 输入管脚说明</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">管脚名称</th>
+<th style="text-align:center">数据类型</th>
+<th style="text-align:center">默认值</th>
+<th style="text-align:left">功能描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>ModePos</code></strong></td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">运行模式：<br><code>1</code> = 相对定位；<code>2</code> = 绝对定位；<code>3</code> = 连续运行（速度）；<br><code>4</code> = 主动回零；<code>5</code> = 直接设置回零位置；<code>6</code> = 运行程序段 <code>0~15</code>；<br><code>7</code> = 按指定速度点动；<code>8</code> = 按指定距离点动</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>EnableAxis</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">伺服使能命令：<code>0</code> = 停止（OFF1）；<code>1</code> = 启动使能</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>CancelTraversing</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>1</code></td>
+<td style="text-align:left"><code>0</code> = 取消当前运行任务（按最大减速度 <code>p2573</code> 停车）；<code>1</code> = 不取消</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>IntermediateStop</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>1</code></td>
+<td style="text-align:left"><code>0</code> = 暂停当前运行任务（斜坡停车，置 <code>1</code> 后继续）；<code>1</code> = 不暂停</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Positive</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">正方向选择</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Negative</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">负方向选择</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Jog1</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">点动信号 1（默认负向点动）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Jog2</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">点动信号 2（默认正向点动）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>FlyRef</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">运行中回零（<strong>对 V90 PN 无效</strong>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AckError</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">故障复位</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ExecuteMode</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">上升沿触发执行当前请求的模式</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Position</code></strong></td>
+<td style="text-align:center"><code>DINT</code></td>
+<td style="text-align:center"><code>0</code> <code>[LU]</code></td>
+<td style="text-align:left"><code>ModePos=1/2</code> 时的目标位置；<code>ModePos=6</code> 时的程序段号（<code>0~15</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Velocity</code></strong></td>
+<td style="text-align:center"><code>DINT</code></td>
+<td style="text-align:center"><code>0</code> <code>[1000 LU/min]</code></td>
+<td style="text-align:left"><code>ModePos=1/2/3</code> 时的速度设定值</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>OverV</code></strong></td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>100</code> <code>[%]</code></td>
+<td style="text-align:left">速度倍率百分比（<code>0~199%</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>OverAcc</code></strong></td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>100</code> <code>[%]</code></td>
+<td style="text-align:left">加速度倍率百分比（<code>0~100%</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>OverDec</code></strong></td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>100</code> <code>[%]</code></td>
+<td style="text-align:left">减速度倍率百分比（<code>0~100%</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ConfigEPos</code></strong></td>
+<td style="text-align:center"><code>DWORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">EPOS 功能控制字（详见下表，<strong>分配变量时初值务必设为 <code>16#0000_0003</code></strong>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>HWIDSTW</code></strong></td>
+<td style="text-align:center"><code>HW_IO</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">V90 设备视图中报文 111 的硬件标识符</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>HWIDZSW</code></strong></td>
+<td style="text-align:center"><code>HW_IO</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">V90 设备视图中报文 111 的硬件标识符</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ConfigEPos-关键控制位说明"><code>ConfigEPos</code> 关键控制位说明</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">控制位</th>
+<th style="text-align:left">功能说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong><code>ConfigEPos.%X0</code></strong></td>
+<td style="text-align:left">OFF2 停止（<strong>必须为 <code>1</code></strong>，否则 OFF2 始终生效导致禁止接通）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong><code>ConfigEPos.%X1</code></strong></td>
+<td style="text-align:left">OFF3 停止（<strong>必须为 <code>1</code></strong>，否则 OFF3 始终生效导致禁止接通）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong><code>ConfigEPos.%X2</code></strong></td>
+<td style="text-align:left">激活软件限位（<code>p2580</code> / <code>p2581</code>）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong><code>ConfigEPos.%X3</code></strong></td>
+<td style="text-align:left">激活硬件限位（<code>CWL</code> / <code>CCWL</code>）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong><code>ConfigEPos.%X6</code></strong></td>
+<td style="text-align:left">零点开关信号（外部回零开关接 PLC DI 后映射至此位）</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong><code>ConfigEPos.%X7</code></strong></td>
+<td style="text-align:left">外部程序块切换</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong><code>ConfigEPos.%X8</code></strong></td>
+<td style="text-align:left"><code>ModePos=2/3</code> 时支持设定值连续改变并立即生效（无需再次触发 <code>ExecuteMode</code>）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong>常见坑提醒</strong>：如果程序给 <code>ConfigEPos</code> 管脚绑定了变量，<strong>必须保证初始值至少为 <code>3</code></strong>（即 <code>%X0 = 1</code> 且 <code>%X1 = 1</code>），否则输出管脚 <code>Lockout</code> 会置 <code>1</code>，驱动始终禁止接通！</p>
+</blockquote>
+<h2 id="2-2-输出管脚说明">2.2 输出管脚说明</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">管脚名称</th>
+<th style="text-align:center">数据类型</th>
+<th style="text-align:center">默认值</th>
+<th style="text-align:left">功能描述</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>AxisEnabled</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">驱动已使能</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AxisPosOk</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">目标位置到达</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AxisSpFixed</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">到达固定挡块</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AxisRef</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">已完成回零/已设置参考点</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AxisWarn</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">驱动器存在报警</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AxisError</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">驱动器存在故障</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Lockout</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">驱动禁止接通（优先检查 <code>ConfigEPos.%X0</code> 和 <code>%X1</code> 是否为 <code>1</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ActVelocity</code></strong></td>
+<td style="text-align:center"><code>DINT</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">实际速度（<code>16#40000000</code> 对应参数 <code>p2000</code> 设定的基准转速）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ActPosition</code></strong></td>
+<td style="text-align:center"><code>DINT</code></td>
+<td style="text-align:center"><code>0</code> <code>[LU]</code></td>
+<td style="text-align:left">当前实际位置</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ActMode</code></strong></td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">当前激活的运行模式</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>EPosZSW1</code> / <code>EPosZSW2</code></strong></td>
+<td style="text-align:center"><code>WORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">EPOS 状态字 1 / 状态字 2</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ActWarn</code> / <code>ActFault</code></strong></td>
+<td style="text-align:center"><code>WORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">驱动器当前报警代码 / 故障代码</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Error</code></strong></td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left"><code>1</code> = 存在错误</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Status</code></strong></td>
+<td style="text-align:center"><code>WORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left"><code>16#7002</code>：正常执行中；<code>16#8401</code>：驱动错误；<code>16#8402</code>：禁止启动；<code>16#8403</code>：运行中不能回零；<code>16#8600</code>：<code>DPRD_DAT</code> 错误；<code>16#8601</code>：<code>DPWR_DAT</code> 错误；<code>16#8202</code>：模式错误；<code>16#8203</code>：设定值错误；<code>16#8204</code>：程序段号错误</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>DiagID</code></strong></td>
+<td style="text-align:center"><code>WORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">通信错误诊断代码（SFB 调用错误）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="3-SINA-POS-运行模式详解">3 SINA_POS 运行模式详解</h1>
+<h2 id="3-1-通用运行条件与限位激活">3.1 通用运行条件与限位激活</h2>
+<ol>
+<li><strong>使能</strong>：<code>EnableAxis = 1</code> 且无故障（<code>AxisError = 0</code>）时，<code>AxisEnabled</code> 置 <code>1</code>；</li>
+<li><strong>任务取消与暂停</strong>：除点动外，运行中必须保持 <code>CancelTraversing = 1</code> 且 <code>IntermediateStop = 1</code>；</li>
+<li><strong>硬件限位开关</strong>：将 <code>ConfigEPos.%X3</code> 置 <code>1</code> 激活，正负限位接 V90 的 <code>CWL</code> / <code>CCWL</code>（<code>DI1 ~ DI4</code>，<strong>高电平正常、低电平触发急停</strong>）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002043795.png" alt="V90 PN 硬件限位开关信号与接线"></p>
+<ol start="4">
+<li><strong>软件限位开关</strong>：将 <code>ConfigEPos.%X2</code> 置 <code>1</code> 激活，在驱动侧设定 <code>p2580</code>（负向软限位）与 <code>p2581</code>（正向软限位）。</li>
+</ol>
+<h2 id="3-2-八种运行模式要点与控制时序">3.2 八种运行模式要点与控制时序</h2>
+<h3 id="1-相对定位（ModePos-1）">1. 相对定位（<code>ModePos = 1</code>）</h3>
+<ul>
+<li><strong>前提</strong>：<code>EnableAxis = 1</code>；<strong>无需提前回零</strong>；<code>CancelTraversing = 1</code>、<code>IntermediateStop = 1</code>、<code>Jog1 = Jog2 = 0</code>；</li>
+<li><strong>执行</strong>：设定 <code>Position</code>（正负号决定方向）、<code>Velocity</code> 及倍率，通过 <code>ExecuteMode</code> 上升沿触发，到位后 <code>AxisPosOk = 1</code>（运行中可再次触发上升沿覆盖新任务）：</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002047972.png" alt="相对定位控制时序"></p>
+<h3 id="2-绝对定位（ModePos-2）">2. 绝对定位（<code>ModePos = 2</code>）</h3>
+<ul>
+<li><strong>前提</strong>：<code>EnableAxis = 1</code>；<strong>轴必须已回零或绝对值编码器已校准</strong>；</li>
+<li><strong>执行</strong>：直线轴 <code>Positive = Negative = 0</code>（模态轴可用两者指定方向），<code>ExecuteMode</code> 上升沿触发，到位后 <code>AxisPosOk = 1</code>：</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002050667.png" alt="绝对定位控制时序"></p>
+<h3 id="3-连续速度运行（ModePos-3）">3. 连续速度运行（<code>ModePos = 3</code>）</h3>
+<ul>
+<li><strong>前提</strong>：<code>EnableAxis = 1</code>，无需回零；</li>
+<li><strong>执行</strong>：设定 <code>Velocity</code>，由 <code>Positive</code> / <code>Negative</code> 决定方向，<code>ExecuteMode</code> 上升沿启动，通过取消任务停止：</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002052864.png" alt="连续运行模式控制时序"></p>
+<h3 id="4-主动回零（ModePos-4）">4. 主动回零（<code>ModePos = 4</code>）</h3>
+<ul>
+<li><strong>前提</strong>：<code>EnableAxis = 1</code>；若使用回零开关，需接至 PLC DI 并映射给 <code>ConfigEPos.%X6</code>；</li>
+<li><strong>执行</strong>：<code>ExecuteMode</code> 上升沿触发且<strong>回零过程中保持高电平</strong>，完成后 <code>AxisRef = 1</code>：</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002054971.png" alt="主动回零控制时序"></p>
+<h3 id="5-直接设置回零位置（ModePos-5）">5. 直接设置回零位置（<code>ModePos = 5</code>）</h3>
+<ul>
+<li><strong>前提</strong>：轴必须处于<strong>静止状态</strong>（可带使能）；</li>
+<li><strong>执行</strong>：<code>ExecuteMode</code> 上升沿直接将当前位置标定为参数 <code>p2599</code> 设定的坐标值：</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002058215.png" alt="直接设置回零参考时序"></p>
+<h3 id="6-运行程序段（ModePos-6）">6. 运行程序段（<code>ModePos = 6</code>）</h3>
+<ul>
+<li><strong>前提</strong>：<code>EnableAxis = 1</code>、轴静止且已回零；<code>Positive = Negative = 0</code>；</li>
+<li><strong>执行</strong>：在 <code>Position</code> 输入程序段号（<code>0 ~ 15</code>），<code>ExecuteMode</code> 上升沿触发：</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002100795.png" alt="运行程序段控制时序"></p>
+<h3 id="7-按指定速度点动（ModePos-7）与按指定距离点动（ModePos-8）">7. 按指定速度点动（<code>ModePos = 7</code>）与按指定距离点动（<code>ModePos = 8</code>）</h3>
+<ul>
+<li><strong>前提</strong>：<code>EnableAxis = 1</code>、轴静止，无需回零；</li>
+<li><strong>执行</strong>：通过 <code>Jog1</code>（默认负向）或 <code>Jog2</code>（默认正向）点动，速度在驱动器内设定并受 <code>OverV</code> 缩放；<code>ModePos = 8</code> 时按驱动器设定的点动距离增量（默认 <code>1000 LU</code>）移动。</li>
+</ul>
+<h2 id="3-3-基于-ModePos-的运行模式切换规则">3.3 基于 ModePos 的运行模式切换规则</h2>
+<p><code>ModePos = 1 / 2 / 3</code> 之间可在<strong>运行中无缝切换</strong>；切换到大于 <code>3</code> 的模式（<code>4 / 5 / 6 / 7 / 8</code>）时，<strong>轴必须处于静止状态</strong>：</p>
+<p><img src="https://img.zzzg.top/20261129002102616.png" alt="基于 ModePos 值的运行模式转换图"></p>
+<hr>
+<h1 id="4-项目配置步骤（以-S7-1500-V90-PN-为例）">4 项目配置步骤（以 S7-1500 + V90 PN 为例）</h1>
+<h2 id="4-1-V90-PN-侧配置（V-ASSISTANT）">4.1 V90 PN 侧配置（V-ASSISTANT）</h2>
+<ol>
+<li>在 V-ASSISTANT 中将控制模式设为 <strong>基本定位器控制（EPOS）</strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002105772.png" alt="V-ASSISTANT 设置控制模式为 EPOS"></p>
+<ol start="2">
+<li>配置通信报文为 <strong><code>111：西门子报文 111, PZD-12/12</code></strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002107887.png" alt="V-ASSISTANT 选择西门子报文 111"></p>
+<ol start="3">
+<li>点击 <strong>设置 PROFINET → 配置网络</strong>，设定 V90 的 <strong>PN 站名</strong>（必须与 TIA Portal 完全一致）与 <strong>IP 地址</strong>，<strong>保存参数并重启驱动器生效</strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002110549.png" alt="V-ASSISTANT 配置 PROFINET 站名与 IP"></p>
+<ol start="4">
+<li>设置机械结构参数（齿轮比及负载旋转一圈对应的长度单位 LU，例如丝杠导程 <code>10 mm</code> 对应 <code>10000 LU</code>，即 <code>1 LU = 0.001 mm</code>）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002112522.png" alt="V-ASSISTANT 设置机械结构与 LU"></p>
+<ol start="5">
+<li>设置基本定位参数（最大加减速度、程序段、点动速度及定位监控窗口）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002114423.png" alt="V-ASSISTANT 设置基本定位与程序段参数"></p>
+<ol start="6">
+<li>设置回零相关参数：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002117339.png" alt="V-ASSISTANT 设置回零参数"></p>
+<ol start="7">
+<li>在 <strong>查看所有参数</strong> 中核对或微调其他 EPOS 参数（如软限位 <code>p2580</code>/<code>p2581</code>、点动速度 <code>p2585</code> 等）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002121020.png" alt="V-ASSISTANT 参数列表微调 EPOS 参数"></p>
+<h2 id="4-2-PLC-侧配置（TIA-Portal）">4.2 PLC 侧配置（TIA Portal）</h2>
+<ol>
+<li>新建项目并添加 S7-1500（或 S7-1200）PLC：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002123884.png" alt="TIA Portal 添加 S7-1500 PLC"></p>
+<ol start="2">
+<li>安装 V90 PN 的 GSD 文件（<a href="https://support.industry.siemens.com/cs/us/en/view/109737269">官方 GSD 下载 109737269</a>），通过 <strong>选项 → 管理通用站描述文件（GSD）</strong> 导入安装：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002126083.png" alt="TIA Portal 打开管理 GSD 菜单"></p>
+<p><img src="https://img.zzzg.top/20261129002128313.png" alt="安装 V90 PN GSDML 文件"></p>
+<ol start="3">
+<li>在硬件目录中找到对应固件版本的 V90 PN，拖入网络视图并与 PLC 建立 PROFINET 连接：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002130283.png" alt="硬件目录中 V90 PN GSD 路径"></p>
+<p><img src="https://img.zzzg.top/20261129002132204.png" alt="网络视图添加 V90 PN 并建立连接"></p>
+<ol start="4">
+<li>分别配置 S7-1500 与 V90 PN 的 IP 地址及 PROFINET 设备名称（确保与 V-ASSISTANT 中一致）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002134647.png" alt="配置 S7-1500 IP 地址"></p>
+<p><img src="https://img.zzzg.top/20261129002136919.png" alt="配置 V90 PN IP 地址与设备名称"></p>
+<ol start="5">
+<li>切换到 V90 PN 的 <strong>设备视图</strong>，从右侧硬件目录拖入 <strong><code>西门子报文 111, PZD-12/12</code></strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002139117.png" alt="设备视图插入西门子报文 111"></p>
+<ol start="6">
+<li>在 <code>OB1</code> 中从 <code>DriveLib_S7_1200_1500</code> 拖入 <strong><code>SINA_POS (FB284)</code></strong> 并分配变量：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002141472.png" alt="在 OB1 中调用 FB284 功能块"></p>
+<ol start="7">
+<li><strong>关键步骤</strong>：打开 V90 PN 设备视图 → 选中「西门子报文 111」→ <strong>属性 → 系统常数</strong>，复制该报文的 <strong>硬件标识符</strong>（如图中 <code>268</code>）分别赋值给 FB284 的 <strong><code>HWIDSTW</code></strong> 和 <strong><code>HWIDZSW</code></strong> 管脚：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002145300.png" alt="查看报文 111 的硬件标识符"></p>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>SINAMICS</tag>
+        <tag>TIA Portal</tag>
+        <tag>V90 PN</tag>
+        <tag>FB284</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置</title>
+    <url>/posts/b6a6e4a8/</url>
+    <content><![CDATA[<blockquote>
+<p>在西门子 SINAMICS V90 PN 伺服的 EPOS 基本定位应用中，<strong>回零（寻参）</strong>、<strong>绝对值编码器校准</strong> 以及 <strong>硬限位/回零开关接线</strong> 是现场调试最容易踩坑的三个环节。本文整合官方应用文档，一站式梳理这三部分的完整操作与接线规范。</p>
+</blockquote>
+<hr>
+<h1 id="一、增量编码器伺服电机的主动回零">一、增量编码器伺服电机的主动回零</h1>
+<p>V90 PN 通过 PROFINET 使用标准 <strong>111 报文</strong> + <strong>FB284（<code>SINA_POS</code>）</strong> 控制时，增量编码器支持以下两种主动回零方式：</p>
+<h2 id="1-参考点挡块（回零开关）-编码器零脉冲（p29240-1）">1. 参考点挡块（回零开关）+ 编码器零脉冲（<code>p29240 = 1</code>）</h2>
+<ul>
+<li><strong>PLC 编程步骤</strong>：
+<ol>
+<li>设置 <code>ModePos = 4</code>；</li>
+<li>将接在 PLC DI 上的回零开关信号关联至 FB284 的 <strong><code>ConfigEPos.%X6</code></strong>；</li>
+<li>置 <code>EnableAxis = 1</code> 使能轴；</li>
+<li>置 <code>ExecuteMode = 1</code>（回零期间保持高电平）执行主动回零。</li>
+</ol>
+</li>
+<li><strong>运动过程</strong>：轴以速度 <code>p2605</code> 搜索参考点挡块 → 触发挡块（<code>Pos_STW2.2: 0→1</code>）后减速停止 → 反向以速度 <code>p2608</code> 离开挡块（<code>Pos_STW2.2: 1→0</code>）并寻找编码器第一个零脉冲 → 找到后反向以速度 <code>p2611</code> 运行偏移距离 <code>p2600</code> 停止在参考点，并将坐标设为 <code>p2599</code>，输出 <code>REFOK = 1</code> 及 <code>AxisRef = 1</code>。</li>
+</ul>
+<h2 id="2-仅编码器零脉冲回零（p29240-2）">2. 仅编码器零脉冲回零（<code>p29240 = 2</code>）</h2>
+<ul>
+<li><strong>PLC 编程步骤</strong>：<code>ModePos = 4</code> → <code>EnableAxis = 1</code> → <code>ExecuteMode = 1</code>。</li>
+<li><strong>运动过程</strong>：轴按 <code>p2604</code> 定义方向，以最大加速度 <code>p2572</code> 加速至 <code>p2608</code> 搜索编码器零脉冲 → 找到后以 <code>p2611</code> 运行偏移距离 <code>p2600</code> 停在参考点，设定坐标 <code>p2599</code>，完成时 <code>AxisRef = 1</code>。</li>
+</ul>
+<hr>
+<h1 id="二、绝对值编码器伺服电机的校准（回零）">二、绝对值编码器伺服电机的校准（回零）</h1>
+<p>绝对值编码器校准完成后可掉电保持原点，共有 <strong>4 种常用方式</strong>：</p>
+<h2 id="1-通过-V-ASSISTANT-软件设置">1. 通过 V-ASSISTANT 软件设置</h2>
+<ol>
+<li>填写参考点位置坐标值 <strong><code>p2599</code></strong>；</li>
+<li>点击 <strong>设置回参考点（<code>p2507</code>）</strong> 执行校准；</li>
+<li><strong>务必点击「保存参数到 ROM」</strong> 防止掉电丢失！</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002154840.png" alt="通过 V-ASSISTANT 实现绝对值编码器校准"></p>
+<h2 id="2-通过驱动器-BOP-面板校准">2. 通过驱动器 BOP 面板校准</h2>
+<p>进入 BOP 的 <code>FUnC</code> 功能菜单，找到 <strong><code>AbS</code></strong> 执行绝对值校准，完成后执行 <strong><code>SAvE</code></strong> 保存参数至 ROM（参考点坐标同样由 <code>p2599</code> 设定）：</p>
+<p><img src="https://img.zzzg.top/20261129002157075.png" alt="通过 BOP 面板实现绝对值编码器回零"></p>
+<h2 id="3-通过-FB287（SINA-PARA-S）非周期写参数">3. 通过 FB287（<code>SINA_PARA_S</code>）非周期写参数</h2>
+<p><img src="https://img.zzzg.top/20261129002159142.png" alt="FB287 SINA_PARA_S 功能块"></p>
+<p>通过 <code>FB287</code> 依次写入以下参数：</p>
+<ol>
+<li><code>p2599</code>：设定 EPOS 参考点坐标值；</li>
+<li><code>p2507 = 2</code>：触发绝对值编码器校准；</li>
+<li>等待读取 <code>p2507 = 3</code> 后，写入 <strong><code>p971 = 1</code></strong> 保存参数到 ROM。</li>
+</ol>
+<h2 id="4-通过-FB38000（EncoderAdjustment）一键校准并掉电保存（推荐）">4. 通过 FB38000（<code>EncoderAdjustment</code>）一键校准并掉电保存（推荐）</h2>
+<p>西门子官方提供专用功能块 <strong><code>FB38000 (EncoderAdjustment)</code></strong>（<a href="https://support.industry.siemens.com/cs/us/en/view/109760317">库文件下载 109760317</a>），内部集成 <code>RDREC</code>/<code>WRREC</code> 非周期通信，可一键完成 <code>p2599</code> 写入、绝对值校准及 <code>Copy RAM to ROM</code> 掉电保存。</p>
+<ul>
+<li><strong>适用环境</strong>：TIA Portal V14 SP1 及以上，S7-1200（固件 ≥ V4.1）或 S7-1500（固件 ≥ V2.0）；</li>
+<li><strong>调用位置</strong>：建议在循环中断组织块 <strong><code>OB35</code></strong> 中调用，周期设为 <code>500 ms</code>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002152239.png" alt="FB38000 EncoderAdjustment 功能块"></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">管脚</th>
+<th style="text-align:center">方向</th>
+<th style="text-align:center">数据类型</th>
+<th style="text-align:center">默认值</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>Execute</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">上升沿触发执行校准任务</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>CopyRamToRom</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>1</code></td>
+<td style="text-align:left">校准完成后自动执行 <code>Copy RAM to ROM</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>HardwareId</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>HW_IO</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">V90 设定值槽的硬件标识符（HW ID）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AxisNumber</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>2</code></td>
+<td style="text-align:left"><strong>V90 驱动器固定填 <code>2</code></strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>EncoderNumber</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>1</code></td>
+<td style="text-align:left"><strong>V90 驱动器固定填 <code>1</code></strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ReferencePoint</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>DINT</code></td>
+<td style="text-align:center"><code>0</code> <code>[LU]</code></td>
+<td style="text-align:left">目标零点坐标值（写入 <code>p2599</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Status</code></strong></td>
+<td style="text-align:center">输出</td>
+<td style="text-align:center"><code>WORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">任务处理状态码</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Ready</code> / <code>Done</code> / <code>Busy</code></strong></td>
+<td style="text-align:center">输出</td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">就绪 / 完成（<code>0→1</code>） / 处理中</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>DiagId</code></strong></td>
+<td style="text-align:center">输出</td>
+<td style="text-align:center"><code>WORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">非周期通信故障扩展诊断信息</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="三、直接设置参考点（ModePos-5）">三、直接设置参考点（<code>ModePos = 5</code>）</h1>
+<p>适用于增量与绝对值编码器，<strong>轴必须使能且静止</strong>，通过 <code>FB284</code> 设 <code>ModePos = 5</code> 并触发 <code>ExecuteMode = 1</code>，直接将当前位置标定为 <code>p2599</code>（完成后 <code>AxisRef = 1</code>）。</p>
+<blockquote>
+<p>⚠️ <strong>注意</strong>：使用 <code>ModePos = 5</code> 直接设零<strong>不会执行 ROM 掉电保存</strong>，断电重启后参考点状态会丢失！</p>
+</blockquote>
+<hr>
+<h1 id="四、硬件限位开关与回零开关接线指南">四、硬件限位开关与回零开关接线指南</h1>
+<h2 id="1-V90-PN-EPOS：硬件限位接在驱动器侧（传统方式）">1. V90 PN EPOS：硬件限位接在驱动器侧（传统方式）</h2>
+<ul>
+<li>需将 FB284 管脚 <strong><code>ConfigEPos.%X3</code></strong>（<code>POS_STW2.15</code>）置 <code>1</code> 激活硬件限位；</li>
+<li>正/负硬限位接入 V90 驱动器 <code>X8</code> 端子的 <code>DI1 ~ DI4</code>，并定义为 <code>CWL</code>（顺时针限位）和 <code>CCWL</code>（逆时针限位）；</li>
+<li><strong>逻辑极性</strong>：<strong>常闭高电平（<code>1</code>）表示正常，低电平下降沿（<code>1→0</code>）表示触发限位并急停</strong>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002201188.png" alt="硬件限位开关接在 V90 驱动器 X8 侧"></p>
+<h2 id="2-V90-PN-EPOS：硬件限位接在-PLC-侧（省线方案）">2. V90 PN EPOS：硬件限位接在 PLC 侧（省线方案）</h2>
+<p>当现场限位开关已统一接入 PLC 输入模块时，可通过 111 报文的自定义 PZD12 将限位信号传给 V90 PN：</p>
+<ul>
+<li><strong>前提要求</strong>：V90 PN 固件 ≥ <strong><code>V1.05.01</code></strong>（查看 <code>r29018[0]</code>）、V-ASSISTANT ≥ <code>V1.08.00</code>、标准 FB284 库；</li>
+<li><strong>配置步骤</strong>：
+<ol>
+<li>在 V-ASSISTANT 参数列表中将 <strong><code>p29150</code>（用户自定义 PZD 接收字）</strong> 设为 <strong><code>4 : Travel limit signals</code></strong>，并保存至 ROM：</li>
+</ol>
+</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002203355.png" alt="V-ASSISTANT 设置 p29150 为 Travel limit signals"></p>
+<ol start="2">
+<li>将 FB284 的 <strong><code>ConfigEPos.%X3</code></strong> 置 <code>1</code> 激活硬件限位；</li>
+<li>找到 FB284 背景数据块中的自定义控制字 <strong><code>&quot;SINA_POS_DB&quot;.sxSendBuf.Reserve</code></strong>（对应 PZD12）：
+<ul>
+<li><strong><code>bit 0</code>（<code>%X0</code>）</strong>：负限位信号（正常为 <code>1</code>，触发为 <code>0</code>）；</li>
+<li><strong><code>bit 1</code>（<code>%X1</code>）</strong>：正限位信号（正常为 <code>1</code>，触发为 <code>0</code>）；</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002205749.png" alt="FB284 背景 DB 中的 sxSendBuf.Reserve"></p>
+<ol start="4">
+<li>在 PLC 梯形图中直接按位映射正/负限位信号（正常未触发时 <code>Reserve</code> 为 <code>16#0003</code>）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002207976.png" alt="梯形图将正负限位写入 Reserve.%X0 和 %X1"></p>
+<h2 id="3-工艺对象（TO）与回零开关接线要点">3. 工艺对象（TO）与回零开关接线要点</h2>
+<ul>
+<li><strong>V90 PN 工艺对象（TO）</strong>：硬限位开关必须在 TO 中配置，因此<strong>必须接入 PLC 的 DI 点</strong>；</li>
+<li><strong>V90 PTI（脉冲型）</strong>：硬限位接驱动器 <code>CWL</code>/<code>CCWL</code>，若不接硬限位可设 <code>p29300 = 6</code> 强制高电平；</li>
+<li><strong>回零开关接线</strong>：<strong>无论使用 EPOS 还是 TO 工艺对象，回零开关均不能接在 V90 驱动器上，必须连接到 PLC 的数字量输入（DI）上</strong>（EPOS 模式下由 PLC 经 <code>POS_STW2.2</code> 即 <code>ConfigEPos.%X6</code> 传给驱动器）。</li>
+</ul>
+<blockquote>
+<p>💡 <strong>高频问答速查</strong>：</p>
+<ul>
+<li><strong>Q：硬件限位开关是高电平有效还是低电平有效？</strong><br>
+A：正常运行时必须保持<strong>高电平（常闭触点）</strong>，撞到限位变为低电平时触发限位报警并急停。</li>
+<li><strong>Q：回零开关可以直接接到 V90 驱动器的 DI 端子上吗？</strong><br>
+A：<strong>不可以</strong>，EPOS 与 TO 模式下回零开关都必须接到 PLC 的 DI 点上。</li>
+</ul>
+</blockquote>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>SINAMICS</tag>
+        <tag>V90 PN</tag>
+        <tag>EPOS</tag>
+        <tag>FB38000</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</title>
+    <url>/posts/517a1c83/</url>
+    <content><![CDATA[<h1 id="一、V90-PN-常用-PROFINET-报文详解">一、V90 PN 常用 PROFINET 报文详解</h1>
+<p>西门子 PLC 可通过 <strong>PROFINET IO RT（实时）</strong> 或 <strong>IRT（等时实时，最短周期 <code>2 ms</code>）</strong> 控制 SINAMICS V90 PN。不同控制模式和组态方式（GSD vs HSP）所支持的报文存在明显差异，选型前务必理清。</p>
+<h2 id="1-速度控制模式（S）支持的报文">1. 速度控制模式（S）支持的报文</h2>
+<p>V90 PN 出厂默认为 <strong>速度控制（S）</strong> 模式，在 V-ASSISTANT 中可选 <strong>报文 <code>1</code>、<code>2</code>、<code>3</code>、<code>5</code>、<code>102</code>、<code>105</code></strong>：</p>
+<p><img src="https://img.zzzg.top/20261129002236362.png" alt="速度控制模式可选报文"></p>
+<p>各速度模式报文 PZD 结构对照：</p>
+<p><img src="https://img.zzzg.top/20261129002238271.png" alt="速度控制模式报文 1/2/3/5/102/105 结构"></p>
+<h2 id="2-基本定位模式（EPOS）支持的报文">2. 基本定位模式（EPOS）支持的报文</h2>
+<p>在 V-ASSISTANT 中将控制模式切换为 <strong>基本定位控制（EPOS）</strong> 后，可选 <strong>报文 <code>7</code>、<code>9</code>、<code>110</code>、<code>111</code></strong>（V90 PN 固件 ≥ <code>V1.00.02</code> 起内置 EPOS，工程中<strong>最推荐西门子报文 111</strong>）：</p>
+<p><img src="https://img.zzzg.top/20261129002240970.png" alt="EPOS 基本定位模式可选报文"></p>
+<p>各 EPOS 报文 PZD 结构对照：</p>
+<p><img src="https://img.zzzg.top/20261129002242850.png" alt="EPOS 模式报文 7/9/110/111 结构"></p>
+<h2 id="3-GSD-文件与-HSP-的区别及-PLC-选型建议">3. GSD 文件与 HSP 的区别及 PLC 选型建议</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">组态方式</th>
+<th style="text-align:left">可选报文</th>
+<th style="text-align:center">适用 PLC</th>
+<th style="text-align:left">典型控制方案与注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>GSD 文件</strong></td>
+<td style="text-align:left"><code>1</code>、<code>2</code>、<code>3</code>、<code>7</code>、<code>9</code>、<code>102</code>、<code>110</code>、<code>111</code><br>（<strong>不含 <code>5</code> 和 <code>105</code></strong>）</td>
+<td style="text-align:center">S7-1200 / S7-1500</td>
+<td style="text-align:left">• <strong>EPOS 定位</strong>：报文 <code>111</code> + <code>FB284</code>（S7-1200/1500 首选）；<br>• <strong>TO 工艺轴</strong>：报文 <code>3</code> 或 <code>102</code>（注意：S7-1200 仅支持 RT，用 TO 定位动态性能偏弱）；<br>• <strong>速度+转矩限幅</strong>：报文 <code>102</code> 中的 <code>MOMRED</code></td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>HSP 硬件支持包</strong></td>
+<td style="text-align:left"><code>1</code>、<code>2</code>、<code>3</code>、<code>5</code>、<code>102</code>、<code>105</code></td>
+<td style="text-align:center"><strong>仅限 S7-1500 / 1500T</strong><br>（TIA ≥ V14）</td>
+<td style="text-align:left">• 支持 <strong>IRT 等时同步 + DSC 动态伺服控制</strong>（报文 <code>5</code> / <code>105</code>）；<br>• 适合通过 <code>TO_SpeedAxis</code> / <code>TO_PositioningAxis</code> 实现高动态性能控制</td>
+</tr>
+</tbody>
+</table>
+<p><strong>GSD 文件在 TIA 硬件目录中的可选报文</strong>：</p>
+<p><img src="https://img.zzzg.top/20261129002244872.png" alt="GSD 文件可选报文列表"></p>
+<p><strong>安装 HSP 后在 TIA 中的可选报文</strong>：</p>
+<p><img src="https://img.zzzg.top/20261129002246723.png" alt="安装 HSP 后可选报文列表"></p>
+<hr>
+<h1 id="二、V-ASSISTANT-以太网直连调试入门">二、V-ASSISTANT 以太网直连调试入门</h1>
+<p>从 <strong>V-ASSISTANT V1.07</strong> 及以上版本起，调试电脑可直接通过 <strong>RJ45 网线</strong> 连接 V90 PN 的 PROFINET 网口进行在线调试，无需再插拔 Mini-USB 线缆。</p>
+<p><img src="https://img.zzzg.top/20261129002212442.png" alt="电脑通过以太网连接 V90 PN 调试示意"></p>
+<h2 id="1-软件下载与安装">1. 软件下载与安装</h2>
+<p>前往西门子官网下载最新版 V-ASSISTANT（<a href="https://support.industry.siemens.com/cs/us/en/view/109738387">官方下载 109738387</a>），解压后双击 <code>setup.exe</code> 完成安装：</p>
+<p><img src="https://img.zzzg.top/20261129002215329.png" alt="解压运行 setup.exe 安装 V-ASSISTANT"></p>
+<h2 id="2-选择以太网连接并扫描设备">2. 选择以太网连接并扫描设备</h2>
+<ol>
+<li>打开 V-ASSISTANT，在启动向导中选择 <strong><code>Ethernet 连接</code></strong> 并点击 <strong>确定</strong>：</li>
+</ol>
+<blockquote>
+<p>⚠️ <strong>注意</strong>：以太网直连模式<strong>仅支持在线调试（Online Commissioning）</strong>，不支持离线项目配置。</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261129002218908.png" alt="选择 USB 连接或 Ethernet 连接"></p>
+<ol start="2">
+<li>进入网络视图后，软件自动列出当前网卡扫描到的所有 V90 PN 驱动器（含设备名称与 IP）。选中目标设备点击 <strong>设备信息</strong>，即可直接修改 <strong>设备名</strong>、<strong>IP 地址</strong> 及 <strong>子网掩码</strong> 并点击 <strong>设置</strong> 保存：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002220880.png" alt="网络视图扫描 V90 PN 并修改设备名与 IP"></p>
+<h2 id="3-LED-闪烁定位物理设备">3. LED 闪烁定位物理设备</h2>
+<p>当电柜内有多台同型号 V90 PN 时，勾选列表右侧的 <strong><code>LED flash</code></strong>，对应驱动器 BOP 面板上的 <strong><code>RDY</code> 指示灯会以 <code>2 Hz</code> 频率黄灯闪烁</strong>，便于精准核对物理轴号：</p>
+<p><img src="https://img.zzzg.top/20261129002225131.png" alt="勾选 LED flash 定位设备"></p>
+<p><img src="https://img.zzzg.top/20261129002227919.png" alt="BOP 面板 RDY 灯 2Hz 黄灯闪烁示意"></p>
+<h2 id="4-进入设备调试界面">4. 进入设备调试界面</h2>
+<p>选中目标 V90 PN 后点击右上角 <strong>设备调试</strong> 按钮即可进入完整参数配置、点动测试与诊断界面：</p>
+<p><img src="https://img.zzzg.top/20261129002230017.png" alt="点击设备调试进入主界面"></p>
+<p><img src="https://img.zzzg.top/20261129002231957.png" alt="V-ASSISTANT 设备调试主界面"></p>
+<blockquote>
+<p>💡 <strong>与 USB 连接的差异</strong>：以太网连接模式下，左侧菜单栏会隐藏「设置 PROFINET → 配置网络」项（因为 IP 与站名已统一在进入调试前的网络视图中配置），其余驱动配置、参数化、优化与诊断功能与 USB 模式完全一致。</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261129002234278.png" alt="以太网模式与 USB 模式菜单对比"></p>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>SINAMICS</tag>
+        <tag>PROFINET</tag>
+        <tag>V90 PN</tag>
+        <tag>V-ASSISTANT</tag>
       </tags>
   </entry>
   <entry>

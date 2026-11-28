@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="汇总西门子 SINAMICS V90 PN 伺服在 EPOS 基本定位模式下的全套回零方法（增量主动回零、绝对值编码器 V-ASSISTANT&#x2F;BOP&#x2F;FB287&#x2F;FB38000 校准、直接设零）以及硬件限位（驱动器侧&#x2F;PLC侧）与回零开关接线要点。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置">
+<meta property="og:url" content="https://yuqi.im/posts/b6a6e4a8/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="汇总西门子 SINAMICS V90 PN 伺服在 EPOS 基本定位模式下的全套回零方法（增量主动回零、绝对值编码器 V-ASSISTANT&#x2F;BOP&#x2F;FB287&#x2F;FB38000 校准、直接设零）以及硬件限位（驱动器侧&#x2F;PLC侧）与回零开关接线要点。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261129002148342.png">
+<meta property="article:published_time" content="2026-11-28T16:14:00.000Z">
+<meta property="article:modified_time" content="2026-11-28T16:14:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="EPOS">
+<meta property="article:tag" content="FB38000">
+<meta property="article:tag" content="SINAMICS">
+<meta property="article:tag" content="V90 PN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261129002148342.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置",
+  "url": "https://yuqi.im/posts/b6a6e4a8/",
+  "image": "https://img.zzzg.top/20261129002148342.png",
+  "datePublished": "2026-11-28T16:14:00.000Z",
+  "dateModified": "2026-11-28T16:14:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/b6a6e4a8/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">47</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261129002148342.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-28T16:14:00.000Z" title="发表于 2026-11-29 00:14:00">2026-11-29</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-28T16:14:00.000Z" title="更新于 2026-11-29 00:14:00">2026-11-29</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-29 00:14:00&quot;}" hidden></div><blockquote>
+<p>在西门子 SINAMICS V90 PN 伺服的 EPOS 基本定位应用中，<strong>回零（寻参）</strong>、<strong>绝对值编码器校准</strong> 以及 <strong>硬限位/回零开关接线</strong> 是现场调试最容易踩坑的三个环节。本文整合官方应用文档，一站式梳理这三部分的完整操作与接线规范。</p>
+</blockquote>
+<hr>
+<h1 id="一、增量编码器伺服电机的主动回零">一、增量编码器伺服电机的主动回零</h1>
+<p>V90 PN 通过 PROFINET 使用标准 <strong>111 报文</strong> + <strong>FB284（<code>SINA_POS</code>）</strong> 控制时，增量编码器支持以下两种主动回零方式：</p>
+<h2 id="1-参考点挡块（回零开关）-编码器零脉冲（p29240-1）">1. 参考点挡块（回零开关）+ 编码器零脉冲（<code>p29240 = 1</code>）</h2>
+<ul>
+<li><strong>PLC 编程步骤</strong>：
+<ol>
+<li>设置 <code>ModePos = 4</code>；</li>
+<li>将接在 PLC DI 上的回零开关信号关联至 FB284 的 <strong><code>ConfigEPos.%X6</code></strong>；</li>
+<li>置 <code>EnableAxis = 1</code> 使能轴；</li>
+<li>置 <code>ExecuteMode = 1</code>（回零期间保持高电平）执行主动回零。</li>
+</ol>
+</li>
+<li><strong>运动过程</strong>：轴以速度 <code>p2605</code> 搜索参考点挡块 → 触发挡块（<code>Pos_STW2.2: 0→1</code>）后减速停止 → 反向以速度 <code>p2608</code> 离开挡块（<code>Pos_STW2.2: 1→0</code>）并寻找编码器第一个零脉冲 → 找到后反向以速度 <code>p2611</code> 运行偏移距离 <code>p2600</code> 停止在参考点，并将坐标设为 <code>p2599</code>，输出 <code>REFOK = 1</code> 及 <code>AxisRef = 1</code>。</li>
+</ul>
+<h2 id="2-仅编码器零脉冲回零（p29240-2）">2. 仅编码器零脉冲回零（<code>p29240 = 2</code>）</h2>
+<ul>
+<li><strong>PLC 编程步骤</strong>：<code>ModePos = 4</code> → <code>EnableAxis = 1</code> → <code>ExecuteMode = 1</code>。</li>
+<li><strong>运动过程</strong>：轴按 <code>p2604</code> 定义方向，以最大加速度 <code>p2572</code> 加速至 <code>p2608</code> 搜索编码器零脉冲 → 找到后以 <code>p2611</code> 运行偏移距离 <code>p2600</code> 停在参考点，设定坐标 <code>p2599</code>，完成时 <code>AxisRef = 1</code>。</li>
+</ul>
+<hr>
+<h1 id="二、绝对值编码器伺服电机的校准（回零）">二、绝对值编码器伺服电机的校准（回零）</h1>
+<p>绝对值编码器校准完成后可掉电保持原点，共有 <strong>4 种常用方式</strong>：</p>
+<h2 id="1-通过-V-ASSISTANT-软件设置">1. 通过 V-ASSISTANT 软件设置</h2>
+<ol>
+<li>填写参考点位置坐标值 <strong><code>p2599</code></strong>；</li>
+<li>点击 <strong>设置回参考点（<code>p2507</code>）</strong> 执行校准；</li>
+<li><strong>务必点击「保存参数到 ROM」</strong> 防止掉电丢失！</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002154840.png" alt="通过 V-ASSISTANT 实现绝对值编码器校准"></p>
+<h2 id="2-通过驱动器-BOP-面板校准">2. 通过驱动器 BOP 面板校准</h2>
+<p>进入 BOP 的 <code>FUnC</code> 功能菜单，找到 <strong><code>AbS</code></strong> 执行绝对值校准，完成后执行 <strong><code>SAvE</code></strong> 保存参数至 ROM（参考点坐标同样由 <code>p2599</code> 设定）：</p>
+<p><img src="https://img.zzzg.top/20261129002157075.png" alt="通过 BOP 面板实现绝对值编码器回零"></p>
+<h2 id="3-通过-FB287（SINA-PARA-S）非周期写参数">3. 通过 FB287（<code>SINA_PARA_S</code>）非周期写参数</h2>
+<p><img src="https://img.zzzg.top/20261129002159142.png" alt="FB287 SINA_PARA_S 功能块"></p>
+<p>通过 <code>FB287</code> 依次写入以下参数：</p>
+<ol>
+<li><code>p2599</code>：设定 EPOS 参考点坐标值；</li>
+<li><code>p2507 = 2</code>：触发绝对值编码器校准；</li>
+<li>等待读取 <code>p2507 = 3</code> 后，写入 <strong><code>p971 = 1</code></strong> 保存参数到 ROM。</li>
+</ol>
+<h2 id="4-通过-FB38000（EncoderAdjustment）一键校准并掉电保存（推荐）">4. 通过 FB38000（<code>EncoderAdjustment</code>）一键校准并掉电保存（推荐）</h2>
+<p>西门子官方提供专用功能块 <strong><code>FB38000 (EncoderAdjustment)</code></strong>（<a target="_blank" rel="noopener" href="https://support.industry.siemens.com/cs/us/en/view/109760317">库文件下载 109760317</a>），内部集成 <code>RDREC</code>/<code>WRREC</code> 非周期通信，可一键完成 <code>p2599</code> 写入、绝对值校准及 <code>Copy RAM to ROM</code> 掉电保存。</p>
+<ul>
+<li><strong>适用环境</strong>：TIA Portal V14 SP1 及以上，S7-1200（固件 ≥ V4.1）或 S7-1500（固件 ≥ V2.0）；</li>
+<li><strong>调用位置</strong>：建议在循环中断组织块 <strong><code>OB35</code></strong> 中调用，周期设为 <code>500 ms</code>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002152239.png" alt="FB38000 EncoderAdjustment 功能块"></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">管脚</th>
+<th style="text-align:center">方向</th>
+<th style="text-align:center">数据类型</th>
+<th style="text-align:center">默认值</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>Execute</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">上升沿触发执行校准任务</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>CopyRamToRom</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>1</code></td>
+<td style="text-align:left">校准完成后自动执行 <code>Copy RAM to ROM</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>HardwareId</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>HW_IO</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">V90 设定值槽的硬件标识符（HW ID）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>AxisNumber</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>2</code></td>
+<td style="text-align:left"><strong>V90 驱动器固定填 <code>2</code></strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>EncoderNumber</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>INT</code></td>
+<td style="text-align:center"><code>1</code></td>
+<td style="text-align:left"><strong>V90 驱动器固定填 <code>1</code></strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>ReferencePoint</code></strong></td>
+<td style="text-align:center">输入</td>
+<td style="text-align:center"><code>DINT</code></td>
+<td style="text-align:center"><code>0</code> <code>[LU]</code></td>
+<td style="text-align:left">目标零点坐标值（写入 <code>p2599</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Status</code></strong></td>
+<td style="text-align:center">输出</td>
+<td style="text-align:center"><code>WORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">任务处理状态码</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Ready</code> / <code>Done</code> / <code>Busy</code></strong></td>
+<td style="text-align:center">输出</td>
+<td style="text-align:center"><code>BOOL</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">就绪 / 完成（<code>0→1</code>） / 处理中</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>DiagId</code></strong></td>
+<td style="text-align:center">输出</td>
+<td style="text-align:center"><code>WORD</code></td>
+<td style="text-align:center"><code>0</code></td>
+<td style="text-align:left">非周期通信故障扩展诊断信息</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h1 id="三、直接设置参考点（ModePos-5）">三、直接设置参考点（<code>ModePos = 5</code>）</h1>
+<p>适用于增量与绝对值编码器，<strong>轴必须使能且静止</strong>，通过 <code>FB284</code> 设 <code>ModePos = 5</code> 并触发 <code>ExecuteMode = 1</code>，直接将当前位置标定为 <code>p2599</code>（完成后 <code>AxisRef = 1</code>）。</p>
+<blockquote>
+<p>⚠️ <strong>注意</strong>：使用 <code>ModePos = 5</code> 直接设零<strong>不会执行 ROM 掉电保存</strong>，断电重启后参考点状态会丢失！</p>
+</blockquote>
+<hr>
+<h1 id="四、硬件限位开关与回零开关接线指南">四、硬件限位开关与回零开关接线指南</h1>
+<h2 id="1-V90-PN-EPOS：硬件限位接在驱动器侧（传统方式）">1. V90 PN EPOS：硬件限位接在驱动器侧（传统方式）</h2>
+<ul>
+<li>需将 FB284 管脚 <strong><code>ConfigEPos.%X3</code></strong>（<code>POS_STW2.15</code>）置 <code>1</code> 激活硬件限位；</li>
+<li>正/负硬限位接入 V90 驱动器 <code>X8</code> 端子的 <code>DI1 ~ DI4</code>，并定义为 <code>CWL</code>（顺时针限位）和 <code>CCWL</code>（逆时针限位）；</li>
+<li><strong>逻辑极性</strong>：<strong>常闭高电平（<code>1</code>）表示正常，低电平下降沿（<code>1→0</code>）表示触发限位并急停</strong>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002201188.png" alt="硬件限位开关接在 V90 驱动器 X8 侧"></p>
+<h2 id="2-V90-PN-EPOS：硬件限位接在-PLC-侧（省线方案）">2. V90 PN EPOS：硬件限位接在 PLC 侧（省线方案）</h2>
+<p>当现场限位开关已统一接入 PLC 输入模块时，可通过 111 报文的自定义 PZD12 将限位信号传给 V90 PN：</p>
+<ul>
+<li><strong>前提要求</strong>：V90 PN 固件 ≥ <strong><code>V1.05.01</code></strong>（查看 <code>r29018[0]</code>）、V-ASSISTANT ≥ <code>V1.08.00</code>、标准 FB284 库；</li>
+<li><strong>配置步骤</strong>：
+<ol>
+<li>在 V-ASSISTANT 参数列表中将 <strong><code>p29150</code>（用户自定义 PZD 接收字）</strong> 设为 <strong><code>4 : Travel limit signals</code></strong>，并保存至 ROM：</li>
+</ol>
+</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261129002203355.png" alt="V-ASSISTANT 设置 p29150 为 Travel limit signals"></p>
+<ol start="2">
+<li>将 FB284 的 <strong><code>ConfigEPos.%X3</code></strong> 置 <code>1</code> 激活硬件限位；</li>
+<li>找到 FB284 背景数据块中的自定义控制字 <strong><code>&quot;SINA_POS_DB&quot;.sxSendBuf.Reserve</code></strong>（对应 PZD12）：
+<ul>
+<li><strong><code>bit 0</code>（<code>%X0</code>）</strong>：负限位信号（正常为 <code>1</code>，触发为 <code>0</code>）；</li>
+<li><strong><code>bit 1</code>（<code>%X1</code>）</strong>：正限位信号（正常为 <code>1</code>，触发为 <code>0</code>）；</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002205749.png" alt="FB284 背景 DB 中的 sxSendBuf.Reserve"></p>
+<ol start="4">
+<li>在 PLC 梯形图中直接按位映射正/负限位信号（正常未触发时 <code>Reserve</code> 为 <code>16#0003</code>）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261129002207976.png" alt="梯形图将正负限位写入 Reserve.%X0 和 %X1"></p>
+<h2 id="3-工艺对象（TO）与回零开关接线要点">3. 工艺对象（TO）与回零开关接线要点</h2>
+<ul>
+<li><strong>V90 PN 工艺对象（TO）</strong>：硬限位开关必须在 TO 中配置，因此<strong>必须接入 PLC 的 DI 点</strong>；</li>
+<li><strong>V90 PTI（脉冲型）</strong>：硬限位接驱动器 <code>CWL</code>/<code>CCWL</code>，若不接硬限位可设 <code>p29300 = 6</code> 强制高电平；</li>
+<li><strong>回零开关接线</strong>：<strong>无论使用 EPOS 还是 TO 工艺对象，回零开关均不能接在 V90 驱动器上，必须连接到 PLC 的数字量输入（DI）上</strong>（EPOS 模式下由 PLC 经 <code>POS_STW2.2</code> 即 <code>ConfigEPos.%X6</code> 传给驱动器）。</li>
+</ul>
+<blockquote>
+<p>💡 <strong>高频问答速查</strong>：</p>
+<ul>
+<li><strong>Q：硬件限位开关是高电平有效还是低电平有效？</strong><br>
+A：正常运行时必须保持<strong>高电平（常闭触点）</strong>，撞到限位变为低电平时触发限位报警并急停。</li>
+<li><strong>Q：回零开关可以直接接到 V90 驱动器的 DI 端子上吗？</strong><br>
+A：<strong>不可以</strong>，EPOS 与 TO 模式下回零开关都必须接到 PLC 的 DI 点上。</li>
+</ul>
+</blockquote>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/b6a6e4a8/">https://yuqi.im/posts/b6a6e4a8/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/SINAMICS/">SINAMICS</a><a class="post-meta__tags" href="/tags/V90-PN/">V90 PN</a><a class="post-meta__tags" href="/tags/EPOS/">EPOS</a><a class="post-meta__tags" href="/tags/FB38000/">FB38000</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261129002148342.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"><img class="cover" src="https://img.zzzg.top/20261129002210127.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</div></div><div class="info-2"><div class="info-item-1">全面梳理西门子 SINAMICS V90 PN 伺服在速度控制与 EPOS 基本定位模式下的常用 PROFINET 报文（1/2/3/5/7/9/102/105/110/111）、GSD 与 HSP 的选型区别，以及 V-ASSISTANT 通过以太网直连调试 V90 PN 的入门步骤。</div></div></div></a><a class="pagination-related" href="/posts/1100b7db/" title="西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）"><img class="cover" src="https://img.zzzg.top/20261129002038234.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）</div></div><div class="info-2"><div class="info-item-1">详细讲解西门子 S7-1200/1500 PLC 通过 PROFINET 与 111 报文调用标准功能块 SINA_POS（FB284）控制 SINAMICS V90 PN 伺服实现基本定位（EPOS）的完整配置步骤、管脚详解、8 种运行模式时序及模式切换规则。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/1100b7db/" title="西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）"><img class="cover" src="https://img.zzzg.top/20261129002038234.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）</div></div><div class="info-2"><div class="info-item-1">详细讲解西门子 S7-1200/1500 PLC 通过 PROFINET 与 111 报文调用标准功能块 SINA_POS（FB284）控制 SINAMICS V90 PN 伺服实现基本定位（EPOS）的完整配置步骤、管脚详解、8 种运行模式时序及模式切换规则。</div></div></div></a><a class="pagination-related" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"><img class="cover" src="https://img.zzzg.top/20261129002210127.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</div></div><div class="info-2"><div class="info-item-1">全面梳理西门子 SINAMICS V90 PN 伺服在速度控制与 EPOS 基本定位模式下的常用 PROFINET 报文（1/2/3/5/7/9/102/105/110/111）、GSD 与 HSP 的选型区别，以及 V-ASSISTANT 通过以太网直连调试 V90 PN 的入门步骤。</div></div></div></a><a class="pagination-related" href="/posts/db238e4c/" title="S120伺服断开STO会掉位置的解决方法"><img class="cover" src="https://img.zzzg.top/20250718123601682.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-07-18</div><div class="info-item-2">S120伺服断开STO会掉位置的解决方法</div></div><div class="info-2"><div class="info-item-1">针对SINAMICS S120伺服系统在STO触发后位置丢失问题的完整解决策略，包含参数配置、硬件选型和备份电源方案。</div></div></div></a><a class="pagination-related" href="/posts/908d3d13/" title="SINAMICS G120D CU250-2PN速度控制调试步骤"><img class="cover" src="https://img.zzzg.top/20250523231546696.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-05-23</div><div class="info-item-2">SINAMICS G120D CU250-2PN速度控制调试步骤</div></div><div class="info-2"><div class="info-item-1">详细解析西门子SINAMICS G120D CU250D-2PN变频器的速度控制模式调试步骤，包含基础参数设置、BOP面板操作、STARTER软件配置及优化技巧。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">76</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">47</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%A2%9E%E9%87%8F%E7%BC%96%E7%A0%81%E5%99%A8%E4%BC%BA%E6%9C%8D%E7%94%B5%E6%9C%BA%E7%9A%84%E4%B8%BB%E5%8A%A8%E5%9B%9E%E9%9B%B6"><span class="toc-text">一、增量编码器伺服电机的主动回零</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%8F%82%E8%80%83%E7%82%B9%E6%8C%A1%E5%9D%97%EF%BC%88%E5%9B%9E%E9%9B%B6%E5%BC%80%E5%85%B3%EF%BC%89-%E7%BC%96%E7%A0%81%E5%99%A8%E9%9B%B6%E8%84%89%E5%86%B2%EF%BC%88p29240-1%EF%BC%89"><span class="toc-text">1. 参考点挡块（回零开关）+ 编码器零脉冲（p29240 &#x3D; 1）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%BB%85%E7%BC%96%E7%A0%81%E5%99%A8%E9%9B%B6%E8%84%89%E5%86%B2%E5%9B%9E%E9%9B%B6%EF%BC%88p29240-2%EF%BC%89"><span class="toc-text">2. 仅编码器零脉冲回零（p29240 &#x3D; 2）</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E7%BB%9D%E5%AF%B9%E5%80%BC%E7%BC%96%E7%A0%81%E5%99%A8%E4%BC%BA%E6%9C%8D%E7%94%B5%E6%9C%BA%E7%9A%84%E6%A0%A1%E5%87%86%EF%BC%88%E5%9B%9E%E9%9B%B6%EF%BC%89"><span class="toc-text">二、绝对值编码器伺服电机的校准（回零）</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E9%80%9A%E8%BF%87-V-ASSISTANT-%E8%BD%AF%E4%BB%B6%E8%AE%BE%E7%BD%AE"><span class="toc-text">1. 通过 V-ASSISTANT 软件设置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%80%9A%E8%BF%87%E9%A9%B1%E5%8A%A8%E5%99%A8-BOP-%E9%9D%A2%E6%9D%BF%E6%A0%A1%E5%87%86"><span class="toc-text">2. 通过驱动器 BOP 面板校准</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%80%9A%E8%BF%87-FB287%EF%BC%88SINA-PARA-S%EF%BC%89%E9%9D%9E%E5%91%A8%E6%9C%9F%E5%86%99%E5%8F%82%E6%95%B0"><span class="toc-text">3. 通过 FB287（SINA_PARA_S）非周期写参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E9%80%9A%E8%BF%87-FB38000%EF%BC%88EncoderAdjustment%EF%BC%89%E4%B8%80%E9%94%AE%E6%A0%A1%E5%87%86%E5%B9%B6%E6%8E%89%E7%94%B5%E4%BF%9D%E5%AD%98%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="toc-text">4. 通过 FB38000（EncoderAdjustment）一键校准并掉电保存（推荐）</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E7%9B%B4%E6%8E%A5%E8%AE%BE%E7%BD%AE%E5%8F%82%E8%80%83%E7%82%B9%EF%BC%88ModePos-5%EF%BC%89"><span class="toc-text">三、直接设置参考点（ModePos &#x3D; 5）</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E7%A1%AC%E4%BB%B6%E9%99%90%E4%BD%8D%E5%BC%80%E5%85%B3%E4%B8%8E%E5%9B%9E%E9%9B%B6%E5%BC%80%E5%85%B3%E6%8E%A5%E7%BA%BF%E6%8C%87%E5%8D%97"><span class="toc-text">四、硬件限位开关与回零开关接线指南</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-V90-PN-EPOS%EF%BC%9A%E7%A1%AC%E4%BB%B6%E9%99%90%E4%BD%8D%E6%8E%A5%E5%9C%A8%E9%A9%B1%E5%8A%A8%E5%99%A8%E4%BE%A7%EF%BC%88%E4%BC%A0%E7%BB%9F%E6%96%B9%E5%BC%8F%EF%BC%89"><span class="toc-text">1. V90 PN EPOS：硬件限位接在驱动器侧（传统方式）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-V90-PN-EPOS%EF%BC%9A%E7%A1%AC%E4%BB%B6%E9%99%90%E4%BD%8D%E6%8E%A5%E5%9C%A8-PLC-%E4%BE%A7%EF%BC%88%E7%9C%81%E7%BA%BF%E6%96%B9%E6%A1%88%EF%BC%89"><span class="toc-text">2. V90 PN EPOS：硬件限位接在 PLC 侧（省线方案）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%B7%A5%E8%89%BA%E5%AF%B9%E8%B1%A1%EF%BC%88TO%EF%BC%89%E4%B8%8E%E5%9B%9E%E9%9B%B6%E5%BC%80%E5%85%B3%E6%8E%A5%E7%BA%BF%E8%A6%81%E7%82%B9"><span class="toc-text">3. 工艺对象（TO）与回零开关接线要点</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"><img src="https://img.zzzg.top/20261129002210127.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"/></a><div class="content"><a class="title" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门">西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</a><time datetime="2026-11-28T16:15:00.000Z" title="发表于 2026-11-29 00:15:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/b6a6e4a8/" title="西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置"><img src="https://img.zzzg.top/20261129002148342.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置"/></a><div class="content"><a class="title" href="/posts/b6a6e4a8/" title="西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置">西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置</a><time datetime="2026-11-28T16:14:00.000Z" title="发表于 2026-11-29 00:14:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/1100b7db/" title="西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）"><img src="https://img.zzzg.top/20261129002038234.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）"/></a><div class="content"><a class="title" href="/posts/1100b7db/" title="西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）">西门子S7-1200 1500通过FB284控制V90 PN实现基本定位（EPOS）</a><time datetime="2026-11-28T16:13:00.000Z" title="发表于 2026-11-29 00:13:00">2026-11-29</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/1e7a47d2/" title="康耐视In-Sight 2800 3800相机NTP时间同步配置指南"><img src="https://img.zzzg.top/20261129000847274.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="康耐视In-Sight 2800 3800相机NTP时间同步配置指南"/></a><div class="content"><a class="title" href="/posts/1e7a47d2/" title="康耐视In-Sight 2800 3800相机NTP时间同步配置指南">康耐视In-Sight 2800 3800相机NTP时间同步配置指南</a><time datetime="2026-11-28T15:55:00.000Z" title="发表于 2026-11-28 23:55:00">2026-11-28</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/d6f2cb72/" title="康耐视视觉相机FTP存图完整方案（FileZilla Server+IS2800存图命名+定时清理）"><img src="https://img.zzzg.top/20261129000750925.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="康耐视视觉相机FTP存图完整方案（FileZilla Server+IS2800存图命名+定时清理）"/></a><div class="content"><a class="title" href="/posts/d6f2cb72/" title="康耐视视觉相机FTP存图完整方案（FileZilla Server+IS2800存图命名+定时清理）">康耐视视觉相机FTP存图完整方案（FileZilla Server+IS2800存图命名+定时清理）</a><time datetime="2026-11-28T15:54:00.000Z" title="发表于 2026-11-28 23:54:00">2026-11-28</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>
