@@ -12388,6 +12388,153 @@ ipv6.txt 为 IPv6 数据文件</p>
       </tags>
   </entry>
   <entry>
+    <title>西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</title>
+    <url>/posts/f14a9b2c/</url>
+    <content><![CDATA[<p>在控制西门子 SINAMICS V90 PN 伺服时，现场最主流的两种控制路线分别是：<strong>“111 报文 + EPOS 驱动内置基本定位（FB284）”</strong> 与 <strong>“105 报文 + PLC 侧工艺对象（TO）集中运动控制”</strong>。此前我们已详细介绍过 <a href="/posts/1100b7db/">FB284 EPOS 基本定位</a> 与 <a href="/posts/b6a6e4a8/">绝对值回零校准</a>；而在涉及<strong>电子凸轮（ECAM）、同步追踪、动态前馈（DSC）与多轴协调插补</strong>的场景下，则必须将位置环与运动规划上移到 <strong>S7-1500 / S7-1500T</strong> 工艺对象（Technology Object，简称 TO）中实现。</p>
+<p>本文以 <strong>CPU 1515T-2 PN + V90 PN（6SL3210-5FB10-1UF0）+ PROFINET IRT（105 报文）</strong> 为实战主线，从 HSP 安装、拓扑同步组态到驱动一键优化与轴控调优，梳理一套可零失误落地的工程流程。</p>
+<h1 id="S7-1500T-工艺对象-vs-驱动侧-EPOS（FB284）如何选型">S7-1500T 工艺对象 vs 驱动侧 EPOS（FB284）如何选型</h1>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">对比维度</th>
+<th style="text-align:left">工艺对象 TO 路线（本文主讲）</th>
+<th style="text-align:left">驱动内置 EPOS 路线（<code>FB284</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>位置环运行位置</strong></td>
+<td style="text-align:left">位于 <strong>PLC（S7-1500/1500T）内部</strong>（支持 <code>DSC</code> 动态伺服控制下沉部分位置环至驱动高速周期）</td>
+<td style="text-align:left">全部位于 <strong>V90 PN 伺服驱动器内部</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>主流通信报文与网络</strong></td>
+<td style="text-align:left"><strong>标准报文 105</strong>（含 DSC）或 3/5；需组态 <strong>PROFINET IRT</strong> 等时同步与物理端口拓扑</td>
+<td style="text-align:left"><strong>西门子 111 报文</strong>；普通 <strong>PROFINET RT</strong> 即可，对交换机与拓扑无强制要求</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>支持的工艺对象类型</strong></td>
+<td style="text-align:left"><code>TO_SpeedAxis</code>（速度轴）、<code>TO_PositioningAxis</code>（定位轴）、<code>TO_SynchronousAxis</code>（同步轴/齿轮）、<code>TO_ExternalEncoder</code>、<code>TO_MeasuringInput</code>、<code>TO_OutputCam</code>、<code>TO_CamTrack</code>、<code>TO_Cam</code>（电子凸轮）</td>
+<td style="text-align:left">仅限单轴点到点绝对/相对定位、点动与主动/被动回零</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>编程接口与算力开销</strong></td>
+<td style="text-align:left">PLCopen 标准指令（<code>MC_Power</code>/<code>MC_MoveAbsolute</code>/<code>MC_GearIn</code>/<code>MC_CamIn</code>），对 PLC CPU 运动资源（MC-Servo）有占用</td>
+<td style="text-align:left"><code>SINA_POS (FB284)</code> 单块驱动，极省 PLC CPU 算力与通讯资源</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!TIP]<br>
+<strong>工程选型经验法则</strong>：如果设备只是多个互不干涉的点对点送料/定位工位，用 <strong>111 报文 + EPOS（FB284）</strong> 性价比最高；一旦需要多轴电子齿轮追剪、飞剪、凸轮同步、插补或使用 V90 的测量输入与输出凸轮联动，则毫不犹豫上 <strong>S7-1500/1500T + 105 报文 TO 控制</strong>。</p>
+</blockquote>
+<h1 id="安装-V90-PN-硬件支持包（HSP0185）">安装 V90 PN 硬件支持包（HSP0185）</h1>
+<p>当使用 TIA Portal 集成组态 V90 PN（直接在博途内部调节 V90 参数、执行在线控制面板测试和一键优化，而<strong>无需额外在 V-ASSISTANT 里配好导出 GSDML</strong>）时，必须先安装西门子官方 V90 PN 硬件支持包（<strong>HSP0185</strong>，可从西门子官方下载 <code>TIA_Portal_HSP.zip</code> 解压）。</p>
+<p><img src="https://img.zzzg.top/20261130023932388.png" alt="S7-1500 / S7-1500T 与 SINAMICS V90 PN 集成运动控制架构"></p>
+<ol>
+<li>打开博途软件，在菜单栏点击 <strong><code>选项（Options） -&gt; 支持包（Support packages）</code></strong>；</li>
+<li>点击 <strong><code>从文件系统添加（Add from file system）</code></strong>，定位到解压目录并选中 <code>HSP_V15_0185_003_V90_PN</code>（对应目标博途版本）；</li>
+<li>勾选 <strong><code>HSP0185 Sinamics V90 V3.0</code></strong>（支持新固件 V90 订货号 <code>6SL3210-5Fxxx-xUFx</code>），点击 <strong><code>安装</code></strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023933180.png" alt="在 TIA Portal 支持包管理窗口选择并安装 HSP0185 Sinamics V90"></p>
+<ol start="4">
+<li>弹出提示要求关闭博途主窗口后点击确定，<strong>手动关闭所有博途进程</strong>，<code>继续</code> 按钮才会变为可点击状态；安装完成后重新启动 TIA Portal 即可在硬件目录中看到集成版 V90 PN。</li>
+</ol>
+<h1 id="硬件组态、拓扑连接与-PROFINET-IRT-设置">硬件组态、拓扑连接与 PROFINET IRT 设置</h1>
+<h2 id="1-添加-S7-1500T-与集成-V90-PN-驱动">1. 添加 S7-1500T 与集成 V90 PN 驱动</h2>
+<p>在项目中添加控制器 <strong><code>CPU 1515T-2 PN</code></strong>，随后切换至 <strong>网络视图（Network view）</strong>，在右侧硬件目录 <strong><code>驱动和启动器 -&gt; SINAMICS 驱动 -&gt; SINAMICS V90 PN</code></strong> 中按现场铭牌订货号与固件版本（例如 <code>6SL3210-5FB10-1UF0</code>、<code>V1.3</code>）拖入网络视图并分配给 <code>PLC_1</code>：</p>
+<p><img src="https://img.zzzg.top/20261130023934066.png" alt="从驱动目录拖入匹配订货号与固件版本的 SINAMICS V90 PN"></p>
+<h2 id="2-配置双方-IP-地址与-PROFINET-设备名称">2. 配置双方 IP 地址与 PROFINET 设备名称</h2>
+<p>分别为 <code>S7-1515T</code> 的 PN 口与 <code>V90 PN</code> 配置同一网段的静态 IP 地址，并检查 V90 的自动生成 PROFINET 设备名称（后续下载前需通过在线分配设备名写入硬件）：</p>
+<p><img src="https://img.zzzg.top/20261130023935005.png" alt="配置 S7-1515T PLC 以太网接口 IP 地址"></p>
+<p><img src="https://img.zzzg.top/20261130023935950.png" alt="配置 V90 PN 驱动器 IP 地址与 PROFINET 设备名称"></p>
+<h2 id="3-组态物理端口拓扑与-PROFINET-IRT（极关键！）">3. 组态物理端口拓扑与 PROFINET IRT（极关键！）</h2>
+<p>由于 <strong>105 报文（支持 DSC 动态伺服控制）运行在 PROFINET IRT 等时同步实时模式下</strong>，博途强制要求组态精确的网线端口拓扑连接：</p>
+<ol>
+<li>切换到 <strong><code>拓扑视图（Topology view）</code></strong>，严格按现场网线实际插接的物理端口连线（例如 <code>PLC_1 Port2 &lt;-&gt; V90 PN Port2</code>）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023938418.png" alt="在拓扑视图按实际网线端口号连接 PLC 与 V90 PN"></p>
+<ol start="2">
+<li>选中 V90 PN 的高级选项 <strong><code>实时设定（Real-time settings） -&gt; 同步</code></strong>，将 RT 等级设为 <strong><code>IRT</code></strong>。注意 V90 PN 在 PROFINET IRT 模式下的最短通信发送时钟周期为 <strong><code>2 ms</code></strong>（不可设成低于 2ms 的如 0.5ms/1ms，否则下载报错）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023939561.png" alt="配置 V90 PN PROFINET IRT 实时通信及 2ms 最小发送时钟"></p>
+<h1 id="配置定位轴工艺对象（TO-PositioningAxis）">配置定位轴工艺对象（<code>TO_PositioningAxis</code>）</h1>
+<ol>
+<li>在项目树 <code>PLC_1 -&gt; 工艺对象</code> 下双击 <strong><code>新增对象</code></strong>，选择运动控制中的 <strong><code>TO_PositioningAxis</code>（定位轴）</strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023940791.png" alt="在工艺对象中添加 TO_PositioningAxis 定位轴"></p>
+<ol start="2">
+<li>进入 <strong><code>硬件接口 -&gt; 驱动装置</code></strong>：驱动装置类型保持 <code>PROFIdrive</code>，点击右侧浏览选择已组态的 <strong><code>Drive_1 -&gt; 驱动对象</code></strong>（系统默认关联 <strong>西门子 105 报文</strong> 并启用 DSC）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023941540.png" alt="将定位轴工艺对象的硬件接口关联到 V90 PN 105 报文驱动对象"></p>
+<ol start="3">
+<li>进入 <strong><code>硬件接口 -&gt; 编码器</code></strong>：核对与实际电机一致的编码器类型。若电机配备单圈或多圈绝对值编码器，请务必将编码器类型设为 <strong><code>循环绝对编码器（Cyclic absolute）</code></strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023942440.png" alt="根据 V90 电机实际规格将编码器类型设为循环绝对编码器"></p>
+<ol start="4">
+<li>进入 <strong><code>与驱动装置进行数据交换</code></strong> 及 <strong><code>与编码器进行数据交换</code></strong>：得益于 HSP 集成组态，直接勾选 <strong><code>自动传送驱动装置参数值</code></strong> 与 <strong><code>自动传送编码器参数值</code></strong> 即可，参考转速、最大转速、基准转矩以及编码器每转增量/位宽会自动同步，无需手动算错。完成后保存编译并下载整个站至 S7-1500T。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023943188.png" alt="开启自动传送驱动装置与编码器参数值，免去手工核算报文参数"></p>
+<h1 id="V90-PN-在线测试与一键优化（RAM-→-ROM-上载）">V90 PN 在线测试与一键优化（RAM → ROM &amp; 上载）</h1>
+<p>在把控制权交给工艺对象闭环运行之前，最佳实践是先在 <strong>驱动调试面板</strong> 完成 JOG 试车与动态特性一键优化：</p>
+<ol>
+<li>在左侧项目树 <code>未分组的设备 -&gt; Drive_1 [V90 PN]</code> 上右键选择 <strong><code>Go online</code>（转至在线）</strong>，双击下方 <strong><code>Commissioning（调试）</code></strong>，点击 <strong><code>Control panel -&gt; Master control: Activate</code></strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023943965.png" alt="在线进入 V90 PN 调试面板点击 Activate 获取主控制权"></p>
+<ol start="2">
+<li>在弹出的安全警告框点击 <code>OK</code> 确认接管控制权后，点击 <strong><code>1 Switch on</code></strong> 使能驱动器，分别点击 <code>Backward</code> / <code>Forward</code> 按设定低速点动验证电机转向与机械干涉无误：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023944765.png" alt="使能 V90 PN 驱动器并测试正反转 JOG 点动"></p>
+<ol start="3">
+<li>切换到右上角 <strong><code>Optimization（优化）</code></strong> 选项卡，激活控制权，设置 <strong><code>Maximum angle of motion in each direction</code> = <code>720°</code></strong>（确保机械允许正反各转 2 圈，若行程受限务必按现场缩小），按需调节刚性系数 <code>Dynamic factor</code>（默认 18），点击 <strong><code>Start optimization</code></strong> 启动一键自动整定：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023945482.png" alt="设置转动角度上限并执行 V90 PN 在线一键优化"></p>
+<ol start="4">
+<li><strong>双步永久保存（极易遗漏！）</strong>：优化完成后界面会列出优化前后速度环增益/积分时间/转动惯量比对照，先点击底部的 <strong><code>Save（RAM → ROM）</code></strong> 写入驱动器非易失存储；随后点击 <strong><code>Deactivate</code> 放弃控制权</strong>，选中项目树里的 <code>Drive_1 [V90 PN]</code>，点击工具栏 <strong>上载按钮（Upload from device）</strong> 把优化结果回传保存至本地博途离线项目，再保存项目工程：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023946243.png" alt="点击 Save 保存到 ROM 后放弃控制权并上载参数至离线项目"></p>
+<h1 id="轴工艺对象控制面板测试与-PLCopen-调用模板">轴工艺对象控制面板测试与 PLCopen 调用模板</h1>
+<h2 id="1-轴工艺对象控制面板调试与-Gain-调优">1. 轴工艺对象控制面板调试与 Gain 调优</h2>
+<p>驱动侧优化完成后，在线连接 <code>PLC_1</code>，打开 <code>工艺对象 -&gt; PositioningAxis_1 -&gt; Commissioning（调试）</code>：</p>
+<ul>
+<li>在控制面板点击 <code>Activate</code> 获取轴控制权，点击 <strong><code>Enable</code></strong> 使能定位轴（此时应观察到伺服锁轴保持、无报错），可通过点动/绝对定位验证机械当量（如负载螺距、减速比）是否设置正确：</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130023947312.png" alt="通过轴工艺对象调试面板 Enable 使能并执行点动验证"></p>
+<ul>
+<li>进一步切换到 TO 界面的 <strong><code>Optimization（优化）</code></strong> 面板（内置实时曲线 Trace），输入测试速度、加减速度与行程距离运行，观察设定位置与实际跟随曲线的滞后与超调情况，微调 <strong>位置环增益 <code>Gain (Kv)</code></strong> 与 <strong>速度前馈分量 <code>Precontrol（%）</code></strong>，直至到位干脆、无振荡（关于驱动 PI 参数与位置环 Trace 协同整定规律可深入阅读：<a href="/posts/ea2d8f2c/">伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战</a>）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130023948419.png" alt="利用轴工艺对象优化界面微调位置环 Gain 与前馈分量 Precontrol"></p>
+<h2 id="2-标准-PLCopen-运动控制-SCL-调用骨架">2. 标准 PLCopen 运动控制 SCL 调用骨架</h2>
+<p>确认面板试车无误后，在用户程序（如 <code>FB_AxisControl</code>）中只需调用标准 <strong>Motion Control (PLCopen)</strong> 指令控制该 <code>PositioningAxis_1</code> 实例即可：</p>
+<figure class="highlight pascal"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 1. 轴使能 (MC_Power)</span></span><br><span class="line">#instMC_Power(</span><br><span class="line">    Axis     := &quot;PositioningAxis_1&quot;,</span><br><span class="line">    Enable   := #i_bDriveEnable <span class="keyword">AND</span> #i_bSafetyOK,</span><br><span class="line">    StopMode := <span class="number">0</span></span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 故障复位 (MC_Reset)</span></span><br><span class="line">#instMC_Reset(</span><br><span class="line">    Axis    := &quot;PositioningAxis_1&quot;,</span><br><span class="line">    Execute := #i_bAckFault</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 回零操作 (MC_Home，绝对值编码器现场校准可用 Mode=6 或 Mode=7)</span></span><br><span class="line">#instMC_Home(</span><br><span class="line">    Axis     := &quot;PositioningAxis_1&quot;,</span><br><span class="line">    Execute  := #i_bCmdHome,</span><br><span class="line">    Position := <span class="number">0.0</span>,</span><br><span class="line">    Mode     := <span class="number">7</span></span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 绝对定位运行 (MC_MoveAbsolute)</span></span><br><span class="line">#instMC_MoveAbs(</span><br><span class="line">    Axis         := &quot;PositioningAxis_1&quot;,</span><br><span class="line">    Execute      := #i_bCmdMoveAbs <span class="keyword">AND</span> &quot;PositioningAxis_1&quot;.StatusBits.Enable,</span><br><span class="line">    Position     := #i_rTargetPos,</span><br><span class="line">    Velocity     := #i_rTargetVel,</span><br><span class="line">    Acceleration := #i_rAcc,</span><br><span class="line">    Deceleration := #i_rDec,</span><br><span class="line">    Direction    := <span class="number">3</span></span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+<h1 id="博途直接诊断-V90-PN-与常见报错排查">博途直接诊断 V90 PN 与常见报错排查</h1>
+<ol>
+<li><strong>在线分配 PROFINET 设备名称</strong>：首次下装或现场更换全新 V90 PN 驱动器后，必须在网络视图右键总线执行 <code>分配 PROFINET 设备名称</code>，确保离线组态名称与控制器实际名称完全一致（区分大小写且需全小写合规命名）。</li>
+<li><strong>在线诊断、复位报警与导出历史故障</strong>：展开 <code>Drive_1 -&gt; Online &amp; diagnostics -&gt; Diagnostics</code> 可一站式完成四大操作：<code>General</code> 读取订货号/固件/序列号、<code>Diagnostic status</code> 查看拓扑连接状态、<code>Active messages</code> 点击 <strong><code>Acknowledge faults</code></strong> 一键清错，以及 <code>Message history</code> 清空或导出 CSV 历史故障缓冲。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130023949494.png" alt="在博途 Online and diagnostics 中直接复位 V90 故障与导出历史缓冲"></p>
+<ol start="3">
+<li><strong>高频 IRT 报警排查（<code>F01912</code> / <code>A01932</code>）</strong>：若在历史缓冲中看到 <strong><code>1912 PROFINET clock cycle synchronous operation sign-of-life failure</code></strong> 或 <strong><code>1932 PB/PN clock cycle synchronization missing for DSC</code></strong>，99% 是以下三项原因之一：
+<ul>
+<li>现场网线实际插接端口（Port 1 / Port 2）与 TIA Portal <strong>拓扑视图</strong>里画的不一致；</li>
+<li>发送时钟设得太短（低于 V90 支持的 <strong>2.000 ms</strong> 下限）；</li>
+<li>PLC 侧中断组织块 <code>MC-Servo</code> 未绑定至对应同步域或与总线周期不成整数倍。</li>
+</ul>
+</li>
+</ol>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>运动控制</tag>
+        <tag>V90 PN</tag>
+        <tag>S7-1500T</tag>
+        <tag>工艺对象TO</tag>
+        <tag>PROFINET IRT</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</title>
     <url>/posts/c95f1d38/</url>
     <content><![CDATA[<p>在采用 <strong>S7-1500 PLC</strong>（或以 <strong>S7-1200/1500</strong> 挂载分布式 IO）控制只具备 <strong>PTO 脉冲+方向接口（PTI）</strong> 的经济型步进驱动器、第三方脉冲伺服时，使用常规数字量输出不仅最高频率有限，在 S7-1500 平台更是缺少类似 S7-1200 本体的板载高速脉冲通道。为此，西门子推出了专用工艺模块——<strong>TM PTO 4（订货号 <code>6ES7 553-1AA00-0AB0</code>）</strong>。</p>
@@ -14317,153 +14464,6 @@ A：<strong>不可以</strong>，EPOS 与 TO 模式下回零开关都必须接�
       </categories>
       <tags>
         <tag>工业软件</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</title>
-    <url>/posts/f14a9b2c/</url>
-    <content><![CDATA[<p>在控制西门子 SINAMICS V90 PN 伺服时，现场最主流的两种控制路线分别是：<strong>“111 报文 + EPOS 驱动内置基本定位（FB284）”</strong> 与 <strong>“105 报文 + PLC 侧工艺对象（TO）集中运动控制”</strong>。此前我们已详细介绍过 <a href="/posts/1100b7db/">FB284 EPOS 基本定位</a> 与 <a href="/posts/b6a6e4a8/">绝对值回零校准</a>；而在涉及<strong>电子凸轮（ECAM）、同步追踪、动态前馈（DSC）与多轴协调插补</strong>的场景下，则必须将位置环与运动规划上移到 <strong>S7-1500 / S7-1500T</strong> 工艺对象（Technology Object，简称 TO）中实现。</p>
-<p>本文以 <strong>CPU 1515T-2 PN + V90 PN（6SL3210-5FB10-1UF0）+ PROFINET IRT（105 报文）</strong> 为实战主线，从 HSP 安装、拓扑同步组态到驱动一键优化与轴控调优，梳理一套可零失误落地的工程流程。</p>
-<h1 id="S7-1500T-工艺对象-vs-驱动侧-EPOS（FB284）如何选型">S7-1500T 工艺对象 vs 驱动侧 EPOS（FB284）如何选型</h1>
-<table>
-<thead>
-<tr>
-<th style="text-align:left">对比维度</th>
-<th style="text-align:left">工艺对象 TO 路线（本文主讲）</th>
-<th style="text-align:left">驱动内置 EPOS 路线（<code>FB284</code>）</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align:left"><strong>位置环运行位置</strong></td>
-<td style="text-align:left">位于 <strong>PLC（S7-1500/1500T）内部</strong>（支持 <code>DSC</code> 动态伺服控制下沉部分位置环至驱动高速周期）</td>
-<td style="text-align:left">全部位于 <strong>V90 PN 伺服驱动器内部</strong></td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>主流通信报文与网络</strong></td>
-<td style="text-align:left"><strong>标准报文 105</strong>（含 DSC）或 3/5；需组态 <strong>PROFINET IRT</strong> 等时同步与物理端口拓扑</td>
-<td style="text-align:left"><strong>西门子 111 报文</strong>；普通 <strong>PROFINET RT</strong> 即可，对交换机与拓扑无强制要求</td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>支持的工艺对象类型</strong></td>
-<td style="text-align:left"><code>TO_SpeedAxis</code>（速度轴）、<code>TO_PositioningAxis</code>（定位轴）、<code>TO_SynchronousAxis</code>（同步轴/齿轮）、<code>TO_ExternalEncoder</code>、<code>TO_MeasuringInput</code>、<code>TO_OutputCam</code>、<code>TO_CamTrack</code>、<code>TO_Cam</code>（电子凸轮）</td>
-<td style="text-align:left">仅限单轴点到点绝对/相对定位、点动与主动/被动回零</td>
-</tr>
-<tr>
-<td style="text-align:left"><strong>编程接口与算力开销</strong></td>
-<td style="text-align:left">PLCopen 标准指令（<code>MC_Power</code>/<code>MC_MoveAbsolute</code>/<code>MC_GearIn</code>/<code>MC_CamIn</code>），对 PLC CPU 运动资源（MC-Servo）有占用</td>
-<td style="text-align:left"><code>SINA_POS (FB284)</code> 单块驱动，极省 PLC CPU 算力与通讯资源</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p>[!TIP]<br>
-<strong>工程选型经验法则</strong>：如果设备只是多个互不干涉的点对点送料/定位工位，用 <strong>111 报文 + EPOS（FB284）</strong> 性价比最高；一旦需要多轴电子齿轮追剪、飞剪、凸轮同步、插补或使用 V90 的测量输入与输出凸轮联动，则毫不犹豫上 <strong>S7-1500/1500T + 105 报文 TO 控制</strong>。</p>
-</blockquote>
-<h1 id="安装-V90-PN-硬件支持包（HSP0185）">安装 V90 PN 硬件支持包（HSP0185）</h1>
-<p>当使用 TIA Portal 集成组态 V90 PN（直接在博途内部调节 V90 参数、执行在线控制面板测试和一键优化，而<strong>无需额外在 V-ASSISTANT 里配好导出 GSDML</strong>）时，必须先安装西门子官方 V90 PN 硬件支持包（<strong>HSP0185</strong>，可从西门子官方下载 <code>TIA_Portal_HSP.zip</code> 解压）。</p>
-<p><img src="https://img.zzzg.top/20261130023932388.png" alt="S7-1500 / S7-1500T 与 SINAMICS V90 PN 集成运动控制架构"></p>
-<ol>
-<li>打开博途软件，在菜单栏点击 <strong><code>选项（Options） -&gt; 支持包（Support packages）</code></strong>；</li>
-<li>点击 <strong><code>从文件系统添加（Add from file system）</code></strong>，定位到解压目录并选中 <code>HSP_V15_0185_003_V90_PN</code>（对应目标博途版本）；</li>
-<li>勾选 <strong><code>HSP0185 Sinamics V90 V3.0</code></strong>（支持新固件 V90 订货号 <code>6SL3210-5Fxxx-xUFx</code>），点击 <strong><code>安装</code></strong>：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023933180.png" alt="在 TIA Portal 支持包管理窗口选择并安装 HSP0185 Sinamics V90"></p>
-<ol start="4">
-<li>弹出提示要求关闭博途主窗口后点击确定，<strong>手动关闭所有博途进程</strong>，<code>继续</code> 按钮才会变为可点击状态；安装完成后重新启动 TIA Portal 即可在硬件目录中看到集成版 V90 PN。</li>
-</ol>
-<h1 id="硬件组态、拓扑连接与-PROFINET-IRT-设置">硬件组态、拓扑连接与 PROFINET IRT 设置</h1>
-<h2 id="1-添加-S7-1500T-与集成-V90-PN-驱动">1. 添加 S7-1500T 与集成 V90 PN 驱动</h2>
-<p>在项目中添加控制器 <strong><code>CPU 1515T-2 PN</code></strong>，随后切换至 <strong>网络视图（Network view）</strong>，在右侧硬件目录 <strong><code>驱动和启动器 -&gt; SINAMICS 驱动 -&gt; SINAMICS V90 PN</code></strong> 中按现场铭牌订货号与固件版本（例如 <code>6SL3210-5FB10-1UF0</code>、<code>V1.3</code>）拖入网络视图并分配给 <code>PLC_1</code>：</p>
-<p><img src="https://img.zzzg.top/20261130023934066.png" alt="从驱动目录拖入匹配订货号与固件版本的 SINAMICS V90 PN"></p>
-<h2 id="2-配置双方-IP-地址与-PROFINET-设备名称">2. 配置双方 IP 地址与 PROFINET 设备名称</h2>
-<p>分别为 <code>S7-1515T</code> 的 PN 口与 <code>V90 PN</code> 配置同一网段的静态 IP 地址，并检查 V90 的自动生成 PROFINET 设备名称（后续下载前需通过在线分配设备名写入硬件）：</p>
-<p><img src="https://img.zzzg.top/20261130023935005.png" alt="配置 S7-1515T PLC 以太网接口 IP 地址"></p>
-<p><img src="https://img.zzzg.top/20261130023935950.png" alt="配置 V90 PN 驱动器 IP 地址与 PROFINET 设备名称"></p>
-<h2 id="3-组态物理端口拓扑与-PROFINET-IRT（极关键！）">3. 组态物理端口拓扑与 PROFINET IRT（极关键！）</h2>
-<p>由于 <strong>105 报文（支持 DSC 动态伺服控制）运行在 PROFINET IRT 等时同步实时模式下</strong>，博途强制要求组态精确的网线端口拓扑连接：</p>
-<ol>
-<li>切换到 <strong><code>拓扑视图（Topology view）</code></strong>，严格按现场网线实际插接的物理端口连线（例如 <code>PLC_1 Port2 &lt;-&gt; V90 PN Port2</code>）：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023938418.png" alt="在拓扑视图按实际网线端口号连接 PLC 与 V90 PN"></p>
-<ol start="2">
-<li>选中 V90 PN 的高级选项 <strong><code>实时设定（Real-time settings） -&gt; 同步</code></strong>，将 RT 等级设为 <strong><code>IRT</code></strong>。注意 V90 PN 在 PROFINET IRT 模式下的最短通信发送时钟周期为 <strong><code>2 ms</code></strong>（不可设成低于 2ms 的如 0.5ms/1ms，否则下载报错）。</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023939561.png" alt="配置 V90 PN PROFINET IRT 实时通信及 2ms 最小发送时钟"></p>
-<h1 id="配置定位轴工艺对象（TO-PositioningAxis）">配置定位轴工艺对象（<code>TO_PositioningAxis</code>）</h1>
-<ol>
-<li>在项目树 <code>PLC_1 -&gt; 工艺对象</code> 下双击 <strong><code>新增对象</code></strong>，选择运动控制中的 <strong><code>TO_PositioningAxis</code>（定位轴）</strong>：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023940791.png" alt="在工艺对象中添加 TO_PositioningAxis 定位轴"></p>
-<ol start="2">
-<li>进入 <strong><code>硬件接口 -&gt; 驱动装置</code></strong>：驱动装置类型保持 <code>PROFIdrive</code>，点击右侧浏览选择已组态的 <strong><code>Drive_1 -&gt; 驱动对象</code></strong>（系统默认关联 <strong>西门子 105 报文</strong> 并启用 DSC）：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023941540.png" alt="将定位轴工艺对象的硬件接口关联到 V90 PN 105 报文驱动对象"></p>
-<ol start="3">
-<li>进入 <strong><code>硬件接口 -&gt; 编码器</code></strong>：核对与实际电机一致的编码器类型。若电机配备单圈或多圈绝对值编码器，请务必将编码器类型设为 <strong><code>循环绝对编码器（Cyclic absolute）</code></strong>：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023942440.png" alt="根据 V90 电机实际规格将编码器类型设为循环绝对编码器"></p>
-<ol start="4">
-<li>进入 <strong><code>与驱动装置进行数据交换</code></strong> 及 <strong><code>与编码器进行数据交换</code></strong>：得益于 HSP 集成组态，直接勾选 <strong><code>自动传送驱动装置参数值</code></strong> 与 <strong><code>自动传送编码器参数值</code></strong> 即可，参考转速、最大转速、基准转矩以及编码器每转增量/位宽会自动同步，无需手动算错。完成后保存编译并下载整个站至 S7-1500T。</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023943188.png" alt="开启自动传送驱动装置与编码器参数值，免去手工核算报文参数"></p>
-<h1 id="V90-PN-在线测试与一键优化（RAM-→-ROM-上载）">V90 PN 在线测试与一键优化（RAM → ROM &amp; 上载）</h1>
-<p>在把控制权交给工艺对象闭环运行之前，最佳实践是先在 <strong>驱动调试面板</strong> 完成 JOG 试车与动态特性一键优化：</p>
-<ol>
-<li>在左侧项目树 <code>未分组的设备 -&gt; Drive_1 [V90 PN]</code> 上右键选择 <strong><code>Go online</code>（转至在线）</strong>，双击下方 <strong><code>Commissioning（调试）</code></strong>，点击 <strong><code>Control panel -&gt; Master control: Activate</code></strong>：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023943965.png" alt="在线进入 V90 PN 调试面板点击 Activate 获取主控制权"></p>
-<ol start="2">
-<li>在弹出的安全警告框点击 <code>OK</code> 确认接管控制权后，点击 <strong><code>1 Switch on</code></strong> 使能驱动器，分别点击 <code>Backward</code> / <code>Forward</code> 按设定低速点动验证电机转向与机械干涉无误：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023944765.png" alt="使能 V90 PN 驱动器并测试正反转 JOG 点动"></p>
-<ol start="3">
-<li>切换到右上角 <strong><code>Optimization（优化）</code></strong> 选项卡，激活控制权，设置 <strong><code>Maximum angle of motion in each direction</code> = <code>720°</code></strong>（确保机械允许正反各转 2 圈，若行程受限务必按现场缩小），按需调节刚性系数 <code>Dynamic factor</code>（默认 18），点击 <strong><code>Start optimization</code></strong> 启动一键自动整定：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023945482.png" alt="设置转动角度上限并执行 V90 PN 在线一键优化"></p>
-<ol start="4">
-<li><strong>双步永久保存（极易遗漏！）</strong>：优化完成后界面会列出优化前后速度环增益/积分时间/转动惯量比对照，先点击底部的 <strong><code>Save（RAM → ROM）</code></strong> 写入驱动器非易失存储；随后点击 <strong><code>Deactivate</code> 放弃控制权</strong>，选中项目树里的 <code>Drive_1 [V90 PN]</code>，点击工具栏 <strong>上载按钮（Upload from device）</strong> 把优化结果回传保存至本地博途离线项目，再保存项目工程：</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023946243.png" alt="点击 Save 保存到 ROM 后放弃控制权并上载参数至离线项目"></p>
-<h1 id="轴工艺对象控制面板测试与-PLCopen-调用模板">轴工艺对象控制面板测试与 PLCopen 调用模板</h1>
-<h2 id="1-轴工艺对象控制面板调试与-Gain-调优">1. 轴工艺对象控制面板调试与 Gain 调优</h2>
-<p>驱动侧优化完成后，在线连接 <code>PLC_1</code>，打开 <code>工艺对象 -&gt; PositioningAxis_1 -&gt; Commissioning（调试）</code>：</p>
-<ul>
-<li>在控制面板点击 <code>Activate</code> 获取轴控制权，点击 <strong><code>Enable</code></strong> 使能定位轴（此时应观察到伺服锁轴保持、无报错），可通过点动/绝对定位验证机械当量（如负载螺距、减速比）是否设置正确：</li>
-</ul>
-<p><img src="https://img.zzzg.top/20261130023947312.png" alt="通过轴工艺对象调试面板 Enable 使能并执行点动验证"></p>
-<ul>
-<li>进一步切换到 TO 界面的 <strong><code>Optimization（优化）</code></strong> 面板（内置实时曲线 Trace），输入测试速度、加减速度与行程距离运行，观察设定位置与实际跟随曲线的滞后与超调情况，微调 <strong>位置环增益 <code>Gain (Kv)</code></strong> 与 <strong>速度前馈分量 <code>Precontrol（%）</code></strong>，直至到位干脆、无振荡（关于驱动 PI 参数与位置环 Trace 协同整定规律可深入阅读：<a href="/posts/ea2d8f2c/">伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战</a>）。</li>
-</ul>
-<p><img src="https://img.zzzg.top/20261130023948419.png" alt="利用轴工艺对象优化界面微调位置环 Gain 与前馈分量 Precontrol"></p>
-<h2 id="2-标准-PLCopen-运动控制-SCL-调用骨架">2. 标准 PLCopen 运动控制 SCL 调用骨架</h2>
-<p>确认面板试车无误后，在用户程序（如 <code>FB_AxisControl</code>）中只需调用标准 <strong>Motion Control (PLCopen)</strong> 指令控制该 <code>PositioningAxis_1</code> 实例即可：</p>
-<figure class="highlight pascal"><table><tr><td class="code"><pre><span class="line"><span class="comment">// 1. 轴使能 (MC_Power)</span></span><br><span class="line">#instMC_Power(</span><br><span class="line">    Axis     := &quot;PositioningAxis_1&quot;,</span><br><span class="line">    Enable   := #i_bDriveEnable <span class="keyword">AND</span> #i_bSafetyOK,</span><br><span class="line">    StopMode := <span class="number">0</span></span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 故障复位 (MC_Reset)</span></span><br><span class="line">#instMC_Reset(</span><br><span class="line">    Axis    := &quot;PositioningAxis_1&quot;,</span><br><span class="line">    Execute := #i_bAckFault</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 回零操作 (MC_Home，绝对值编码器现场校准可用 Mode=6 或 Mode=7)</span></span><br><span class="line">#instMC_Home(</span><br><span class="line">    Axis     := &quot;PositioningAxis_1&quot;,</span><br><span class="line">    Execute  := #i_bCmdHome,</span><br><span class="line">    Position := <span class="number">0.0</span>,</span><br><span class="line">    Mode     := <span class="number">7</span></span><br><span class="line">);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 绝对定位运行 (MC_MoveAbsolute)</span></span><br><span class="line">#instMC_MoveAbs(</span><br><span class="line">    Axis         := &quot;PositioningAxis_1&quot;,</span><br><span class="line">    Execute      := #i_bCmdMoveAbs <span class="keyword">AND</span> &quot;PositioningAxis_1&quot;.StatusBits.Enable,</span><br><span class="line">    Position     := #i_rTargetPos,</span><br><span class="line">    Velocity     := #i_rTargetVel,</span><br><span class="line">    Acceleration := #i_rAcc,</span><br><span class="line">    Deceleration := #i_rDec,</span><br><span class="line">    Direction    := <span class="number">3</span></span><br><span class="line">);</span><br></pre></td></tr></table></figure>
-<h1 id="博途直接诊断-V90-PN-与常见报错排查">博途直接诊断 V90 PN 与常见报错排查</h1>
-<ol>
-<li><strong>在线分配 PROFINET 设备名称</strong>：首次下装或现场更换全新 V90 PN 驱动器后，必须在网络视图右键总线执行 <code>分配 PROFINET 设备名称</code>，确保离线组态名称与控制器实际名称完全一致（区分大小写且需全小写合规命名）。</li>
-<li><strong>在线诊断、复位报警与导出历史故障</strong>：展开 <code>Drive_1 -&gt; Online &amp; diagnostics -&gt; Diagnostics</code> 可一站式完成四大操作：<code>General</code> 读取订货号/固件/序列号、<code>Diagnostic status</code> 查看拓扑连接状态、<code>Active messages</code> 点击 <strong><code>Acknowledge faults</code></strong> 一键清错，以及 <code>Message history</code> 清空或导出 CSV 历史故障缓冲。</li>
-</ol>
-<p><img src="https://img.zzzg.top/20261130023949494.png" alt="在博途 Online and diagnostics 中直接复位 V90 故障与导出历史缓冲"></p>
-<ol start="3">
-<li><strong>高频 IRT 报警排查（<code>F01912</code> / <code>A01932</code>）</strong>：若在历史缓冲中看到 <strong><code>1912 PROFINET clock cycle synchronous operation sign-of-life failure</code></strong> 或 <strong><code>1932 PB/PN clock cycle synchronization missing for DSC</code></strong>，99% 是以下三项原因之一：
-<ul>
-<li>现场网线实际插接端口（Port 1 / Port 2）与 TIA Portal <strong>拓扑视图</strong>里画的不一致；</li>
-<li>发送时钟设得太短（低于 V90 支持的 <strong>2.000 ms</strong> 下限）；</li>
-<li>PLC 侧中断组织块 <code>MC-Servo</code> 未绑定至对应同步域或与总线周期不成整数倍。</li>
-</ul>
-</li>
-</ol>
-]]></content>
-      <categories>
-        <category>工业自动化</category>
-      </categories>
-      <tags>
-        <tag>运动控制</tag>
-        <tag>V90 PN</tag>
-        <tag>S7-1500T</tag>
-        <tag>工艺对象TO</tag>
-        <tag>PROFINET IRT</tag>
       </tags>
   </entry>
 </search>
