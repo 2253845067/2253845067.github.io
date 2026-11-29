@@ -1,9 +1,9 @@
-https://yuqi.im/tags/index.html
 https://yuqi.im/about/index.html
 https://yuqi.im/archives/index.html
 https://yuqi.im/categories/index.html
 https://yuqi.im/comment/index.html
 https://yuqi.im/link/index.html
+https://yuqi.im/tags/index.html
 https://yuqi.im/posts/b83e7c14/
 https://yuqi.im/posts/f14a9b2c/
 https://yuqi.im/posts/c95f1d38/
