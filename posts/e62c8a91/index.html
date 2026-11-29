@@ -1,0 +1,645 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="详尽拆解西门子 S7-1200&#x2F;1500 PLC 通过 PROFINET 外部控制发那科（FANUC）R-30iB 系列机器人的双端硬件网络组态、UI[1..18]&#x2F;UO[1..20] 外围系统信号全表、PNS 外部自动启动严格时序图、TIA Portal 标准化 SCL 功能块代码及联调排障要点。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南">
+<meta property="og:url" content="https://yuqi.im/posts/e62c8a91/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="详尽拆解西门子 S7-1200&#x2F;1500 PLC 通过 PROFINET 外部控制发那科（FANUC）R-30iB 系列机器人的双端硬件网络组态、UI[1..18]&#x2F;UO[1..20] 外围系统信号全表、PNS 外部自动启动严格时序图、TIA Portal 标准化 SCL 功能块代码及联调排障要点。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261130021603429.png">
+<meta property="article:published_time" content="2026-11-29T18:10:00.000Z">
+<meta property="article:modified_time" content="2026-11-29T18:10:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="FANUC">
+<meta property="article:tag" content="PROFINET">
+<meta property="article:tag" content="发那科机器人">
+<meta property="article:tag" content="外部自动">
+<meta property="article:tag" content="西门子PLC">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261130021603429.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南",
+  "url": "https://yuqi.im/posts/e62c8a91/",
+  "image": "https://img.zzzg.top/20261130021603429.png",
+  "datePublished": "2026-11-29T18:10:00.000Z",
+  "dateModified": "2026-11-29T18:10:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/e62c8a91/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261130021603429.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-29T18:10:00.000Z" title="发表于 2026-11-30 02:10:00">2026-11-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-29T18:10:00.000Z" title="更新于 2026-11-30 02:10:00">2026-11-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-30 02:10:00&quot;}" hidden></div><p>在白车身焊装线、压铸取件、上下料与涂胶搬运产线中，“<strong>西门子 S7-1200/1500 PLC + 发那科（FANUC）机器人</strong>”是最常见的标准搭档。实际现场调试中，很多工程师卡在两大难点上：一是机器人端 PROFINET 槽位映射及 PLC 端 GSDML 一致性配置；二是外部自动启动时序没按官方要求写——比如把 <code>PROD_START</code> 当成高电平常通信号、忽略了 <code>*IMSTP/*HOLD/*SFSPD</code> 的高电平有效极性，或者漏掉了 <code>SNO</code> 校验与上升/下降沿时机，导致机器人频繁出现“偶尔不启动”或“选错程序”。</p>
+<p>本文结合发那科官方控制装置外围信号手册（B-83284CM/04）与 TIA Portal 工程实践，给出一套可直接落地的 PROFINET 外部控制完整方案。</p>
+<h1 id="系统架构与软硬件准备">系统架构与软硬件准备</h1>
+<p>在方案实施前，确认双方的硬件、软件及网络架构边界如下图所示：</p>
+<p><img src="https://img.zzzg.top/20261130021603429.png" alt="西门子 S7 PLC 与发那科机器人 PROFINET 外部控制总体架构"></p>
+<h2 id="硬件与软件清单">硬件与软件清单</h2>
+<ul>
+<li><strong>发那科机器人侧</strong>：
+<ul>
+<li>完整的发那科机器人本体与控制器（常见如 R-30iB / R-30iB Plus / Mate）；</li>
+<li>机器人<strong>选装 PROFINET 通信选项</strong>（包含 Molex 单/双通道或 Siemens 通信板卡，作为 <strong>PROFINET IO-Device 从站</strong>运行）；</li>
+<li>示教器（Teach Pendant，iPendant）用于设置 IP、设备名、Rack 映射与程序号策略。</li>
+</ul>
+</li>
+<li><strong>主控 PLC 与网络侧</strong>：
+<ul>
+<li><strong>西门子 S7-1200 / S7-1500 PLC</strong>（作为 <strong>PROFINET IO-Controller 主站</strong>）及 <strong>TIA Portal</strong> 编程软件；</li>
+<li>工业以太网交换机（推荐 SCALANCE 等工业级全双工百兆/千兆交换机）；若整线需要将中控 PLC 网段与机器人单元网段隔离，中间接入 <strong>PN/PN Coupler</strong>；</li>
+<li><strong>版本兼容性</strong>：向机器人供应商索取（或直接从控制器示教器导出）<strong>与当前机器人 PROFINET 固件完全匹配的 GSDML 文件</strong>。</li>
+</ul>
+</li>
+</ul>
+<h1 id="PROFINET-通信双端组态步骤">PROFINET 通信双端组态步骤</h1>
+<h2 id="机器人侧设置（PROFINET-Device-I-O-映射）">机器人侧设置（PROFINET Device &amp; I/O 映射）</h2>
+<ol>
+<li><strong>设置网络身份</strong>：在示教器进入 <code>MENU -&gt; SETUP -&gt; Host Comm</code> 与 <code>MENU -&gt; I/O -&gt; PROFINET</code>（不同板卡型号菜单路径略有差异，一般在 <code>SETUP -&gt; PROFINET</code> 中配置），为机器人网口设定固定 IP 地址、子网掩码（与主站 PLC 处于同一子网），并配置<strong>清晰唯一的 Station Name（设备名称）</strong>。</li>
+<li><strong>精简与规划槽位字节数</strong>：根据项目需要配置普通交互 I/O 字节数（例如 Input 16/32 字节、Output 16/32 字节）。<strong>若未使用 PROFIsafe 安全总线（而是走硬接线安全继电器/急停回路），务必删除或禁用冗余的安全槽位（如默认的 256 字节安全模块）</strong>，避免 PLC 组态报错或占用多余过程映像。</li>
+<li><strong>完成 Rack 映射</strong>：进入 <code>MENU -&gt; I/O -&gt; UOP</code> 与 <code>Digital</code>，将机器人专用外围输入 <strong><code>UI[1..18]</code></strong> 和外围输出 <strong><code>UO[1..20]</code></strong> 映射到对应的 PROFINET Rack（常见为 <strong>Rack 102</strong> 或 <strong>Rack 101</strong>，视 Molex/CP1604 板卡定义而定）、Slot 1 及起始点位 <code>Start = 1</code>。</li>
+<li><strong>配置系统模式</strong>：在 <code>MENU -&gt; SYSTEM -&gt; Config</code> 中确认：<strong>Enable UI signals = <code>TRUE</code></strong>、<strong>Remote/Local setup = <code>Remote</code></strong>、外部启动方式选用 <strong><code>PNS</code></strong>（或根据产线标准选 <code>RSR</code> / <code>STYLE</code>）。导出并保存 <strong>GSDML 描述文件</strong>（部分改完 PROFINET 槽位参数后需冷启动机器人控制柜生效）。</li>
+</ol>
+<h2 id="西门子-PLC-侧组态（TIA-Portal）">西门子 PLC 侧组态（TIA Portal）</h2>
+<ol>
+<li><strong>安装 GSDML</strong>：在 TIA Portal 菜单栏选择 <code>选项（Options） -&gt; 管理通用站描述文件（GSD）</code>，导入机器人端对应的发那科 GSDML XML 文件。</li>
+<li><strong>添加设备并连网</strong>：在“设备和网络”视图下，从右侧硬件目录“其它现场设备 -&gt; PROFINET IO -&gt; ...”拖入对应型号的 FANUC 机器人从站，将其接口分配给 S7-1200/1500 CPU 的 PROFINET 接口子网。</li>
+<li><strong>核对设备名称与 IP</strong>：双击机器人设备属性，确保其 <strong>PROFINET 设备名称（转小写且无非法字符）</strong> 及 <strong>IP 地址</strong> 与机器人示教器端完全一致（必要时在线通过“分配设备名称”写入控制器）。</li>
+<li><strong>配置插槽 I/O 模块</strong>：在设备概览（Device overview）中按机器人端规划好的顺序和字节长度插入 Input/Output 模块（确保两边槽位顺序与字节长度<strong>一一严格对齐</strong>），记录自动分配的 <strong><code>%IB / %QB</code></strong> 起始地址；如未启用安全通信，同样删掉冗余安全插槽。</li>
+</ol>
+<blockquote>
+<p>[!TIP]<br>
+<strong>避坑提示：高低字节序（Endianness）问题</strong>：西门子 PLC 的 <code>%IW / %QW</code> 字（Word）访问遵循<strong>大端序（Big-Endian）</strong>，而现场习惯常将 <code>UI[1..8]</code> 对应第一个输出字节 <code>QB_n</code>、<code>UI[9..16]</code>（即 <code>PNS1..8</code>）对应第二个字节 <code>QB_{n+1}</code>（或紧邻映射）。建议直接按**单字节 <code>Byte</code> 或逐位 Bool 结构体（UDT）**映射各信号，切勿直接对整个 <code>%QW</code> 赋值二进制整数而未核对字节高低位顺序，否则 <code>PNS1~8</code> 会出现完全错位或高低位颠倒。</p>
+</blockquote>
+<h1 id="外部自动运行前提与程序启动模式对比">外部自动运行前提与程序启动模式对比</h1>
+<h2 id="PLC-成功接管外部启动的-5-项硬性条件">PLC 成功接管外部启动的 5 项硬性条件</h2>
+<p>任何外部启动脉冲发出前，机器人本体侧必须同时满足：</p>
+<ol>
+<li><strong>示教器开关处于 <code>OFF</code></strong>（反馈位 <code>UO[8] TPENBL = 0</code>）；</li>
+<li><strong>控制柜模式旋钮位于 <code>AUTO</code></strong>（T1/T2 模式下无法由 PLC 外部自动启停）；</li>
+<li><strong>遥控条件成立（Remote 模式）</strong>：<code>UI</code> 信号已在系统配置中启用，<code>Remote/Local</code> 设为 <code>Remote</code>；</li>
+<li><strong>全线安全与使能常亮</strong>：硬件急停、安全门回路及软件 <code>UI[1..3, 8]</code>（<code>*IMSTP</code>、<code>*HOLD</code>、<code>*SFSPD</code>、<code>ENBL</code>）全部接通置 <code>1</code>；</li>
+<li><strong>系统无故障且处于连续模式</strong>：非单步运行状态，伺服电源就绪（最终表现为 <strong><code>UO[1] CMDBENL = 1</code></strong> 且 <strong><code>UO[2] SYSRDY = 1</code></strong>）。</li>
+</ol>
+<h2 id="四种外部自动启动方式对比">四种外部自动启动方式对比</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">启动方式</th>
+<th style="text-align:left">程序命名与选号机制</th>
+<th style="text-align:left">核心信号组合</th>
+<th style="text-align:left">适用产线场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>PNS（Program Number Select）</strong></td>
+<td style="text-align:left">由 8 位二进制编码指定程序号（如 <code>PNS0001</code>~<code>PNS0255</code>），带选通与回传确认握手</td>
+<td style="text-align:left"><code>UI[9..16] PNS1~8</code> + <code>UI[17] PNSTROBE</code> + <code>UO[11..18] SNO1~8</code> + <code>UO[19] SNACK</code> + <code>UI[18] PROD_START</code></td>
+<td style="text-align:left"><strong>工业产线最推荐</strong>：带选通脉冲和机器人回码 <code>SNO/SNACK</code> 校验，可彻底防止换型误启动</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RSR（Robot Service Request）</strong></td>
+<td style="text-align:left">8 个独立请求点分别对应预定义的 <code>RSR0001</code>~<code>RSR0008</code> 程序</td>
+<td style="text-align:left"><code>UI[9..16] RSR1~8</code> + <code>UO[11..18] ACK1~8</code></td>
+<td style="text-align:left">固定多工位较少且需要多程序自动<strong>排队依次执行</strong>的单元（支持等待队列）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>STYLE（车型/样式选择）</strong></td>
+<td style="text-align:left">通过编码直接选择 <code>STYLE</code> 表中预设的任意名称主程序（如焊装多车型识别）</td>
+<td style="text-align:left"><code>UI[9..16] STYLE1~8</code> + <code>UI[18] PROD_START</code></td>
+<td style="text-align:left">汽车焊装多车型混线生产（程序名可自由命名不必强制 <code>PNSxxxx</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>OTHER（手动选定程序直启）</strong></td>
+<td style="text-align:left">不通过 PLC 选号（或 <code>PNS1~8</code> 全为 0），直接从首行启动示教器当前光标选定的程序</td>
+<td style="text-align:left"><code>UI[18] PROD_START</code>（或配置后使用 <code>UI[6] START</code>）</td>
+<td style="text-align:left">单一固定主循环程序 <code>MAIN</code> 的简单上下料或码垛单元</td>
+</tr>
+</tbody>
+</table>
+<h1 id="发那科外围设备系统信号全解（UI-UO）">发那科外围设备系统信号全解（UI / UO）</h1>
+<p>根据发那科 B-83284CM/04 外围设备 I/O 规范，<code>UI[1..18]</code> 与 <code>UO[1..20]</code> 的逐点定义及逻辑极性如下表所示：</p>
+<h2 id="外围输入信号表：UI-1-18-（PLC-输出-Q-→-机器人）">外围输入信号表：<code>UI[1..18]</code>（PLC 输出 Q → 机器人）</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">点位</th>
+<th style="text-align:left">信号名称</th>
+<th style="text-align:left">有效极性 / 触发方式</th>
+<th style="text-align:left">官方功能详解与工程接法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>UI[1]</code></strong></td>
+<td style="text-align:left"><strong><code>*IMSTP</code></strong></td>
+<td style="text-align:left"><strong>低电平急停（常态必须置 <code>1</code>）</strong></td>
+<td style="text-align:left">瞬时停止信号（带 <code>*</code> 号代表低有效）。一旦变为 <code>0</code>，立即切断伺服电源并发出报警，瞬时中止程序与动作。不使用时必须软常置 <code>1</code> 或跨接</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[2]</code></strong></td>
+<td style="text-align:left"><strong><code>*HOLD</code></strong></td>
+<td style="text-align:left"><strong>低电平暂停（常态必须置 <code>1</code>）</strong></td>
+<td style="text-align:left">外部暂停信号。当变为 <code>0</code> 时，机器人<strong>减速停止</strong>当前动作并中断程序（若系统设定“暂停时伺服”有效，则停稳后报警并断开伺服）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[3]</code></strong></td>
+<td style="text-align:left"><strong><code>*SFSPD</code></strong></td>
+<td style="text-align:left"><strong>低电平安全限速（常态必须置 <code>1</code>）</strong></td>
+<td style="text-align:left">安全防护栅栏信号。设为 <code>0</code> 时机器人减速暂停并将速度倍率限制在系统变量 <code>`$SCR.$FENCEOVRD`</code>（示教态对应 <code>`$SCR.$SFRUNOVLIM`</code> / <code>`$SCR.$SFJOGOVLIM`</code>）上限以内</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[4]</code></strong></td>
+<td style="text-align:left"><strong><code>CSTOPI</code></strong></td>
+<td style="text-align:left">高电平有效</td>
+<td style="text-align:left"><strong>循环停止（Cycle Stop）</strong>：用于结束当前正在执行的程序；若配合 RSR 还会清空等待队列。在 <code>6 系统.配置</code> 中设为强制中止时可立即打断程序，默认模式下会在执行至末尾后结束（不需立即打断时设为无效或常 0）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[5]</code></strong></td>
+<td style="text-align:left"><strong><code>FAULT_RESET</code></strong></td>
+<td style="text-align:left">脉冲信号（默认下降沿/断点解除，一般发 300ms 脉冲）</td>
+<td style="text-align:left"><strong>解除报警</strong>：复位系统故障并在确认条件允许后接通伺服电源（注意部分硬件故障需先消除致因再复位）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[6]</code></strong></td>
+<td style="text-align:left"><strong><code>START</code></strong></td>
+<td style="text-align:left"><strong>下降沿触发（接入后关闭时启用）</strong></td>
+<td style="text-align:left"><strong>外部继续启动</strong>：默认主要用来<strong>恢复一度被 <code>*HOLD</code> 暂停的程序</strong>（从断点继续执行；若在 <code>6 系统.配置</code> 将“再开专用信号(外部 START)”设为无效，且无暂停中程序，才由示教器当前光标行启动）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[7]</code></strong></td>
+<td style="text-align:left"><strong><code>HOME</code></strong></td>
+<td style="text-align:left">上升沿 / 高电平（视宏配置）</td>
+<td style="text-align:left">回到预设参考零点位置（部分标准程序用于触发回 Home 宏）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[8]</code></strong></td>
+<td style="text-align:left"><strong><code>ENBL</code></strong></td>
+<td style="text-align:left"><strong>高电平有效（常态必须置 <code>1</code>）</strong></td>
+<td style="text-align:left"><strong>动作允许总使能</strong>：为 <code>0</code> 时禁止任何包含动作组的程序启动与点动，运行途中断开该信号会立刻让程序暂停</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[9..16]</code></strong></td>
+<td style="text-align:left"><strong><code>PNS1 ~ PNS8</code></strong>（或 <code>RSR1~8</code> / <code>STYLE1~8</code>）</td>
+<td style="text-align:left">二进制编码电平（1~255）</td>
+<td style="text-align:left">选定要执行的 PNS 程序号（二进制权重 <code>1, 2, 4, 8, 16, 32, 64, 128</code>）；当处于其他程序运行或暂停状态时忽略选号</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[17]</code></strong></td>
+<td style="text-align:left"><strong><code>PNSTROBE</code></strong></td>
+<td style="text-align:left">上升沿采样（高电平保持 ≥ 30ms）</td>
+<td style="text-align:left"><strong>PNS 选通脉冲</strong>：PLC 必须先将 <code>PNS1~8</code> 输出稳定后，再拉高 <code>PNSTROBE</code> 触发机器人采样读取程序号</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UI[18]</code></strong></td>
+<td style="text-align:left"><strong><code>PROD_START</code></strong></td>
+<td style="text-align:left"><strong>下降沿触发（高电平保持 ≥ 100ms 后拉低！）</strong></td>
+<td style="text-align:left"><strong>自动运转启动信号</strong>：<strong>从第 1 行开始执行由 PNS 选定的程序</strong>。必须在持续接通 100ms 以上后的<strong>下降沿</strong>才正式启动，<strong>绝对不能让其常 <code>1</code> 运行</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!CAUTION]<br>
+<strong>现场高频误区对比</strong>：</p>
+<ol>
+<li><strong><code>*IMSTP</code>、<code>*HOLD</code>、<code>*SFSPD</code> 名称前都带星号 <code>*</code></strong>，表示<strong>失电/置 0 动作</strong>！正常生产时 PLC 端<strong>必须持续输出 <code>1</code></strong>（配合 <code>UI[8] ENBL = 1</code>），只要漏写其中一个常 <code>1</code>，机器人永远动不了！</li>
+<li><strong><code>PROD_START</code> 与 <code>START</code> 都是下降沿触发，且职责不同</strong>：第一次开跑新选中的 PNS 程序必须用 <code>UI[18] PROD_START</code>（从第 1 行起步）；运行中途被 <code>*HOLD</code> 暂停后，<strong>千万不能再发 <code>PROD_START</code>（否则会忽略或从头重跑）</strong>，必须重新置 <code>UI[2] *HOLD = 1</code> 后发 <code>UI[6] START</code> 脉冲从断点续行！</li>
+</ol>
+</blockquote>
+<h2 id="外围输出信号表：UO-1-20-（机器人-→-PLC-输入-I）">外围输出信号表：<code>UO[1..20]</code>（机器人 → PLC 输入 I）</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">点位</th>
+<th style="text-align:left">信号名称</th>
+<th style="text-align:left">状态说明</th>
+<th style="text-align:left">PLC 程序判断关键用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>UO[1]</code></strong></td>
+<td style="text-align:left"><strong><code>CMDBENL</code></strong></td>
+<td style="text-align:left"><code>1</code> = 可接收外部控制输入</td>
+<td style="text-align:left">只有当“遥控条件成立 + 可动作条件成立 + 连续运转方式已选定（非单步）”三者同时满足才为 <code>1</code>。<strong>发 PNS/启动前必判此位</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[2]</code></strong></td>
+<td style="text-align:left"><strong><code>SYSRDY</code></strong></td>
+<td style="text-align:left"><code>1</code> = 系统伺服就绪</td>
+<td style="text-align:left"><code>ENBL=1</code> 且伺服电源接通（非报警态）时为 <code>1</code>，可作为准备就绪连锁标志</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[3]</code></strong></td>
+<td style="text-align:left"><strong><code>PROGRUN</code></strong></td>
+<td style="text-align:left"><code>1</code> = 程序正在执行中</td>
+<td style="text-align:left">核心运行反馈；一旦程序暂停或结束即跌落为 <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[4]</code></strong></td>
+<td style="text-align:left"><strong><code>PAUSED</code></strong></td>
+<td style="text-align:left"><code>1</code> = 程序处于暂停等待状态</td>
+<td style="text-align:left">判断是否可用 <code>UI[6] START</code> 续行的关键状态位</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[5]</code></strong></td>
+<td style="text-align:left"><strong><code>HELD</code></strong></td>
+<td style="text-align:left"><code>1</code> = 保持（Hold）触发中</td>
+<td style="text-align:left">示教器按住 Hold 键或 PLC 将 <code>UI[2] *HOLD</code> 置 <code>0</code> 期间持续输出 <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[6]</code></strong></td>
+<td style="text-align:left"><strong><code>FAULT</code></strong></td>
+<td style="text-align:left"><code>1</code> = 系统报警中</td>
+<td style="text-align:left">发生严重报警（Alarm）时输出（注意纯提示性 Warning 不会置位此位）；触发后应先停机并等待 <code>FAULT_RESET</code> 清除</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[7]</code></strong></td>
+<td style="text-align:left"><strong><code>ATPERCH</code></strong></td>
+<td style="text-align:left"><code>1</code> = 处于第 1 参考位置（Home/安全位）</td>
+<td style="text-align:left">联锁关键位：可判断机器人当前是否完全退出干涉区回到原点位</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[8]</code></strong></td>
+<td style="text-align:left"><strong><code>TPENBL</code></strong></td>
+<td style="text-align:left"><code>1</code> = 示教器开关已打在 ON</td>
+<td style="text-align:left">当该位为 <code>1</code> 时表明人工接管，PLC 应禁止外自动序列启动</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[9]</code></strong></td>
+<td style="text-align:left"><strong><code>BATALM</code></strong></td>
+<td style="text-align:left"><code>1</code> = 控制器或编码器后备电池低电压</td>
+<td style="text-align:left">需在通电状态下及时更换电池！切勿带电断电失零</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[10]</code></strong></td>
+<td style="text-align:left"><strong><code>BUSY</code></strong></td>
+<td style="text-align:left"><code>1</code> = 系统忙碌处理中</td>
+<td style="text-align:left">程序执行或示教器作业处理期间保持为 <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[11..18]</code></strong></td>
+<td style="text-align:left"><strong><code>SNO1 ~ SNO8</code></strong>（RSR 下为 <code>ACK1~8</code>）</td>
+<td style="text-align:left">当前确认的二进制程序号</td>
+<td style="text-align:left">收到 <code>PNSTROBE</code> 后以二进制形式回传给 PLC；PLC 应核对其是否等于下发的 <code>PNS1~8</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[19]</code></strong></td>
+<td style="text-align:left"><strong><code>SNACK</code></strong></td>
+<td style="text-align:left">高电平确认脉冲</td>
+<td style="text-align:left">与 <code>SNO1~8</code> 几乎同时（但不先于 <code>SNO</code>）拉高，作为机器人已接收 PNS 号的明确握手信号</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>UO[20]</code></strong></td>
+<td style="text-align:left"><strong><code>RESERVED</code></strong></td>
+<td style="text-align:left">系统预留</td>
+<td style="text-align:left">暂不使用</td>
+</tr>
+</tbody>
+</table>
+<h1 id="PNS-外部自动启动时序深度拆解">PNS 外部自动启动时序深度拆解</h1>
+<p>根据发那科官方技术文档中的 <strong>图 3.8.2(b) 基于 PNS 的自动运转顺序</strong>，机器人内部控制器在采样 <code>PNSTROBE</code> 和 <code>PROD_START</code> 时有着严格的时间窗要求：</p>
+<p><img src="https://img.zzzg.top/20261130021604422.png" alt="发那科官方图 3.8.2(b) 基于 PNS 的自动运转顺序原图"></p>
+<p>将官方图进一步扩充为包含 <strong>安全使能、报警复位、PNS 握手、启动与 <code>*HOLD</code> 暂停/<code>START</code> 恢复</strong> 的全流程 PLC 交互波形，便于编程时精准对齐每一步边沿：</p>
+<p><img src="https://img.zzzg.top/20261130021605411.png" alt="西门子 PLC 控制发那科机器人 PNS 启动及暂停恢复全流程时序波形图"></p>
+<h2 id="关键时间节点与-PLC-工程安全余量对照表">关键时间节点与 PLC 工程安全余量对照表</h2>
+<p>考虑到 PROFINET 周期扫描（通常 2~8ms）与机器人后台任务扫描节拍，PLC 代码绝不能紧贴手册下限写脉冲宽度，强烈建议按如下<strong>工程推荐余量</strong>编写定时器：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">时序阶段</th>
+<th style="text-align:left">动作说明</th>
+<th style="text-align:left">官方手册极限要求</th>
+<th style="text-align:left">PLC 工程推荐取值（加足余量）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>T1：选号预稳定</strong></td>
+<td style="text-align:left">先给出 <code>UI[9..16] PNS1~8</code>，再拉高 <code>UI[17] PNSTROBE</code></td>
+<td style="text-align:left">提前 <strong><code>&gt;= 0 ms</code></strong></td>
+<td style="text-align:left">提前 <strong><code>50 ms</code></strong> 稳定输出后再拉高 <code>PNSTROBE</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>T2：选通脉冲宽</strong></td>
+<td style="text-align:left"><code>UI[17] PNSTROBE</code> 保持高电平（机器人检测上升沿后以约 15ms 间隔连续采样 2 次确认）</td>
+<td style="text-align:left">约 <strong><code>&gt;= 30 ms</code></strong></td>
+<td style="text-align:left">保持 <strong><code>200 ms</code></strong>，或检测到 <code>UO[19] SNACK = 1</code> 且 <code>SNO == PNS</code> 后再拉低</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>T3：机器人应答窗</strong></td>
+<td style="text-align:left">从 <code>PNSTROBE</code> 上升沿到机器人更新输出 <code>SNO1~8</code> 与 <code>SNACK</code> 上升沿</td>
+<td style="text-align:left"><strong><code>&lt;= 130 ms</code></strong></td>
+<td style="text-align:left">PLC 等待握手超时看门狗设为 <strong><code>1500 ms ~ 3000 ms</code></strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>T4：确认转启动间隔</strong></td>
+<td style="text-align:left"><code>SNACK</code> 下降或拉高确认之后，拉高 <code>UI[18] PROD_START</code></td>
+<td style="text-align:left">间隔 <strong><code>&gt;= 0 ms</code></strong></td>
+<td style="text-align:left">建议在确认 <code>SNACK</code> 上升/完成且 <code>PNSTROBE</code> 已复归 <strong><code>50 ms</code></strong> 后再触发 <code>PROD_START</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>T5：启动脉冲宽（核心）</strong></td>
+<td style="text-align:left"><code>UI[18] PROD_START</code> 保持高电平后拉低（<strong>下降沿瞬间启动程序！</strong>）</td>
+<td style="text-align:left">保持 <strong><code>&gt;= 100 ms</code></strong>，始终不能常 ON</td>
+<td style="text-align:left">固定保持 <strong><code>200 ms</code></strong> 后主动拉低，等待 <code>PROGRUN = 1</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>T6：程序运行反馈</strong></td>
+<td style="text-align:left">从 <code>PROD_START</code> <strong>下降沿</strong>起至机器人置位 <code>UO[3] PROGRUN = 1</code></td>
+<td style="text-align:left"><strong><code>&lt;= 35 ms</code></strong></td>
+<td style="text-align:left">判断 <code>PROGRUN = 1</code> 确认超时阈值设为 <strong><code>1000 ms</code></strong></td>
+</tr>
+</tbody>
+</table>
+<h1 id="西门子-TIA-Portal-PLC-端完整编程实现">西门子 TIA Portal PLC 端完整编程实现</h1>
+<h2 id="1-建立清晰的数据结构（UDT）与-I-O-映射">1. 建立清晰的数据结构（UDT）与 I/O 映射</h2>
+<p>在 TIA Portal 中先建好 <code>UDT_Fanuc_UI</code>（24 位或 3 字节结构）与 <code>UDT_Fanuc_UO</code>（3 字节结构），绑定到硬件组态好的 <code>%Q</code> 与 <code>%I</code> 变量表中，消除魔数位偏移，提升程序可读性：</p>
+<ul>
+<li><strong>输入映射（机器人 <code>UO</code> → PLC <code>I</code>）</strong>：将硬件输入字节映射到 <code>FB</code> 输入或全局 DB，提取 <code>UO[1] CMDBENL</code>、<code>UO[2] SYSRDY</code>、<code>UO[3] PROGRUN</code>、<code>UO[4] PAUSED</code>、<code>UO[6] FAULT</code>、<code>UO[8] TPENBL</code>、<code>UO[19] SNACK</code> 以及单独拼成一个字节的 <code>bySNO</code>（对应 <code>UO[11..18]</code>）。</li>
+<li><strong>输出映射（PLC <code>Q</code> → 机器人 <code>UI</code>）</strong>：统一由控制功能块输出 <code>UI[1] *IMSTP</code>、<code>UI[2] *HOLD</code>、<code>UI[3] *SFSPD</code>、<code>UI[4] CSTOPI</code>、<code>UI[5] FAULT_RESET</code>、<code>UI[6] START</code>、<code>UI[8] ENBL</code>、<code>byPNS</code>（对应 <code>UI[9..16]</code>）、<code>UI[17] PNSTROBE</code>、<code>UI[18] PROD_START</code>。</li>
+</ul>
+<h2 id="2-标准状态机设计流程">2. 标准状态机设计流程</h2>
+<p>为了彻底解决“手动脉冲时序混乱、网络抖动误选程序”问题，采用 <strong>7 步状态机（Step 0 ~ Step 90）</strong> 封装功能块 <code>FB_Fanuc_PNS_Control</code>：</p>
+<p><img src="https://img.zzzg.top/20261130021606620.png" alt="TIA Portal 功能块 FB_Fanuc_PNS_Control 状态机流转逻辑图"></p>
+<h2 id="3-可直接复用的完整-SCL-功能块代码">3. 可直接复用的完整 SCL 功能块代码</h2>
+<p>下面是一份符合西门子 SCL 规范（内部定时器已全部采用多重背景声明）、带脉冲防呆、SNO 二进制一致性校验与超时保护的完整功能块参考实现：</p>
+<figure class="highlight pascal"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br></pre></td><td class="code"><pre><span class="line">FUNCTION_BLOCK &quot;FB_Fanuc_PNS_Control&quot;</span><br><span class="line"><span class="comment">&#123; S7_Optimized_Access := &#x27;TRUE&#x27; &#125;</span></span><br><span class="line">VERSION : <span class="number">0.1</span></span><br><span class="line">   VAR_INPUT </span><br><span class="line">      i_bSafetyChainOK : Bool;   <span class="comment">// 外部安全门、急停硬件回路就绪</span></span><br><span class="line">      i_bHoldCmd : Bool;         <span class="comment">// 外部工艺暂停请求 (1=请求暂停)</span></span><br><span class="line">      i_bStartAuto : Bool;       <span class="comment">// 自动循环启动命令 (上升沿有效)</span></span><br><span class="line">      i_bCycleStop : Bool;       <span class="comment">// 正常循环停止 (CSTOPI)</span></span><br><span class="line">      i_bResetError : Bool;      <span class="comment">// 故障复位确认按钮</span></span><br><span class="line">      i_byTargetPNS : Byte;      <span class="comment">// 目标程序号 (1..255, 0代表示教器当前程序)</span></span><br><span class="line">      i_uo_CMDBENL : Bool;       <span class="comment">// UO[1] 可接收外部输入</span></span><br><span class="line">      i_uo_SYSRDY : Bool;        <span class="comment">// UO[2] 伺服就绪</span></span><br><span class="line">      i_uo_PROGRUN : Bool;       <span class="comment">// UO[3] 程序运行中</span></span><br><span class="line">      i_uo_PAUSED : Bool;        <span class="comment">// UO[4] 程序暂停中</span></span><br><span class="line">      i_uo_FAULT : Bool;         <span class="comment">// UO[6] 机器人报警</span></span><br><span class="line">      i_uo_TPENBL : Bool;        <span class="comment">// UO[8] 示教器开启状态</span></span><br><span class="line">      i_uo_SNO : Byte;           <span class="comment">// UO[11..18] 机器人确认返回的程序号</span></span><br><span class="line">      i_uo_SNACK : Bool;         <span class="comment">// UO[19] PNS接收确认脉冲</span></span><br><span class="line">   END_VAR</span><br><span class="line"></span><br><span class="line">   VAR_OUTPUT </span><br><span class="line">      q_ui_IMSTP : Bool;         <span class="comment">// UI[1] 常1有效 (0=急停)</span></span><br><span class="line">      q_ui_HOLD : Bool;          <span class="comment">// UI[2] 常1有效 (0=暂停)</span></span><br><span class="line">      q_ui_SFSPD : Bool;         <span class="comment">// UI[3] 常1有效 (0=限速暂停)</span></span><br><span class="line">      q_ui_CSTOPI : Bool;        <span class="comment">// UI[4] 循环停止</span></span><br><span class="line">      q_ui_FAULT_RESET : Bool;   <span class="comment">// UI[5] 报警复位脉冲</span></span><br><span class="line">      q_ui_START : Bool;         <span class="comment">// UI[6] 暂停恢复启动 (下降沿有效)</span></span><br><span class="line">      q_ui_ENBL : Bool;          <span class="comment">// UI[8] 动作允许 (常1有效)</span></span><br><span class="line">      q_ui_PNS : Byte;           <span class="comment">// UI[9..16] 二进制程序号输出</span></span><br><span class="line">      q_ui_PNSTROBE : Bool;      <span class="comment">// UI[17] PNS选通脉冲</span></span><br><span class="line">      q_ui_PROD_START : Bool;    <span class="comment">// UI[18] 从首行自动启动 (下降沿有效)</span></span><br><span class="line">      q_bRunning : Bool;         <span class="comment">// 机器人处于正常运行状态</span></span><br><span class="line">      q_bBusy : Bool;            <span class="comment">// 启动握手进行中</span></span><br><span class="line">      q_bError : Bool;           <span class="comment">// 外部控制块握手超时或故障锁定</span></span><br><span class="line">      q_wErrorID : Word;         <span class="comment">// 故障代码: 16#8001=条件未就绪, 8002=SNACK超时, 8003=SNO不一致, 8004=PROGRUN超时</span></span><br><span class="line">   END_VAR</span><br><span class="line"></span><br><span class="line">   <span class="keyword">VAR</span> </span><br><span class="line">      statStep : Int := <span class="number">0</span>;</span><br><span class="line">      statTargetPNS : Byte;</span><br><span class="line">      statPrevStart : Bool;</span><br><span class="line">      statPrevHold : Bool;</span><br><span class="line">      <span class="comment">// 注意：内部定时器务必全部采用多重实例！</span></span><br><span class="line">      tonStepTimer <span class="comment">&#123;InstructionName := &#x27;TON_TIME&#x27;; LibVersion := &#x27;1.0&#x27;&#125;</span> : TON_TIME;</span><br><span class="line">      tonWatchdog <span class="comment">&#123;InstructionName := &#x27;TON_TIME&#x27;; LibVersion := &#x27;1.0&#x27;&#125;</span> : TON_TIME;</span><br><span class="line">   END_VAR</span><br><span class="line"></span><br><span class="line">   VAR_TEMP </span><br><span class="line">      tempStartRising : Bool;</span><br><span class="line">      tempResumeRising : Bool;</span><br><span class="line">   END_VAR</span><br><span class="line"></span><br><span class="line"><span class="keyword">BEGIN</span></span><br><span class="line">   <span class="comment">// 1. 边沿检测与常闭安全许可基底控制</span></span><br><span class="line">   #tempStartRising := #i_bStartAuto <span class="keyword">AND</span> <span class="keyword">NOT</span> #statPrevStart;</span><br><span class="line">   #statPrevStart := #i_bStartAuto;</span><br><span class="line">   #tempResumeRising := <span class="keyword">NOT</span> #i_bHoldCmd <span class="keyword">AND</span> #statPrevHold; <span class="comment">// HOLD撤销的时刻</span></span><br><span class="line">   #statPrevHold := #i_bHoldCmd;</span><br><span class="line"></span><br><span class="line">   #q_ui_IMSTP := #i_bSafetyChainOK;</span><br><span class="line">   #q_ui_SFSPD := #i_bSafetyChainOK;</span><br><span class="line">   #q_ui_ENBL  := #i_bSafetyChainOK;</span><br><span class="line">   #q_ui_HOLD  := #i_bSafetyChainOK <span class="keyword">AND</span> <span class="keyword">NOT</span> #i_bHoldCmd;</span><br><span class="line">   #q_ui_CSTOPI := #i_bCycleStop;</span><br><span class="line"></span><br><span class="line">   <span class="comment">// 全局故障自保护：安全链断开或外部停机请求时归零脉冲</span></span><br><span class="line">   <span class="keyword">IF</span> <span class="keyword">NOT</span> #i_bSafetyChainOK <span class="keyword">THEN</span></span><br><span class="line">      #q_ui_FAULT_RESET := FALSE;</span><br><span class="line">      #q_ui_PNSTROBE    := FALSE;</span><br><span class="line">      #q_ui_PROD_START  := FALSE;</span><br><span class="line">      #q_ui_START       := FALSE;</span><br><span class="line">      #statStep         := <span class="number">0</span>;</span><br><span class="line">   END_IF;</span><br><span class="line"></span><br><span class="line">   <span class="comment">// 2. 状态机主控逻辑</span></span><br><span class="line">   <span class="keyword">CASE</span> #statStep <span class="keyword">OF</span></span><br><span class="line">      <span class="number">0</span>: <span class="comment">// Step 0: Idle 待机与许可等待</span></span><br><span class="line">         #q_bBusy          := FALSE;</span><br><span class="line">         #q_ui_FAULT_RESET := FALSE;</span><br><span class="line">         #q_ui_PNSTROBE    := FALSE;</span><br><span class="line">         #q_ui_PROD_START  := FALSE;</span><br><span class="line">         #q_ui_START       := FALSE;</span><br><span class="line">         #tonStepTimer(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">         #tonWatchdog(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line"></span><br><span class="line">         <span class="keyword">IF</span> #tempStartRising <span class="keyword">AND</span> #i_bSafetyChainOK <span class="keyword">AND</span> <span class="keyword">NOT</span> #i_uo_TPENBL <span class="keyword">THEN</span></span><br><span class="line">            #q_bError      := FALSE;</span><br><span class="line">            #q_wErrorID    := <span class="number">16</span><span class="string">#0000</span>;</span><br><span class="line">            #statTargetPNS := #i_byTargetPNS;</span><br><span class="line">            #q_bBusy       := TRUE;</span><br><span class="line">            <span class="keyword">IF</span> #i_uo_FAULT <span class="keyword">THEN</span></span><br><span class="line">               #statStep := <span class="number">10</span>; <span class="comment">// 需要先清故障</span></span><br><span class="line">            ELSIF #i_uo_CMDBENL <span class="keyword">AND</span> #i_uo_SYSRDY <span class="keyword">THEN</span></span><br><span class="line">               #statStep := <span class="number">20</span>; <span class="comment">// 已就绪直接选号</span></span><br><span class="line">            <span class="keyword">ELSE</span></span><br><span class="line">               #statStep := <span class="number">10</span>; <span class="comment">// 等待就绪或复位一次</span></span><br><span class="line">            END_IF;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">10</span>: <span class="comment">// Step 10: 故障复位并等待 CMDBENL &amp; SYSRDY 就绪</span></span><br><span class="line">         #tonStepTimer(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#300</span>ms);</span><br><span class="line">         #tonWatchdog(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#3000</span>ms);</span><br><span class="line">         <span class="comment">// 输出 300ms 复位脉冲</span></span><br><span class="line">         #q_ui_FAULT_RESET := <span class="keyword">NOT</span> #tonStepTimer.Q;</span><br><span class="line"></span><br><span class="line">         <span class="keyword">IF</span> #tonStepTimer.Q <span class="keyword">AND</span> #i_uo_CMDBENL <span class="keyword">AND</span> #i_uo_SYSRDY <span class="keyword">AND</span> <span class="keyword">NOT</span> #i_uo_FAULT <span class="keyword">THEN</span></span><br><span class="line">            #tonStepTimer(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">            #tonWatchdog(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">            #statStep := <span class="number">20</span>;</span><br><span class="line">         ELSIF #tonWatchdog.Q <span class="keyword">THEN</span></span><br><span class="line">            #q_wErrorID := <span class="number">16</span><span class="string">#8001</span>; <span class="comment">// 遥控条件或伺服就绪超时</span></span><br><span class="line">            #statStep   := <span class="number">90</span>;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">20</span>: <span class="comment">// Step 20: 输出 PNS1~8 稳定 50ms 后拉高 PNSTROBE</span></span><br><span class="line">         #q_ui_PNS := #statTargetPNS;</span><br><span class="line">         #tonStepTimer(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#50</span>ms);</span><br><span class="line">         <span class="keyword">IF</span> #tonStepTimer.Q <span class="keyword">THEN</span></span><br><span class="line">            #q_ui_PNSTROBE := TRUE;</span><br><span class="line">            #tonStepTimer(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">            #statStep := <span class="number">30</span>;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">30</span>: <span class="comment">// Step 30: 保持 PNSTROBE (&gt;=200ms) 并等待 SNACK 核对 SNO</span></span><br><span class="line">         #tonStepTimer(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#200</span>ms);</span><br><span class="line">         #tonWatchdog(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#2000</span>ms);</span><br><span class="line"></span><br><span class="line">         <span class="keyword">IF</span> #tonStepTimer.Q <span class="keyword">AND</span> #i_uo_SNACK <span class="keyword">THEN</span></span><br><span class="line">            <span class="keyword">IF</span> #i_uo_SNO = #statTargetPNS <span class="keyword">THEN</span></span><br><span class="line">               #q_ui_PNSTROBE := FALSE;</span><br><span class="line">               #tonStepTimer(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">               #tonWatchdog(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">               #statStep := <span class="number">35</span>;</span><br><span class="line">            <span class="keyword">ELSE</span></span><br><span class="line">               #q_wErrorID := <span class="number">16</span><span class="string">#8003</span>; <span class="comment">// 返回程序号 SNO 与目标 PNS 不一致</span></span><br><span class="line">               #statStep   := <span class="number">90</span>;</span><br><span class="line">            END_IF;</span><br><span class="line">         ELSIF #tonWatchdog.Q <span class="keyword">THEN</span></span><br><span class="line">            #q_wErrorID := <span class="number">16</span><span class="string">#8002</span>; <span class="comment">// 等待 SNACK 应答超时</span></span><br><span class="line">            #statStep   := <span class="number">90</span>;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">35</span>: <span class="comment">// Step 35: SNACK与PNSTROBE关闭后延时 50ms 间隔再给 PROD_START</span></span><br><span class="line">         #tonStepTimer(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#50</span>ms);</span><br><span class="line">         <span class="keyword">IF</span> #tonStepTimer.Q <span class="keyword">THEN</span></span><br><span class="line">            #q_ui_PROD_START := TRUE;</span><br><span class="line">            #tonStepTimer(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">            #statStep := <span class="number">40</span>;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">40</span>: <span class="comment">// Step 40: PROD_START 高电平保持 200ms 后拉低（下降沿触发启动！）</span></span><br><span class="line">         #tonStepTimer(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#200</span>ms);</span><br><span class="line">         <span class="keyword">IF</span> #tonStepTimer.Q <span class="keyword">THEN</span></span><br><span class="line">            #q_ui_PROD_START := FALSE; <span class="comment">// 主动制造下降沿触发执行</span></span><br><span class="line">            #tonStepTimer(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">            #statStep := <span class="number">45</span>;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">45</span>: <span class="comment">// Step 45: 等待 UO[3] PROGRUN 置 1 确认已开始运行</span></span><br><span class="line">         #tonWatchdog(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#1500</span>ms);</span><br><span class="line">         <span class="keyword">IF</span> #i_uo_PROGRUN <span class="keyword">THEN</span></span><br><span class="line">            #tonWatchdog(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">            #q_bBusy  := FALSE;</span><br><span class="line">            #statStep := <span class="number">50</span>;</span><br><span class="line">         ELSIF #tonWatchdog.Q <span class="keyword">THEN</span></span><br><span class="line">            #q_wErrorID := <span class="number">16</span><span class="string">#8004</span>; <span class="comment">// 未检测到 PROGRUN=1 启动反馈</span></span><br><span class="line">            #statStep   := <span class="number">90</span>;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">50</span>: <span class="comment">// Step 50: 自动运行监控及 HOLD 暂停后用 START 恢复</span></span><br><span class="line">         #q_bBusy := FALSE;</span><br><span class="line">         <span class="comment">// 若机器人被 HOLD 暂停且现在已解除 HOLD 请求，通过 UI[6] START 脉冲续行</span></span><br><span class="line">         <span class="keyword">IF</span> #i_uo_PAUSED <span class="keyword">AND</span> <span class="keyword">NOT</span> #i_bHoldCmd <span class="keyword">AND</span> <span class="keyword">NOT</span> #i_uo_FAULT <span class="keyword">THEN</span></span><br><span class="line">            <span class="keyword">IF</span> #tempStartRising <span class="keyword">OR</span> #tempResumeRising <span class="keyword">THEN</span></span><br><span class="line">               #statStep := <span class="number">55</span>;</span><br><span class="line">            END_IF;</span><br><span class="line">         ELSIF #i_uo_FAULT <span class="keyword">THEN</span></span><br><span class="line">            #q_wErrorID := <span class="number">16</span><span class="string">#8005</span>; <span class="comment">// 运行期间发生机器人报警</span></span><br><span class="line">            #statStep   := <span class="number">90</span>;</span><br><span class="line">         ELSIF <span class="keyword">NOT</span> #i_uo_PROGRUN <span class="keyword">AND</span> <span class="keyword">NOT</span> #i_uo_PAUSED <span class="keyword">THEN</span></span><br><span class="line">            <span class="comment">// 程序正常走到 END 结束，回到待机 Step 0</span></span><br><span class="line">            #statStep := <span class="number">0</span>;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">55</span>: <span class="comment">// Step 55: 输出 START 脉冲 (高电平 200ms 后下降沿续行)</span></span><br><span class="line">         #tonStepTimer(<span class="keyword">IN</span> := TRUE, PT := T<span class="string">#200</span>ms);</span><br><span class="line">         #q_ui_START := <span class="keyword">NOT</span> #tonStepTimer.Q;</span><br><span class="line">         <span class="keyword">IF</span> #tonStepTimer.Q <span class="keyword">THEN</span></span><br><span class="line">            #tonStepTimer(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">            <span class="keyword">IF</span> #i_uo_PROGRUN <span class="keyword">OR</span> <span class="keyword">NOT</span> #i_uo_PAUSED <span class="keyword">THEN</span></span><br><span class="line">               #statStep := <span class="number">50</span>;</span><br><span class="line">            END_IF;</span><br><span class="line">         END_IF;</span><br><span class="line"></span><br><span class="line">      <span class="number">90</span>: <span class="comment">// Step 90: 故障锁定保护状态，等待人工复位</span></span><br><span class="line">         #q_bBusy          := FALSE;</span><br><span class="line">         #q_bError         := TRUE;</span><br><span class="line">         #q_ui_FAULT_RESET := FALSE;</span><br><span class="line">         #q_ui_PNSTROBE    := FALSE;</span><br><span class="line">         #q_ui_PROD_START  := FALSE;</span><br><span class="line">         #q_ui_START       := FALSE;</span><br><span class="line">         #tonStepTimer(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line">         #tonWatchdog(<span class="keyword">IN</span> := FALSE, PT := T<span class="string">#0</span>ms);</span><br><span class="line"></span><br><span class="line">         <span class="keyword">IF</span> #i_bResetError <span class="keyword">THEN</span></span><br><span class="line">            #q_ui_FAULT_RESET := TRUE;</span><br><span class="line">            <span class="keyword">IF</span> <span class="keyword">NOT</span> #i_uo_FAULT <span class="keyword">THEN</span></span><br><span class="line">               #q_bError   := FALSE;</span><br><span class="line">               #q_wErrorID := <span class="number">16</span><span class="string">#0000</span>;</span><br><span class="line">               #statStep   := <span class="number">0</span>;</span><br><span class="line">            END_IF;</span><br><span class="line">         END_IF;</span><br><span class="line">   END_CASE;</span><br><span class="line"></span><br><span class="line">   #q_bRunning := (#statStep = <span class="number">50</span>) <span class="keyword">AND</span> #i_uo_PROGRUN;</span><br><span class="line">END_FUNCTION_BLOCK</span><br></pre></td></tr></table></figure>
+<h1 id="现场联调高频故障排障速查表">现场联调高频故障排障速查表</h1>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">现场报错或异常现象</th>
+<th style="text-align:left">最常见根本原因</th>
+<th style="text-align:left">精准排查与处理办法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>UO[1] CMDBENL</code> 始终不置 1</strong></td>
+<td style="text-align:left">1. 示教器开关未打到 <code>OFF</code>（<code>TPENBL=1</code>）<br>2. 控制柜模式不在 <code>AUTO</code> 或未设 <code>Remote</code><br>3. <code>UI[1..3, 8]</code> 有任一信号为 <code>0</code><br>4. 处于单步（STEP）调试模式</td>
+<td style="text-align:left">依次检查示教器左上角状态、遥控开关设定、<code>STATUS -&gt; I/O -&gt; UOP</code> 中确认 <code>UI[1,2,3,8]</code> 均为绿底 <code>ON</code>，并按示教器 <code>STEP</code> 键切回连续运转</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>选号 1 结果机器人跑成其它号码或报“程序找不到”</strong></td>
+<td style="text-align:left">西门子 PLC <code>QB/QW</code> <strong>高低字节顺序</strong>或位偏移和机器人端 <code>UI[9..16]</code> 没对上（偏移 1 位/高低字节反转）</td>
+<td style="text-align:left">PLC 只输出 <code>PNS1=1</code>（二进制 <code>1</code>），去示教器 UOP 监控页看究竟哪个 <code>UI[x]</code> 亮了，迅速定位精确字节对齐关系</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>给 <code>PROD_START</code> 置 1 后机器人一动不动</strong></td>
+<td style="text-align:left">把 <code>PROD_START</code> 写成了长通信号（<code>SET</code> 没拉低）</td>
+<td style="text-align:left">牢记 <strong><code>PROD_START</code> 与 <code>START</code> 都是下降沿触发</strong>，保持 100ms 以上高电平后必须主动拉低才起步</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>机器人速度极慢，示教器右下角显示倍率被限制</strong></td>
+<td style="text-align:left"><code>UI[3] *SFSPD</code>（安全速度信号）为 <code>0</code>，触发了栅栏降速限制</td>
+<td style="text-align:left">检查安全门继电器回路以及 PLC 端 <code>UI[3]</code> 映射输出，确认处于运行允许态时置 <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>按了 <code>HOLD</code> 停下后，无法在原断点接着跑</strong></td>
+<td style="text-align:left">解除 <code>*HOLD</code> 后误再次发 <code>PROD_START</code>，或者机器人系统设置禁止外部 <code>START</code> 再开</td>
+<td style="text-align:left">先保证 <code>UI[2] *HOLD = 1</code>，随后通过 <code>UI[6] START</code> 的 200ms 下降沿脉冲续行；并在 <code>SYSTEM -&gt; Config</code> 核对外部 <code>START</code> 配置</td>
+</tr>
+</tbody>
+</table>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/e62c8a91/">https://yuqi.im/posts/e62c8a91/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/PROFINET/">PROFINET</a><a class="post-meta__tags" href="/tags/%E8%A5%BF%E9%97%A8%E5%AD%90PLC/">西门子PLC</a><a class="post-meta__tags" href="/tags/FANUC/">FANUC</a><a class="post-meta__tags" href="/tags/%E5%8F%91%E9%82%A3%E7%A7%91%E6%9C%BA%E5%99%A8%E4%BA%BA/">发那科机器人</a><a class="post-meta__tags" href="/tags/%E5%A4%96%E9%83%A8%E8%87%AA%E5%8A%A8/">外部自动</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261130021603429.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/c4a8e21b/" title="西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南"><img class="cover" src="https://img.zzzg.top/20261130021555581.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南</div></div><div class="info-2"><div class="info-item-1">系统梳理西门子 TIA Portal 中 S7-GRAPH 顺控编程体系结构、分支跳转规则、动作限定符（N/S/R/D/L 与 S1/V1/L1/A1 事件）、步时间监视与学习模式、块接口工作模式，并结合 ProDiag 图文实战演示从 PLC 报警使能到 Comfort HMI 画面控件跳转与 PLC Code View 在线故障诊断的完整配置流程。</div></div></div></a><a class="pagination-related" href="/posts/90efed46/" title="西门子S7-1500基于TIA Portal建立开放式TCP/IP通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130015727260.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子S7-1500基于TIA Portal建立开放式TCP/IP通信完整指南</div></div><div class="info-2"><div class="info-item-1">基于 TIA Portal 详细演示西门子 S7-1500 PLC 作为 TCP 服务器与第三方设备（PC 客户端）建立开放式以太网 TCP/IP 通信的全流程，包括电脑与 CPU IP 分配、CPU1511-1 PN 硬件组态、发送/接收全局 DB 创建、TSEND_C 连接参数组态（TCP_连接_1 / 本地端口 2000）、TRCV 接收块联动，以及在线诊断连接状态查看。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130024006596.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</div></div><div class="info-2"><div class="info-item-1">详尽整理西门子 S7-1500 PLC 通过 PROFINET 连接 RF180C 工业识别通信模块并操作 RF300（RF340R/RF340T）载码体的完整实战方案，涵盖 TIA Portal 硬件组态与等址检查、新版 TO_Ident 工艺对象与旧版 IID_HW_CONNECT 两种编程方案详解、Reset_Reader/Write/Read 指令参数表、Watch 表读写测试及 LED/STATUS 排障。</div></div></div></a><a class="pagination-related" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"><img class="cover" src="https://img.zzzg.top/20261129002210127.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</div></div><div class="info-2"><div class="info-item-1">全面梳理西门子 SINAMICS V90 PN 伺服在速度控制与 EPOS 基本定位模式下的常用 PROFINET 报文（1/2/3/5/7/9/102/105/110/111）、GSD 与 HSP 的选型区别，以及 V-ASSISTANT 通过以太网直连调试 V90 PN 的入门步骤。</div></div></div></a><a class="pagination-related" href="/posts/e3c5665a/" title="康耐视In-Sight 3800相机与西门子PLC PROFINET通讯组态指南"><img class="cover" src="https://img.zzzg.top/20261129000523861.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-28</div><div class="info-item-2">康耐视In-Sight 3800相机与西门子PLC PROFINET通讯组态指南</div></div><div class="info-2"><div class="info-item-1">康耐视 In-Sight 3800 系列智能相机与西门子 S7-1200 PLC 的 PROFINET IO 通讯完整组态指南，涵盖 In-Sight Vision Suite 电子表格函数配置、TIA Portal V17 GSD 安装与硬件组态、拍照触发与数据收发、按 ID/名称切换 Job、完整 PROFINET 信号位定义表、交互时序图及参考 PLC 程序。</div></div></div></a><a class="pagination-related" href="/posts/2ad9ae5a/" title="康耐视In-Sight视觉相机作业调试实战：调光、定位、ViDi EL分类与多作业切换"><img class="cover" src="https://img.zzzg.top/20261129011729696.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">康耐视In-Sight视觉相机作业调试实战：调光、定位、ViDi EL分类与多作业切换</div></div><div class="info-2"><div class="info-item-1">基于 In-Sight Vision Suite 完整记录康耐视视觉相机（In-Sight 2800/3800 等）从 IP 与 PROFINET 绕过用户数据设置、自动调光与 HDR 对焦、查找图案定位与掩膜阈值技巧、ViDi EL 深度学习分类工具训练与多特征单定位防误差叠加，到数学逻辑综合输出（And/Or）、PROFINET 格式化数据映射及多作业数字前缀切换的全流程实战步骤。</div></div></div></a><a class="pagination-related" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"><img class="cover" src="https://img.zzzg.top/20261129010511269.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</div></div><div class="info-2"><div class="info-item-1">详解 SEW MOVITRAC MC07B 变频器搭配 FSC11B 通讯卡与 DFE32B/UOH11B PROFINET IO 网关实现一拖八总线控制的完整工程步骤，涵盖水平与升降硬件接线、Def IP 与 AS 拨码开关铁律、FBG11B 面板参数设置、3PD 过程数据（PO1~PO3 / PI1~PI3）精确换算公式、EMC 屏蔽接地及电柜散热维护规范。</div></div></div></a><a class="pagination-related" href="/posts/0551f15d/" title="西门子PROFINET网络调试和诊断神器PRONETA入门实战指南"><img class="cover" src="https://img.zzzg.top/20261130015639503.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子PROFINET网络调试和诊断神器PRONETA入门实战指南</div></div><div class="info-2"><div class="info-item-1">详解西门子免安装 PROFINET 网络调试与诊断工具 PRONETA 的完整用法，涵盖网卡与第三方设备 IP 扫描设置、自动拓扑识别与 XML/Excel 导出、无需 PLC 直接对 ET200 分布式 I/O 分配设备名与 IP、DI/DO/AI/AO 现场打点测试、IO 事件日志与断线诊断及验收报告导出。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BD%AF%E7%A1%AC%E4%BB%B6%E5%87%86%E5%A4%87"><span class="toc-text">系统架构与软硬件准备</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A1%AC%E4%BB%B6%E4%B8%8E%E8%BD%AF%E4%BB%B6%E6%B8%85%E5%8D%95"><span class="toc-text">硬件与软件清单</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PROFINET-%E9%80%9A%E4%BF%A1%E5%8F%8C%E7%AB%AF%E7%BB%84%E6%80%81%E6%AD%A5%E9%AA%A4"><span class="toc-text">PROFINET 通信双端组态步骤</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%BE%A7%E8%AE%BE%E7%BD%AE%EF%BC%88PROFINET-Device-I-O-%E6%98%A0%E5%B0%84%EF%BC%89"><span class="toc-text">机器人侧设置（PROFINET Device &amp; I&#x2F;O 映射）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A5%BF%E9%97%A8%E5%AD%90-PLC-%E4%BE%A7%E7%BB%84%E6%80%81%EF%BC%88TIA-Portal%EF%BC%89"><span class="toc-text">西门子 PLC 侧组态（TIA Portal）</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%A4%96%E9%83%A8%E8%87%AA%E5%8A%A8%E8%BF%90%E8%A1%8C%E5%89%8D%E6%8F%90%E4%B8%8E%E7%A8%8B%E5%BA%8F%E5%90%AF%E5%8A%A8%E6%A8%A1%E5%BC%8F%E5%AF%B9%E6%AF%94"><span class="toc-text">外部自动运行前提与程序启动模式对比</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#PLC-%E6%88%90%E5%8A%9F%E6%8E%A5%E7%AE%A1%E5%A4%96%E9%83%A8%E5%90%AF%E5%8A%A8%E7%9A%84-5-%E9%A1%B9%E7%A1%AC%E6%80%A7%E6%9D%A1%E4%BB%B6"><span class="toc-text">PLC 成功接管外部启动的 5 项硬性条件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E7%A7%8D%E5%A4%96%E9%83%A8%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E6%96%B9%E5%BC%8F%E5%AF%B9%E6%AF%94"><span class="toc-text">四种外部自动启动方式对比</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8F%91%E9%82%A3%E7%A7%91%E5%A4%96%E5%9B%B4%E8%AE%BE%E5%A4%87%E7%B3%BB%E7%BB%9F%E4%BF%A1%E5%8F%B7%E5%85%A8%E8%A7%A3%EF%BC%88UI-UO%EF%BC%89"><span class="toc-text">发那科外围设备系统信号全解（UI &#x2F; UO）</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%96%E5%9B%B4%E8%BE%93%E5%85%A5%E4%BF%A1%E5%8F%B7%E8%A1%A8%EF%BC%9AUI-1-18-%EF%BC%88PLC-%E8%BE%93%E5%87%BA-Q-%E2%86%92-%E6%9C%BA%E5%99%A8%E4%BA%BA%EF%BC%89"><span class="toc-text">外围输入信号表：UI[1..18]（PLC 输出 Q → 机器人）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%96%E5%9B%B4%E8%BE%93%E5%87%BA%E4%BF%A1%E5%8F%B7%E8%A1%A8%EF%BC%9AUO-1-20-%EF%BC%88%E6%9C%BA%E5%99%A8%E4%BA%BA-%E2%86%92-PLC-%E8%BE%93%E5%85%A5-I%EF%BC%89"><span class="toc-text">外围输出信号表：UO[1..20]（机器人 → PLC 输入 I）</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PNS-%E5%A4%96%E9%83%A8%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8%E6%97%B6%E5%BA%8F%E6%B7%B1%E5%BA%A6%E6%8B%86%E8%A7%A3"><span class="toc-text">PNS 外部自动启动时序深度拆解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E6%97%B6%E9%97%B4%E8%8A%82%E7%82%B9%E4%B8%8E-PLC-%E5%B7%A5%E7%A8%8B%E5%AE%89%E5%85%A8%E4%BD%99%E9%87%8F%E5%AF%B9%E7%85%A7%E8%A1%A8"><span class="toc-text">关键时间节点与 PLC 工程安全余量对照表</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%A5%BF%E9%97%A8%E5%AD%90-TIA-Portal-PLC-%E7%AB%AF%E5%AE%8C%E6%95%B4%E7%BC%96%E7%A8%8B%E5%AE%9E%E7%8E%B0"><span class="toc-text">西门子 TIA Portal PLC 端完整编程实现</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%BB%BA%E7%AB%8B%E6%B8%85%E6%99%B0%E7%9A%84%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%EF%BC%88UDT%EF%BC%89%E4%B8%8E-I-O-%E6%98%A0%E5%B0%84"><span class="toc-text">1. 建立清晰的数据结构（UDT）与 I&#x2F;O 映射</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%A0%87%E5%87%86%E7%8A%B6%E6%80%81%E6%9C%BA%E8%AE%BE%E8%AE%A1%E6%B5%81%E7%A8%8B"><span class="toc-text">2. 标准状态机设计流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%8F%AF%E7%9B%B4%E6%8E%A5%E5%A4%8D%E7%94%A8%E7%9A%84%E5%AE%8C%E6%95%B4-SCL-%E5%8A%9F%E8%83%BD%E5%9D%97%E4%BB%A3%E7%A0%81"><span class="toc-text">3. 可直接复用的完整 SCL 功能块代码</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%8E%B0%E5%9C%BA%E8%81%94%E8%B0%83%E9%AB%98%E9%A2%91%E6%95%85%E9%9A%9C%E6%8E%92%E9%9A%9C%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="toc-text">现场联调高频故障排障速查表</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"><img src="https://img.zzzg.top/20261130024021377.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"/></a><div class="content"><a class="title" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img src="https://img.zzzg.top/20261130024000350.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"/></a><div class="content"><a class="title" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img src="https://img.zzzg.top/20261130023948419.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"/></a><div class="content"><a class="title" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img src="https://img.zzzg.top/20261130024006596.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"/></a><div class="content"><a class="title" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"><img src="https://img.zzzg.top/20261130021603429.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"/></a><div class="content"><a class="title" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</a><time datetime="2026-11-29T18:10:00.000Z" title="发表于 2026-11-30 02:10:00">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>

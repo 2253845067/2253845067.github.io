@@ -1,0 +1,592 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="系统梳理西门子 TIA Portal 中 S7-GRAPH 顺控编程体系结构、分支跳转规则、动作限定符（N&#x2F;S&#x2F;R&#x2F;D&#x2F;L 与 S1&#x2F;V1&#x2F;L1&#x2F;A1 事件）、步时间监视与学习模式、块接口工作模式，并结合 ProDiag 图文实战演示从 PLC 报警使能到 Comfort HMI 画面控件跳转与 PLC Code View 在线故障诊断的完整配置流程。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南">
+<meta property="og:url" content="https://yuqi.im/posts/c4a8e21b/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="系统梳理西门子 TIA Portal 中 S7-GRAPH 顺控编程体系结构、分支跳转规则、动作限定符（N&#x2F;S&#x2F;R&#x2F;D&#x2F;L 与 S1&#x2F;V1&#x2F;L1&#x2F;A1 事件）、步时间监视与学习模式、块接口工作模式，并结合 ProDiag 图文实战演示从 PLC 报警使能到 Comfort HMI 画面控件跳转与 PLC Code View 在线故障诊断的完整配置流程。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261130021555581.png">
+<meta property="article:published_time" content="2026-11-29T18:10:00.000Z">
+<meta property="article:modified_time" content="2026-11-29T18:10:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="GRAPH">
+<meta property="article:tag" content="ProDiag">
+<meta property="article:tag" content="S7-1500">
+<meta property="article:tag" content="TIA Portal">
+<meta property="article:tag" content="西门子">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261130021555581.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南",
+  "url": "https://yuqi.im/posts/c4a8e21b/",
+  "image": "https://img.zzzg.top/20261130021555581.png",
+  "datePublished": "2026-11-29T18:10:00.000Z",
+  "dateModified": "2026-11-29T18:10:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/c4a8e21b/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261130021555581.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-29T18:10:00.000Z" title="发表于 2026-11-30 02:10:00">2026-11-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-29T18:10:00.000Z" title="更新于 2026-11-30 02:10:00">2026-11-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-30 02:10:00&quot;}" hidden></div><p>在自动化产线、压装工位与多工步搬运节拍控制中，如果用传统的梯形图（LAD）或置位/复位标志位去堆砌十几步甚至上百步的工艺流程，一旦现场卡步或互锁条件不满足，排查故障往往只能靠工程师连电脑逐行翻找程序。<strong>西门子 S7-GRAPH（简称 GRAPH）</strong> 是专门面向顺序控制系统的图形化编程语言，配合 <strong>ProDiag</strong> 监控报警与 HMI 诊断控件，可以在触摸屏上实现“一键定位当前卡在哪一步、哪个条件没满足”的免电脑可视化诊断。</p>
+<p>本文结合西门子 S7-1500 编程操作手册与 ProDiag 官方组态指南，从底层运行机理到 HMI 联调实战，完整拆解 GRAPH + ProDiag 的工程落地方法。</p>
+<h1 id="GRAPH-顺控体系结构与扫描机制">GRAPH 顺控体系结构与扫描机制</h1>
+<h2 id="三个核心组成部分">三个核心组成部分</h2>
+<p>在 TIA Portal 中构建一个标准 GRAPH 顺序控制系统，至少依赖以下三个协同工作的程序块：</p>
+<ol>
+<li><strong>调用代码块（OB / FC / FB）</strong>：在循环中负责周期性触发 GRAPH 函数块执行；一般以单背景方式调用，也可在大型工位中作为多重背景被上层 FB 调用。</li>
+<li><strong>GRAPH 函数块（GRAPH FB）</strong>：内部包含前永久指令、一个或多个顺控器（Sequence）中的步（Step）与转换条件（Transition），以及后永久指令。</li>
+<li><strong>背景数据块（Instance DB）</strong>：由系统自动分配，用于保存当前活动步号、互锁/监控诊断状态、步激活计时与操作模式接口参数。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130021534512.png" alt="GRAPH 顺序控制系统三块协同与扫描周期结构"></p>
+<h2 id="周期执行顺序与-CPU-性能提示">周期执行顺序与 CPU 性能提示</h2>
+<p>每个扫描周期内，调用块触发 GRAPH FB 后严格按三段式执行：<strong>先执行前永久指令（Permanent pre-instructions） → 再处理当前所有活动步中的动作 → 最后执行后永久指令（Permanent post-instructions）</strong>。</p>
+<blockquote>
+<p>[!NOTE]</p>
+<ol>
+<li><strong>永久指令无论是否存在活动步，每个周期都会执行</strong>：非常适合用来编写急停汇总、手自动切换预处理、步进完成标志归纳等必须常驻扫描的逻辑。</li>
+<li><strong>CPU 扫描负载考量</strong>：由于 GRAPH 内置隐式诊断、过程协调与多种工作模式状态机，单块处理时间比同等逻辑的 SCL/LAD 略长；建议按工位/独立动作单元合理拆分顺控块，并按需裁剪块接口参数集，不要把全线几百步全塞进同一个 GRAPH FB。</li>
+</ol>
+</blockquote>
+<h1 id="顺控元素与分支跳转规则">顺控元素与分支跳转规则</h1>
+<h2 id="并行分支（AND）与选择分支（OR）的本质区别">并行分支（AND）与选择分支（OR）的本质区别</h2>
+<p>GRAPH 支持在顺控器中插入两种经典分支结构，两者的图形符号与激活规则截然不同：</p>
+<p><img src="https://img.zzzg.top/20261130021535227.png" alt="GRAPH 并行分支与选择分支图形及优先规则对比"></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">分支类型</th>
+<th style="text-align:left">图形特征</th>
+<th style="text-align:left">激活与执行机制</th>
+<th style="text-align:left">优先级 / 收口约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>并行分支（AND 分支）</strong></td>
+<td style="text-align:left"><strong>双横线</strong>（分支起止均为双横线）</td>
+<td style="text-align:left">只要双横线上方紧邻的转换条件满足，双横线下的<strong>所有分支同时激活</strong>并行执行</td>
+<td style="text-align:left">收口时须等所有并行分支均到达各自末尾（收口前一个共同转换条件同步汇聚）；若要用跳转或顺序结尾结束单个并行分支，前面必须带有一个转换条件</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>选择分支（OR 分支）</strong></td>
+<td style="text-align:left"><strong>单横线</strong>（以各分支顶部独立的转换条件开头）</td>
+<td style="text-align:left">按照<strong>最先满足的转换条件</strong>，只激活对应的那一条分支（单顺控程序最多支持 125 个选择分支）</td>
+<td style="text-align:left">当多个转换条件<strong>同时满足</strong>时：自动/半自动模式下<strong>最左边分支优先级最高</strong>；手动模式下最先满足者优先（勾选调试选项“处理所有转换条件”时均按转换编号最小者优先）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="闭环跳转与跳过步规则">闭环跳转与跳过步规则</h2>
+<ul>
+<li><strong>跳转到步（Jump）</strong>：只能在顺控程序或分支末尾插入跳转元素（若在并行分支末尾跳转，最后一个元素必须先是转换条件），用于实现循环节拍。注意<strong>避免从转换条件直接跳转到其紧邻的前导步</strong>——如确需回跳等待，中间应插入一个不含任何动作或仅含简单转换的空步。</li>
+<li><strong>关闭分支与顺序结尾（End of sequence）</strong>：分支不采用跳转循环时，可用“关闭分支”合流回父分支，或用黑点“顺序结尾”终止该顺序流。</li>
+<li><strong>跳过步（Skip Steps）</strong>：当某一步的前导转换条件与后续转换条件在同一周期内同时满足时，可在“选项 → 设置 → PLC 编程 → GRAPH”中启用跳过步属性，避免无效脉冲输出或无意义停留一周期。</li>
+</ul>
+<h1 id="单步内部结构与动作限定符全解">单步内部结构与动作限定符全解</h1>
+<h2 id="编程窗口与两种核心视图">编程窗口与两种核心视图</h2>
+<p>在 TIA Portal 中打开 GRAPH FB，左侧<strong>导航视图（Navigation）<strong>可快速切换“前永久指令 / 顺控器 / 后永久指令 / 报警”，右侧</strong>工作区</strong>则支持<strong>顺序视图（Sequence view）<strong>与双击某一步进入的</strong>单步视图（Single step view）</strong>。</p>
+<p><img src="https://img.zzzg.top/20261130021536812.png" alt="GRAPH 编程窗口三区布局与导航概览"></p>
+<p>点开单步视图后，每一步从上到下严格划分为 6 个工程区域：<strong>① 步标题 → ② 步注释 → ③ 互锁条件 <code>-(C)-</code> → ④ 监控条件 <code>-(V)-</code> → ⑤ 动作表 → ⑥ 紧随其后的转换条件</strong>。</p>
+<p><img src="https://img.zzzg.top/20261130021538005.png" alt="GRAPH 单步视图内部 6 大功能分区"></p>
+<h2 id="互锁条件-C-与监控条件-V-的关键区别">互锁条件 <code>-(C)-</code> 与监控条件 <code>-(V)-</code> 的关键区别</h2>
+<p>很多初学者容易混淆“互锁（Interlock）”和“监控（Supervision）”，在 GRAPH 中两者的安全语义完全不同：</p>
+<ul>
+<li><strong>互锁条件 <code>-(C)-</code>（“动作执行的前提条件”）</strong>：只要能流能正常驱动互锁线圈 <code>-(C)-</code>，说明互锁满足；一旦条件断开（互锁不满足），<strong>不会激活或执行与 <code>-(C)-</code> 关联的受控动作</strong>，但不一定阻断顺控跳转到下一步（取决于关联设定）。</li>
+<li><strong>监控条件 <code>-(V)-</code>（“故障报警与卡步条件”）</strong>：逻辑与互锁正好相反！当监控梯级能流接通并点亮监控线圈 <code>-(V)-</code> 时，表示<strong>发生了故障或异常</strong>（例如超时未到位、传感器冲突）。一旦触发 <code>-(V)-</code>，当前步会被强制挂起保持故障状态（不会转入下一步），直至故障排除且通过 <code>ACK_EF</code> / <code>ACK</code> 确认后才继续流转。</li>
+</ul>
+<h2 id="标准动作与事件型动作限定符">标准动作与事件型动作限定符</h2>
+<p>每一条动作指令由 <strong>互锁关联（可选） + 事件（可选） + 标识符（必需） + 操作数/赋值/块调用（必需）</strong> 四列组成：</p>
+<p><img src="https://img.zzzg.top/20261130021536087.png" alt="GRAPH 单步动作四列结构与处理顺序"></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">分类</th>
+<th style="text-align:left">限定符 / 事件</th>
+<th style="text-align:left">触发时机与保持特性</th>
+<th style="text-align:left">典型工程用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>标准动作</strong></td>
+<td style="text-align:left"><strong><code>N</code></strong>（只要步激活就置位）</td>
+<td style="text-align:left">步激活期间保持为 <code>1</code>，离步即自动复位为 <code>0</code>（也可用于 <code>N CALL FB/FC</code> 持续调用子块）</td>
+<td style="text-align:left">气缸电磁阀直驱、允许运行信号</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>标准动作</strong></td>
+<td style="text-align:left"><strong><code>S</code></strong> / <strong><code>R</code></strong></td>
+<td style="text-align:left">进入步立即锁存置 <code>1</code>（<code>S</code>）或复位为 <code>0</code>（<code>R</code>），离步后依然保持</td>
+<td style="text-align:left">工件状态标志位、锁存指令</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>标准动作</strong></td>
+<td style="text-align:left"><strong><code>D</code></strong>（接通延时）</td>
+<td style="text-align:left">步激活持续达到设定时间 <code>T</code> 后才置 <code>1</code>，离步（或激活不足 <code>T</code>）立即复位</td>
+<td style="text-align:left">夹紧保压确认、稳态延时输出</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>标准动作</strong></td>
+<td style="text-align:left"><strong><code>L</code></strong>（限定时间脉冲）</td>
+<td style="text-align:left">步激活时立即置 <code>1</code>，经过设定时间 <code>T</code> 后自动复位（未到时间提前离步也复位）</td>
+<td style="text-align:left">吹气清屑定量脉冲、短时蜂鸣</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>事件型动作</strong></td>
+<td style="text-align:left"><strong><code>S1</code></strong> / <strong><code>S0</code></strong></td>
+<td style="text-align:left"><code>S1</code>：步<strong>激活上升沿</strong>执行一次；<code>S0</code>：步<strong>取消激活下降沿</strong>执行一次</td>
+<td style="text-align:left">步开始计数器清零、离步记录节拍</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>事件型动作</strong></td>
+<td style="text-align:left"><strong><code>V1</code></strong> / <strong><code>V0</code></strong></td>
+<td style="text-align:left"><code>V1</code>：监控故障到达上升沿；<code>V0</code>：监控故障消除下降沿</td>
+<td style="text-align:left">步异常置位停机标志、声光报警触发</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>事件型动作</strong></td>
+<td style="text-align:left"><strong><code>L1</code></strong> / <strong><code>L0</code></strong></td>
+<td style="text-align:left"><code>L1</code>：不再满足互锁条件（故障到达）；<code>L0</code>：重新满足互锁条件</td>
+<td style="text-align:left">记录缺料/门禁互锁丢失次数</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>事件型动作</strong></td>
+<td style="text-align:left"><strong><code>A1</code></strong> / <strong><code>R1</code></strong></td>
+<td style="text-align:left"><code>A1</code>：报警已确认；<code>R1</code>：外部注册边沿 <code>REG_S</code>/<code>REG_EF</code> 到达</td>
+<td style="text-align:left">故障确认后的复位清理动作</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!TIP]<br>
+在动作中同样可以直接编写赋值语句 <code>A := B</code> 或数学表达式，以及定时器（<code>TL</code> 扩展脉冲、<code>TD</code> 保持型等）与计数器操作；调用函数块时使用格式 <code>CALL &quot;&lt;FBName&gt;&quot;, &quot;&lt;DBName&gt;&quot; (参数列表)</code>。</p>
+</blockquote>
+<h1 id="步时间监视与学习模式">步时间监视与学习模式</h1>
+<p>在产线节拍优化与防卡死监控中，无需额外在外部写 <code>TON</code> 定时器，GRAPH 内部已为每一步内置了当前步激活时间 <code>#StepN.T</code> 与未中断激活时间 <code>#StepN.U</code>，并可直接配合 <strong><code>CMP&gt;T_WARN</code></strong> 与 <strong><code>CMP&gt;T_MAX</code></strong> 使用：</p>
+<ol>
+<li>在单步视图中展开 <code>Supervision -(V)-:</code> 程序段，从右侧指令卡插入 <strong><code>CMP&gt;T_MAX</code></strong> 连接到监控线圈 <code>-(V)-</code>（超时即触发监控报错并阻断步进）；</li>
+<li>在新梯级插入 <strong><code>CMP&gt;T_WARN</code></strong> 连接到警告线圈 <strong><code>-(W)-</code></strong>（仅上抛节拍变慢预警，不影响流程继续运行）；</li>
+<li>右键监控程序段选择 <strong>“定义时间（Define time）”</strong> 即可手动写入 <code>T_WARN</code> 与 <code>T_MAX</code> 默认值；</li>
+<li>若使用 <strong>V2.0 及以上版本的 GRAPH 块</strong>，还可以在调试任务卡启用 <strong>学习模式（Learning mode）</strong>：让设备正常跑几个循环自动实测各步耗时，再通过接口静态参数 <code>RT_DATA.TRESHOLD_SUP</code> 与 <code>RT_DATA.TRESHOLD_WARN</code>（或百分比附加阈值）自动生成贴合实际节拍的预警/超时门槛。</li>
+</ol>
+<h1 id="块接口参数集与核心控制引脚速查">块接口参数集与核心控制引脚速查</h1>
+<p>在创建或编辑 GRAPH FB 时，可通过菜单或块属性切换 <strong>最小参数集（Minimum）</strong>、<strong>标准参数集（Standard）</strong> 与 <strong>最大参数集（Maximum）</strong> 三种接口模式，直接影响 CPU 内存占用与上位机可控制粒度：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">参数方向</th>
+<th style="text-align:left">核心引脚</th>
+<th style="text-align:left">数据类型</th>
+<th style="text-align:left">所属参数集</th>
+<th style="text-align:left">功能说明与常用接法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Input</strong></td>
+<td style="text-align:left"><code>OFF_SQ</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left">上升沿立即关闭顺控器（取消所有活动步）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Input</strong></td>
+<td style="text-align:left"><code>INIT_SQ</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">最小 / 标准 / 最大</td>
+<td style="text-align:left">上升沿复位所有步并激活<strong>初始步</strong>，清零序列</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Input</strong></td>
+<td style="text-align:left"><code>ACK_EF</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">最小 / 标准 / 最大</td>
+<td style="text-align:left"><strong>故障确认</strong>：确认并尝试恢复监控错误（常接 HMI 故障复位按钮）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Input</strong></td>
+<td style="text-align:left"><code>REG_EF</code> / <code>REG_S</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left">注册全部故障（<code>REG_EF</code>）或当前显示步 <code>S_NO</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Input</strong></td>
+<td style="text-align:left"><code>SW_AUTO</code> / <code>SW_MAN</code> / <code>SW_TAP</code> / <code>SW_TOP</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left">模式切换：<code>AUTO</code> 自动、<code>MAN</code> 手动、<code>TAP</code> 半自动（单步转换推进）、<code>TOP</code> 自动转半自动</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Input</strong></td>
+<td style="text-align:left"><code>HALT_SQ</code> / <code>HALT_TM</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left"><code>HALT_SQ</code> 暂停所有步动作及跳转；<code>HALT_TM</code> 冻结内部步定时器</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Input</strong></td>
+<td style="text-align:left"><code>ZERO_OP</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left">清零模式开关：拉高后抑制各步操作数置位（用于空跑检查步序）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Input</strong></td>
+<td style="text-align:left"><code>T_PUSH</code> / <code>S_PREV</code> / <code>S_NEXT</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left">半自动/手动模式下点动触发转换推进（<code>T_PUSH</code>）或步切换</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Output</strong></td>
+<td style="text-align:left"><code>S_NO</code></td>
+<td style="text-align:left">INT</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left">当前活动步或故障步的编号，可用于 HMI 指示</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Output</strong></td>
+<td style="text-align:left"><code>FAULT</code> / <code>ERR_FLT</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left"><code>FAULT</code>：任一步监控错误；<code>ERR_FLT</code>：常规综合故障（互锁或监控）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Output</strong></td>
+<td style="text-align:left"><code>SQ_ISOFF</code></td>
+<td style="text-align:left">BOOL</td>
+<td style="text-align:left">标准 / 最大</td>
+<td style="text-align:left">状态指示：<code>1</code> 表示当前顺控器已关闭，无活动步</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Output</strong></td>
+<td style="text-align:left"><code>S_CRITLOC</code> / <code>S_CRITSUP</code> / <code>T_CRIT</code></td>
+<td style="text-align:left">DWORD</td>
+<td style="text-align:left">最小* / 标准* / 最大</td>
+<td style="text-align:left">（V4.0+ 块）返回互锁、监控、转换条件中前 32 个逻辑元素的实时位状态</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!WARNING]<br>
+<strong>背景数据块与存储模型</strong>：选择最小/标准/最大参数集后，对应生成的背景数据块体积差异较大。若配合 <strong>ProDiag</strong> 和 HMI 使用，建议至少选用 <strong>标准参数集</strong> 或启用 <strong>“内部参数可见/可从 HMI 访问”</strong>，否则无法在触摸屏上绑定相关诊断变量。</p>
+</blockquote>
+<h1 id="GRAPH-集成-ProDiag-监控报警实战">GRAPH 集成 ProDiag 监控报警实战</h1>
+<p>借助 TIA Portal 内置的 <strong>ProDiag</strong> 功能，我们无需为 GRAPH 的每一步互锁和超时故障手写几十条离散量报警点位（<code>Alarm_Int</code>），只要开启 GRAPH 的内置报警并组态 HMI 控件，即可在报警条里精准显示“哪个 PLC、哪个 FB、第几步、因什么信号而卡死”，并一键跳转到**梯形图动态监控画面（PLC Code View）**直击断开的触点！</p>
+<h2 id="PLC-侧-6-步组态流程">PLC 侧 6 步组态流程</h2>
+<h3 id="第-1-步：在-GRAPH-步中编写互锁与监控条件">第 1 步：在 GRAPH 步中编写互锁与监控条件</h3>
+<p>新建 S7-1500 项目与 <code>Graph_FB [FB1]</code>，打开 Initial step <code>S1 (Step1)</code>，分别在 <code>Interlock -(C)-:</code> 中插入互锁触点（例如 <code>%M300.0 &quot;Tag_1&quot;</code>），在 <code>Supervision -(V)-:</code> 中插入监控触点（例如 <code>%M300.1 &quot;Tag_2&quot;</code>）。</p>
+<p><img src="https://img.zzzg.top/20261130021541070.png" alt="在 GRAPH 第一步中编写互锁 -(C)- 与监控 -(V)- 条件"></p>
+<h3 id="第-2-步：编辑互锁报警具体文本">第 2 步：编辑互锁报警具体文本</h3>
+<p>选中 <code>Interlock -(C)-:</code> 程序段（或对应标签属性），在底部巡视窗口打开 <strong>Properties → General → Interlock alarm</strong>，在 <code>Alarm text</code> 中填写可读性强的具体原因说明（例如：<code>Step 1 interlock error ,because M300.0 didn't fulfill.</code>）。</p>
+<p><img src="https://img.zzzg.top/20261130021541873.png" alt="编辑步互锁报警具体故障说明文本"></p>
+<h3 id="第-3-步：编辑监控报警具体文本">第 3 步：编辑监控报警具体文本</h3>
+<p>同理，点击 <code>Supervision -(V)-:</code> 区域，在底部 <code>Graph_FB [FB1]</code> 属性窗口的 <strong>Supervision alarm → Alarm text</strong> 中填入监控故障说明（例如：<code>Step 1 Supervision error ,because M300.1 fulfill.</code>），便于现场操作工直观判断触发源。</p>
+<p><img src="https://img.zzzg.top/20261130021542731.png" alt="编辑步监控报警具体故障说明文本"></p>
+<h3 id="第-4-步：在报警视图配置报警类别与使能器">第 4 步：在报警视图配置报警类别与使能器</h3>
+<p>在左侧导航栏展开 <strong>Alarms</strong>，勾选 <strong><code>Enable alarms</code>（启用报警）</strong>。中文界面与英文界面对应面板一致：</p>
+<p><img src="https://img.zzzg.top/20261130021539740.png" alt="GRAPH 中文版报警视图面板结构与参数位置"></p>
+<ul>
+<li>表格中的 <strong>Category enabler（类别启用程序）</strong> 可绑定一个全局 Bool 变量，仅当该变量为 <code>1</code> 时才允许此类报警触发；<strong>留空默认即使能所有报警类别</strong>。</li>
+<li><strong>Display class（显示类别）</strong> 决定该类别在 HMI 报警视图中的筛选归类与展示样式。</li>
+<li>底部的 <strong><code>Category for interlocks and supervisions</code></strong>（默认 <code>Error</code>）与 <strong><code>Category for GRAPH warnings</code></strong>（默认 <code>Warning</code>）分别指定互锁/监控错误及步警告时间对应的报警优先级。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130021543693.png" alt="配置 GRAPH 报警类别使能器与默认映射"></p>
+<h3 id="第-5-步：调整全局报警文本组合结构">第 5 步：调整全局报警文本组合结构</h3>
+<p>点击底部 <code>Alarm text</code> 输入框右侧的绿色箭头，直接跳转到项目树 <strong>Common data → Supervision settings → Alarm texts → GRAPH supervisions</strong>。默认模板由 <code>&lt;Category&gt; : &lt;Type of supervision&gt; : &lt;PLC name&gt; : &lt;FB name&gt; : &lt;Step name&gt; : &lt;Step number&gt; : &lt;Step specific field&gt;</code> 拼装而成，无需特殊格式时<strong>保持默认即可完整输出故障上下文与第 2~3 步自定义的 Step specific text</strong>。</p>
+<p><img src="https://img.zzzg.top/20261130021544607.png" alt="在 Supervision settings 中确认或定制 GRAPH 报警文本字段"></p>
+<h3 id="第-6-步：开放内部参数供-HMI-访问（极关键！）">第 6 步：开放内部参数供 HMI 访问（极关键！）</h3>
+<p>在打开 GRAPH FB 编辑器的前提下，点击顶部菜单栏 <strong>Edit（编辑）</strong>，务必勾选 <strong><code>Internal parameters visible/accessible from HMI</code>（内部参数可见/可从 HMI 访问）</strong>。<strong>如果不勾选此项，后续在 HMI 中配置 GRAPH Overview 控件时将看不到 <code>Graph_FB_DB</code> 里的核心接口变量！</strong> 至此 PLC 侧组态全部完成。</p>
+<p><img src="https://img.zzzg.top/20261130021545430.png" alt="在 Edit 菜单勾选允许 HMI 访问 GRAPH 内部参数"></p>
+<h2 id="HMI-侧-6-步组态与联动跳转">HMI 侧 6 步组态与联动跳转</h2>
+<h3 id="第-1-步：添加精智屏并建立-HMI-连接">第 1 步：添加精智屏并建立 HMI 连接</h3>
+<p>在 <strong>Devices &amp; networks（设备与网络）</strong> 中添加一台西门子精智面板（例如 <code>TP700 Comfort</code>），切换到 <strong>Connections → HMI connection</strong>，拉出 <code>PLC_1</code> 与 <code>HMI_1</code> 之间的 <code>HMI_Connection_1</code> 连接。</p>
+<p><img src="https://img.zzzg.top/20261130021546503.png" alt="建立 CPU 1511C-1 PN 与 TP700 Comfort 的 HMI 连接"></p>
+<h3 id="第-2-步：在主画面放入-GRAPH-overview-控件并绑定变量">第 2 步：在主画面放入 <code>GRAPH overview</code> 控件并绑定变量</h3>
+<p>打开主画面 <code>Screen_1</code>，从右侧工具箱拖拽一个 <strong>GRAPH overview</strong> 控件，在其 <strong>Properties → General → Process</strong> 中绑定顺控块背景数据块 <strong><code>Graph_FB_DB</code></strong> 的 <strong><code>OFF_SQ</code></strong> 变量（见左侧 Details view 列表第一项 <code>OFF_SQ</code>）。</p>
+<blockquote>
+<p>[!NOTE]<br>
+<strong>官方手册笔误提醒</strong>：部分中文版操作手册正文文字曾将此处变量名误写为 <code>&quot;SQ_OFF&quot;</code>，而实际从左侧变量表与 Properties 截图可见，GRAPH 背景 DB 中作为 Input 的变量名为 <strong><code>OFF_SQ</code></strong>（输出指示位才是 <code>SQ_ISOFF</code>），选错变量会导致控件无法建立绑定或报红。</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261130021547223.png" alt="在主画面插入 GRAPH overview 控件并绑定 Graph_FB_DB.OFF_SQ"></p>
+<h3 id="第-3-步：新建-Screen-2-放置-PLC-Code-View-代码诊断控件">第 3 步：新建 <code>Screen_2</code> 放置 <code>PLC Code View</code> 代码诊断控件</h3>
+<p>新建画面 <code>Screen_2</code>，从控件库拖入 <strong><code>PLC code view</code>（PLC 代码视图）</strong> 控件，并在左下角放置一个 <strong><code>Back</code>（返回）</strong> 按钮，为其 <code>Click</code> 事件组态切换回 <code>Screen_1</code>（<code>ActivateScreen</code>）。</p>
+<p><img src="https://img.zzzg.top/20261130021548202.png" alt="组态 Screen_2 中的 PLC Code View 控件与返回按钮"></p>
+<h3 id="第-4-步：新建-Screen-3-放置-Alarm-View-并开启全显示">第 4 步：新建 <code>Screen_3</code> 放置 <code>Alarm View</code> 并开启全显示</h3>
+<p>新建画面 <code>Screen_3</code>，放入 <strong><code>Alarm view</code>（报警视图）</strong> 控件并配好 <code>Back</code> 返回按钮；在 <strong>Properties → Display</strong> 下勾选 <code>Current alarm states</code>、<code>Pending alarms</code>、<code>Unacknowledged alarms</code>，并将右侧 <code>Alarm class</code> 中的 <code>Errors</code>、<code>Warnings</code>、<code>System</code>、<code>Diagnosis events</code>、<code>Acknowledgement</code>、<code>No Acknowledgement</code> <strong>全部勾选使能</strong>，确保不漏报任何 GRAPH 监控信息。</p>
+<p><img src="https://img.zzzg.top/20261130021549431.png" alt="组态 Screen_3 报警视图全显示类别并添加返回按钮"></p>
+<h3 id="第-5-6-步：将总览控件的两个图标按钮关联到报警画面与代码视图">第 5~6 步：将总览控件的两个图标按钮关联到报警画面与代码视图</h3>
+<p>回到 <code>Screen_1</code>，选中 <code>GRAPH overview_1</code> 控件，切换至 <strong>Events（事件）</strong> 选项卡，分别绑定它的两个快捷诊断按钮：</p>
+<ol>
+<li><strong><code>Alarm view button click</code></strong> → 添加系统函数 <strong><code>ActivateScreen</code></strong>，目标画面设为 <strong><code>Screen_3</code></strong>（报警一览页）；</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130021550217.png" alt="关联 GRAPH overview 控件的报警图标按钮跳转至 Screen_3"></p>
+<ol start="2">
+<li><strong><code>PLC code view button click</code></strong> → 添加系统函数 <strong><code>ActivatePLCCodeView</code></strong>，<code>Screen name</code> 设为 <strong><code>Screen_2</code></strong>，<code>Screen object</code> 选择第 3 步放置的 <strong><code>PLC code view_1</code></strong>（这一步会由系统自动定位并高亮具体出错的那一行顺控逻辑，而非普通的换画面函数！）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130021551326.png" alt="关联 GRAPH overview 控件的诊断按钮调用 ActivatePLCCodeView"></p>
+<h2 id="联机仿真与可视化诊断效果验证">联机仿真与可视化诊断效果验证</h2>
+<p>分别编译下载 PLC 程序并启动 HMI 仿真运行（或真实触摸屏运行）：</p>
+<ol>
+<li>当 <code>Step1</code> 处于激活状态且互锁条件 <code>%M300.0</code> 未满足时，主画面上的 <strong><code>GRAPH overview</code> 控件步号方框立即变红</strong> 并高亮感叹号图标：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130021552339.png" alt="HMI 仿真主画面中 Step1 变红报错提示"></p>
+<ol start="2">
+<li>点击总览控件上的 <strong>Alarm（A 字样）按钮</strong> 跳转至 <code>Screen_3</code>，即可看到结构化拼装好的完整故障文本：<br>
+<code>Error : GRAPH-Interlock : PLC_1 : Graph_FB : Step1 : S1 : Step 1 interlock error ,because M300.0 didn't fulfill.</code></li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130021553318.png" alt="点击 Alarm 按钮直接查看精确定位到步和信号的报错列表"></p>
+<ol start="3">
+<li>返回主画面后点击右侧的 <strong>Code View 梯形图按钮</strong> 跳转至 <code>Screen_2</code>，界面直接列出当前所有步序导航与 <strong>Step1 正在缺失能流的梯形图实时状态</strong>（左侧绿色能流停在断开的 <code>%M300.0 &quot;Tag_1&quot;</code> 常开触点前），并在下方表格列出符号名、绝对地址与注释，维护人员不用抱电脑即可直接去现场查 <code>%M300.0</code> 对应的传感器！</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130021555581.png" alt="点击 Code View 按钮直观定位断开触点 %M300.0 的现场梯形图监控"></p>
+<h1 id="软硬件版本要求与现场避坑清单">软硬件版本要求与现场避坑清单</h1>
+<ol>
+<li><strong>版本硬门槛</strong>：ProDiag 监控功能需要 <strong>TIA Portal V14 Professional 及以上版本</strong>；PLC 侧仅支持 <strong>S7-1500（固件版本 V2.0 及以上）</strong>，S7-1200 与 S7-300/400 不支持本套 ProDiag 原生跳转机制。</li>
+<li><strong>HMI 面板选型注意</strong>：<strong>基本屏（Basic Panels，如 KTP700/KTP900 Basic）不支持 <code>GRAPH overview</code> 与 <code>PLC code view</code> 控件</strong>，工程选型时必须使用 <strong>精智面板（Comfort Panels，如 TP700/TP1200 Comfort）</strong> 或 WinCC Runtime Advanced / Unified 面板。</li>
+<li><strong>授权（License）弹窗处理</strong>：ProDiag 在 PLC 与 HMI 侧均涉及专门的运行期授权许可（如监控点位数量授权）。若现场运行触摸屏时频繁弹出缺少 ProDiag License Key 提示，可参考本站另一篇实操指南通过 EKB 传送对应授权：<a href="/posts/2622eae5/">针对Prodiag现场License弹窗的解决方法</a>。</li>
+<li><strong>下载 DB 前保护序列</strong>：在“选项 → 设置 → PLC 编程 → GRAPH”中可配置“在下载背景 DB 前关闭顺控器”等保护选项，避免现场带料小改程序后背景 DB 重新初始化导致设备误动作或状态丢失。</li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/c4a8e21b/">https://yuqi.im/posts/c4a8e21b/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/TIA-Portal/">TIA Portal</a><a class="post-meta__tags" href="/tags/%E8%A5%BF%E9%97%A8%E5%AD%90/">西门子</a><a class="post-meta__tags" href="/tags/S7-1500/">S7-1500</a><a class="post-meta__tags" href="/tags/GRAPH/">GRAPH</a><a class="post-meta__tags" href="/tags/ProDiag/">ProDiag</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261130021555581.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/d91b4f3a/" title="西门子TIA Portal多重背景DB块（Multi-instance）模块化编程实战指南"><img class="cover" src="https://img.zzzg.top/20261130021602646.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">西门子TIA Portal多重背景DB块（Multi-instance）模块化编程实战指南</div></div><div class="info-2"><div class="info-item-1">深入解析西门子 TIA Portal 中单个实例、多重实例（Multi-instance）与参数实例的架构差异，以多气缸控制为例手把手演示多重背景 DB 的 6 步建立、调用与统一监控方法，并补充子 FB 内部 IEC 定时器/边沿触发规范、Array of FB 循环批量调用及在线下载防重置避坑指南。</div></div></div></a><a class="pagination-related" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"><img class="cover" src="https://img.zzzg.top/20261130021603429.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</div></div><div class="info-2"><div class="info-item-1">详尽拆解西门子 S7-1200/1500 PLC 通过 PROFINET 外部控制发那科（FANUC）R-30iB 系列机器人的双端硬件网络组态、UI[1..18]/UO[1..20] 外围系统信号全表、PNS 外部自动启动严格时序图、TIA Portal 标准化 SCL 功能块代码及联调排障要点。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/90efed46/" title="西门子S7-1500基于TIA Portal建立开放式TCP&#x2F;IP通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130015727260.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500基于TIA Portal建立开放式TCP&#x2F;IP通信完整指南</div></div><div class="info-2"><div class="info-item-1">基于 TIA Portal 详细演示西门子 S7-1500 PLC 作为 TCP 服务器与第三方设备（PC 客户端）建立开放式以太网 TCP/IP 通信的全流程，包括电脑与 CPU IP 分配、CPU1511-1 PN 硬件组态、发送/接收全局 DB 创建、TSEND_C 连接参数组态（TCP_连接_1 / 本地端口 2000）、TRCV 接收块联动，以及在线诊断连接状态查看。</div></div></div></a><a class="pagination-related" href="/posts/3e1b6037/" title="西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南"><img class="cover" src="https://img.zzzg.top/20261129004344072.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南</div></div><div class="info-2"><div class="info-item-1">详细记录使用 TIA Portal Startdrive V16 调试西门子 SINAMICS S120（CU320-2 PN + SLM + 双电机模块 DMM）的完整工程步骤，涵盖 DRIVE-CLiQ 拓扑自动检测、非 DRIVE-CLiQ 电机与 SMC20 编码器组态、静态测量、磁极位置校准（p431）、旋转测量、一键优化及控制面板试车。</div></div></div></a><a class="pagination-related" href="/posts/d91b4f3a/" title="西门子TIA Portal多重背景DB块（Multi-instance）模块化编程实战指南"><img class="cover" src="https://img.zzzg.top/20261130021602646.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子TIA Portal多重背景DB块（Multi-instance）模块化编程实战指南</div></div><div class="info-2"><div class="info-item-1">深入解析西门子 TIA Portal 中单个实例、多重实例（Multi-instance）与参数实例的架构差异，以多气缸控制为例手把手演示多重背景 DB 的 6 步建立、调用与统一监控方法，并补充子 FB 内部 IEC 定时器/边沿触发规范、Array of FB 循环批量调用及在线下载防重置避坑指南。</div></div></div></a><a class="pagination-related" href="/posts/67e75b6b/" title="西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取"><img class="cover" src="https://img.zzzg.top/20261129004451921.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取</div></div><div class="info-2"><div class="info-item-1">深入解析西门子 SINAMICS S120 三大现场高频进阶专题：通过标准 111 报文实现基本定位功能（JOG 点动、主动/被动回零、MDI、64 步 Traversing Blocks、Fixed Endstop 夹紧与软硬限位），使用位置跟踪（Position Tracking）解决绝对值编码器溢出与测量齿轮比偏移问题，以及拆解 32 位双字 r0482 在 PLC 中读取编码器实时脉冲数。</div></div></div></a><a class="pagination-related" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"><img class="cover" src="https://img.zzzg.top/20261129004255809.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南</div></div><div class="info-2"><div class="info-item-1">系统整理西门子 SINAMICS G120 变频器在现场进阶调试与运维中的核心技能，涵盖电机抱闸防溜钩参数配置、能耗制动电阻选型与激活、无编码器/带编码器矢量控制（SLVC/VC）静态识别与动态优化，以及 A01699、F07901/F07903、A07409、F01649/F30600、A08526/A01796、A07991 等常见报警排障方案。</div></div></div></a><a class="pagination-related" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"><img class="cover" src="https://img.zzzg.top/20261130024021377.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</div></div><div class="info-2"><div class="info-item-1">全面整理西门子 S7-1500 / ET200MP 4 通道高速脉冲输出工艺模块 TM PTO 4（6ES7 553-1AA00-0AB0）入门实战流程，涵盖 24V/RS422(1MHz)/TTL 接口规范、4 种输出信号波形、接线与拔除前连接器电位桥必看规范、TM PTO 4 与 TO_PositioningAxis 开环组态及主动回零、DI1 测量输入、外接编码器闭环及等时同步模式配置。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#GRAPH-%E9%A1%BA%E6%8E%A7%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84%E4%B8%8E%E6%89%AB%E6%8F%8F%E6%9C%BA%E5%88%B6"><span class="toc-text">GRAPH 顺控体系结构与扫描机制</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E4%B8%AA%E6%A0%B8%E5%BF%83%E7%BB%84%E6%88%90%E9%83%A8%E5%88%86"><span class="toc-text">三个核心组成部分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%91%A8%E6%9C%9F%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F%E4%B8%8E-CPU-%E6%80%A7%E8%83%BD%E6%8F%90%E7%A4%BA"><span class="toc-text">周期执行顺序与 CPU 性能提示</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%A1%BA%E6%8E%A7%E5%85%83%E7%B4%A0%E4%B8%8E%E5%88%86%E6%94%AF%E8%B7%B3%E8%BD%AC%E8%A7%84%E5%88%99"><span class="toc-text">顺控元素与分支跳转规则</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B9%B6%E8%A1%8C%E5%88%86%E6%94%AF%EF%BC%88AND%EF%BC%89%E4%B8%8E%E9%80%89%E6%8B%A9%E5%88%86%E6%94%AF%EF%BC%88OR%EF%BC%89%E7%9A%84%E6%9C%AC%E8%B4%A8%E5%8C%BA%E5%88%AB"><span class="toc-text">并行分支（AND）与选择分支（OR）的本质区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%97%AD%E7%8E%AF%E8%B7%B3%E8%BD%AC%E4%B8%8E%E8%B7%B3%E8%BF%87%E6%AD%A5%E8%A7%84%E5%88%99"><span class="toc-text">闭环跳转与跳过步规则</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%8D%95%E6%AD%A5%E5%86%85%E9%83%A8%E7%BB%93%E6%9E%84%E4%B8%8E%E5%8A%A8%E4%BD%9C%E9%99%90%E5%AE%9A%E7%AC%A6%E5%85%A8%E8%A7%A3"><span class="toc-text">单步内部结构与动作限定符全解</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E7%A8%8B%E7%AA%97%E5%8F%A3%E4%B8%8E%E4%B8%A4%E7%A7%8D%E6%A0%B8%E5%BF%83%E8%A7%86%E5%9B%BE"><span class="toc-text">编程窗口与两种核心视图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%92%E9%94%81%E6%9D%A1%E4%BB%B6-C-%E4%B8%8E%E7%9B%91%E6%8E%A7%E6%9D%A1%E4%BB%B6-V-%E7%9A%84%E5%85%B3%E9%94%AE%E5%8C%BA%E5%88%AB"><span class="toc-text">互锁条件 -(C)- 与监控条件 -(V)- 的关键区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E5%8A%A8%E4%BD%9C%E4%B8%8E%E4%BA%8B%E4%BB%B6%E5%9E%8B%E5%8A%A8%E4%BD%9C%E9%99%90%E5%AE%9A%E7%AC%A6"><span class="toc-text">标准动作与事件型动作限定符</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%AD%A5%E6%97%B6%E9%97%B4%E7%9B%91%E8%A7%86%E4%B8%8E%E5%AD%A6%E4%B9%A0%E6%A8%A1%E5%BC%8F"><span class="toc-text">步时间监视与学习模式</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9D%97%E6%8E%A5%E5%8F%A3%E5%8F%82%E6%95%B0%E9%9B%86%E4%B8%8E%E6%A0%B8%E5%BF%83%E6%8E%A7%E5%88%B6%E5%BC%95%E8%84%9A%E9%80%9F%E6%9F%A5"><span class="toc-text">块接口参数集与核心控制引脚速查</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#GRAPH-%E9%9B%86%E6%88%90-ProDiag-%E7%9B%91%E6%8E%A7%E6%8A%A5%E8%AD%A6%E5%AE%9E%E6%88%98"><span class="toc-text">GRAPH 集成 ProDiag 监控报警实战</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#PLC-%E4%BE%A7-6-%E6%AD%A5%E7%BB%84%E6%80%81%E6%B5%81%E7%A8%8B"><span class="toc-text">PLC 侧 6 步组态流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-1-%E6%AD%A5%EF%BC%9A%E5%9C%A8-GRAPH-%E6%AD%A5%E4%B8%AD%E7%BC%96%E5%86%99%E4%BA%92%E9%94%81%E4%B8%8E%E7%9B%91%E6%8E%A7%E6%9D%A1%E4%BB%B6"><span class="toc-text">第 1 步：在 GRAPH 步中编写互锁与监控条件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-2-%E6%AD%A5%EF%BC%9A%E7%BC%96%E8%BE%91%E4%BA%92%E9%94%81%E6%8A%A5%E8%AD%A6%E5%85%B7%E4%BD%93%E6%96%87%E6%9C%AC"><span class="toc-text">第 2 步：编辑互锁报警具体文本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-3-%E6%AD%A5%EF%BC%9A%E7%BC%96%E8%BE%91%E7%9B%91%E6%8E%A7%E6%8A%A5%E8%AD%A6%E5%85%B7%E4%BD%93%E6%96%87%E6%9C%AC"><span class="toc-text">第 3 步：编辑监控报警具体文本</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-4-%E6%AD%A5%EF%BC%9A%E5%9C%A8%E6%8A%A5%E8%AD%A6%E8%A7%86%E5%9B%BE%E9%85%8D%E7%BD%AE%E6%8A%A5%E8%AD%A6%E7%B1%BB%E5%88%AB%E4%B8%8E%E4%BD%BF%E8%83%BD%E5%99%A8"><span class="toc-text">第 4 步：在报警视图配置报警类别与使能器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-5-%E6%AD%A5%EF%BC%9A%E8%B0%83%E6%95%B4%E5%85%A8%E5%B1%80%E6%8A%A5%E8%AD%A6%E6%96%87%E6%9C%AC%E7%BB%84%E5%90%88%E7%BB%93%E6%9E%84"><span class="toc-text">第 5 步：调整全局报警文本组合结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-6-%E6%AD%A5%EF%BC%9A%E5%BC%80%E6%94%BE%E5%86%85%E9%83%A8%E5%8F%82%E6%95%B0%E4%BE%9B-HMI-%E8%AE%BF%E9%97%AE%EF%BC%88%E6%9E%81%E5%85%B3%E9%94%AE%EF%BC%81%EF%BC%89"><span class="toc-text">第 6 步：开放内部参数供 HMI 访问（极关键！）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#HMI-%E4%BE%A7-6-%E6%AD%A5%E7%BB%84%E6%80%81%E4%B8%8E%E8%81%94%E5%8A%A8%E8%B7%B3%E8%BD%AC"><span class="toc-text">HMI 侧 6 步组态与联动跳转</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-1-%E6%AD%A5%EF%BC%9A%E6%B7%BB%E5%8A%A0%E7%B2%BE%E6%99%BA%E5%B1%8F%E5%B9%B6%E5%BB%BA%E7%AB%8B-HMI-%E8%BF%9E%E6%8E%A5"><span class="toc-text">第 1 步：添加精智屏并建立 HMI 连接</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-2-%E6%AD%A5%EF%BC%9A%E5%9C%A8%E4%B8%BB%E7%94%BB%E9%9D%A2%E6%94%BE%E5%85%A5-GRAPH-overview-%E6%8E%A7%E4%BB%B6%E5%B9%B6%E7%BB%91%E5%AE%9A%E5%8F%98%E9%87%8F"><span class="toc-text">第 2 步：在主画面放入 GRAPH overview 控件并绑定变量</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-3-%E6%AD%A5%EF%BC%9A%E6%96%B0%E5%BB%BA-Screen-2-%E6%94%BE%E7%BD%AE-PLC-Code-View-%E4%BB%A3%E7%A0%81%E8%AF%8A%E6%96%AD%E6%8E%A7%E4%BB%B6"><span class="toc-text">第 3 步：新建 Screen_2 放置 PLC Code View 代码诊断控件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-4-%E6%AD%A5%EF%BC%9A%E6%96%B0%E5%BB%BA-Screen-3-%E6%94%BE%E7%BD%AE-Alarm-View-%E5%B9%B6%E5%BC%80%E5%90%AF%E5%85%A8%E6%98%BE%E7%A4%BA"><span class="toc-text">第 4 步：新建 Screen_3 放置 Alarm View 并开启全显示</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-5-6-%E6%AD%A5%EF%BC%9A%E5%B0%86%E6%80%BB%E8%A7%88%E6%8E%A7%E4%BB%B6%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%9B%BE%E6%A0%87%E6%8C%89%E9%92%AE%E5%85%B3%E8%81%94%E5%88%B0%E6%8A%A5%E8%AD%A6%E7%94%BB%E9%9D%A2%E4%B8%8E%E4%BB%A3%E7%A0%81%E8%A7%86%E5%9B%BE"><span class="toc-text">第 5~6 步：将总览控件的两个图标按钮关联到报警画面与代码视图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%81%94%E6%9C%BA%E4%BB%BF%E7%9C%9F%E4%B8%8E%E5%8F%AF%E8%A7%86%E5%8C%96%E8%AF%8A%E6%96%AD%E6%95%88%E6%9E%9C%E9%AA%8C%E8%AF%81"><span class="toc-text">联机仿真与可视化诊断效果验证</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BD%AF%E7%A1%AC%E4%BB%B6%E7%89%88%E6%9C%AC%E8%A6%81%E6%B1%82%E4%B8%8E%E7%8E%B0%E5%9C%BA%E9%81%BF%E5%9D%91%E6%B8%85%E5%8D%95"><span class="toc-text">软硬件版本要求与现场避坑清单</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"><img src="https://img.zzzg.top/20261130024021377.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"/></a><div class="content"><a class="title" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img src="https://img.zzzg.top/20261130024000350.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"/></a><div class="content"><a class="title" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img src="https://img.zzzg.top/20261130023948419.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"/></a><div class="content"><a class="title" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img src="https://img.zzzg.top/20261130024006596.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"/></a><div class="content"><a class="title" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"><img src="https://img.zzzg.top/20261130021603429.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"/></a><div class="content"><a class="title" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</a><time datetime="2026-11-29T18:10:00.000Z" title="发表于 2026-11-30 02:10:00">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>

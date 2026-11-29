@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="深入解析西门子 PROFINET IO 的两大核心进阶功能：第一部分详解网络拓扑组态（LLDP&#x2F;SNMP&#x2F;PDEV 原理、在线离线拓扑对比一键应用、IO Supervisor 手动接入与车间布局可视化），实现硬件更换免存储卡&#x2F;PG 自动分配设备名；第二部分详解快速启动（FSU）将工具切换重连时间从 &gt;5s 缩短至">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南">
+<meta property="og:url" content="https://yuqi.im/posts/9ef13194/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="深入解析西门子 PROFINET IO 的两大核心进阶功能：第一部分详解网络拓扑组态（LLDP&#x2F;SNMP&#x2F;PDEV 原理、在线离线拓扑对比一键应用、IO Supervisor 手动接入与车间布局可视化），实现硬件更换免存储卡&#x2F;PG 自动分配设备名；第二部分详解快速启动（FSU）将工具切换重连时间从 &gt;5s 缩短至">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261130015701632.png">
+<meta property="article:published_time" content="2026-11-29T16:50:00.000Z">
+<meta property="article:modified_time" content="2026-11-29T16:50:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="FSU">
+<meta property="article:tag" content="PROFINET">
+<meta property="article:tag" content="快速启动">
+<meta property="article:tag" content="网络拓扑">
+<meta property="article:tag" content="西门子">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261130015701632.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南",
+  "url": "https://yuqi.im/posts/9ef13194/",
+  "image": "https://img.zzzg.top/20261130015701632.png",
+  "datePublished": "2026-11-29T16:50:00.000Z",
+  "dateModified": "2026-11-29T16:50:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/9ef13194/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261130015701632.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-29T16:50:00.000Z" title="发表于 2026-11-30 00:50:00">2026-11-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-29T16:50:00.000Z" title="更新于 2026-11-30 00:50:00">2026-11-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-30 00:50:00&quot;}" hidden></div><p>在大型自动化产线中，PROFINET IO 网络不仅要“通”，还要满足<strong>现场备件盲换（更换坏掉的 IO 模块/网关无需电脑和存储卡重新写站名）<strong>以及</strong>机器人快换抓手毫秒级重连（Fast Start Up，FSU）<strong>等高阶需求。这两项高级特性的底层基石正是本文要系统讲解的——<strong>PROFINET IO 网络拓扑组态</strong>与</strong>快速启动（FSU）</strong>。</p>
+<h1 id="第一部分：PROFINET-IO-网络拓扑组态与原理">第一部分：PROFINET IO 网络拓扑组态与原理</h1>
+<h2 id="拓扑识别的四大协议与-PDEV-概念">拓扑识别的四大协议与 PDEV 概念</h2>
+<p>当在 STEP 7（或 TIA Portal 拓扑视图）中完成了精确到“设备端口 ↔ 伙伴端口”的连接组态并下载到 PLC 后，就能启用两项极具价值的工程功能：<strong>“设备更换无需存储介质/PG”</strong>（新备件接上对应网口即由相邻交换机/PLC 自动写入原设备名和 IP）以及**“运行期间拓扑变更诊断”**（网线插错端口时模块 SF 红灯精确报警）。</p>
+<p>支撑拓扑识别必须依赖四个核心协议与机制：</p>
+<ul>
+<li><strong><code>LLDP</code>（链路层发现协议）</strong>：相邻 PROFINET 节点周期性互相通告“我是谁、我从哪个端口连向你的哪个端口”，并将邻接信息存入本地 <code>MIB</code> 库；</li>
+<li><strong><code>SNMP</code>（简单网络管理协议）</strong>：工程师站或控制器通过 SNMP 采集各节点 MIB 中的拓扑关系表；</li>
+<li><strong><code>DCP</code>（发现和组态协议）</strong>：控制器依据拓扑位置自动为新接入备件分配设备名称和 IP；</li>
+<li><strong><code>PDEV</code>（物理设备接口/端口模型）</strong>：符合 PNO 标准的硬件具备 1 个 <code>PN-IO</code> 接口 + <code>N</code> 个独立可诊断端口（<code>Port 1...N</code>）；普通 PC 网卡等则仅有接口、不支持 PDEV。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130015700292.png" alt="是否支持 PDEV 的两类设备结构差异"></p>
+<p><img src="https://img.zzzg.top/20261130015701632.png" alt="PROFINET IO 网络拓扑 LLDP 与 SNMP 工作原理"></p>
+<h2 id="拓扑组态实战：从在线扫描一键生成离线拓扑">拓扑组态实战：从在线扫描一键生成离线拓扑</h2>
+<p>以一套混合电口与光纤的典型系统为例：<code>CPU319-3 PN/DP</code>（控制器）、<code>SCALANCE X414-3E</code>（核心交换机）、<code>SCALANCE X201-3P IRT</code>、<code>ET200S IM151-3PN</code>、<code>IM151-3PN FO</code>（塑料光纤站）以及调试工程师站（<code>IO Supervisor</code>）。</p>
+<p><img src="https://img.zzzg.top/20261130015702522.png" alt="复杂混合 PROFINET IO 系统网络拓扑示例"></p>
+<h3 id="1-基础硬件组态与启动拓扑编辑器">1. 基础硬件组态与启动拓扑编辑器</h3>
+<p>先按实际设备完成硬件组态、分配好各站 Device Name 并下载建立基本 PN IO 通讯。</p>
+<p><img src="https://img.zzzg.top/20261130015703364.png" alt="在硬件组态中配置各 PROFINET IO 站点"></p>
+<p>右键点击 PROFINET 总线 <code>Ethernet(1): PROFINET-IO-System(100)</code>，选择 <strong><code>PROFINET IO Topology...</code></strong> 打开拓扑编辑器（TIA Portal 中可直接切换到顶部 <strong><code>拓扑视图</code></strong>）。</p>
+<p><img src="https://img.zzzg.top/20261130015704237.png" alt="右键总线打开 PROFINET IO Topology 编辑器"></p>
+<p>此时在 <code>Graphic view</code> 中各设备是孤立未连线的，除了手动画线之外，更高效的方式是使用<strong>离线/在线对比</strong>功能自动识别。</p>
+<p><img src="https://img.zzzg.top/20261130015705082.png" alt="初始 Graphic view 尚未建立端口互连关系"></p>
+<h3 id="2-Offline-Online-Comparison-一键应用真实连线">2. Offline / Online Comparison 一键应用真实连线</h3>
+<p>切换到 <strong><code>Offline/online comparison</code></strong> 页面，点击右侧 <strong><code>Start</code></strong> 扫描全网：黄色背景表示设备名称匹配但端口连接信息尚未在离线组态中指定，橘黄色表示未组态的未知节点。</p>
+<p><img src="https://img.zzzg.top/20261130015705999.png" alt="使用 Offline/online comparison 检测现场实际端口连接"></p>
+<p>展开右侧在线设备下的 <code>Port</code> 端口，选中带有 <code>Partner port</code> 连接信息的行，此时下方 <strong><code>Apply</code></strong> 按钮高亮，点击即可把实际物理接线的端口关系写入左侧离线组态，对象背景随即便会变为<strong>绿色</strong>（完全匹配）。</p>
+<p><img src="https://img.zzzg.top/20261130015707084.png" alt="点击 Apply 将在线端口互连关系应用至离线组态"></p>
+<p>全部端口应用完毕后切回 <code>Graphic view</code>，即可看到与现场实际连线完全一致的端口拓扑图：</p>
+<p><img src="https://img.zzzg.top/20261130015708157.png" alt="应用完成后 Graphic view 自动呈现完整端口互连"></p>
+<h3 id="3-手动接入不支持-PDEV-的上位机（IO-Supervisor）">3. 手动接入不支持 PDEV 的上位机（IO Supervisor）</h3>
+<p>由于工程师站或上位监控 PC 使用普通以太网卡（不支持 LLDP/PDEV），无法被拓扑主动发现，可从右侧设备库 <code>PC Baugruppen</code> 拖入一个 <code>Desktop PC</code>，手动将其端口连到实际接入的交换机端口（如 <code>SCALANCE X414-3E</code> 端口 <code>10.2</code>），双击该 PC 打开 <code>Passive Components</code> 对话框填入其固定 IP（如 <code>192.168.0.254</code>）。</p>
+<p><img src="https://img.zzzg.top/20261130015709091.png" alt="手动拖入 Desktop PC 并连接至对应交换机端口"></p>
+<p><img src="https://img.zzzg.top/20261130015710128.png" alt="在 Passive Components 中填写上位机 IP 地址"></p>
+<p>随后在 <code>Offline/online comparison -&gt; Option -&gt; Search method</code> 中勾选 <strong><code>Use ping (ICMP)</code></strong> 与 <strong><code>Use extended switch information (bridge MIB)</code></strong>，并在 <code>Scan range</code> 中限定精确网段范围（如 <code>192.168.0.250 ~ 192.168.0.255</code>）以加快扫描速度。</p>
+<p><img src="https://img.zzzg.top/20261130015711175.png" alt="勾选 Use ping 与 bridge MIB 并限定扫描 IP 段"></p>
+<h2 id="在线浏览、Table-视图与车间可视化维护">在线浏览、Table 视图与车间可视化维护</h2>
+<ol>
+<li><strong>Graphic / Table 在线诊断</strong>：点击拓扑编辑器中的 <strong><code>Online</code></strong>，全部匹配的模块、端口与连线均显示为<strong>鲜绿色</strong>（不支持 PDEV 的 PC 连线显示为暗绿色表示不诊断）；切换到 <strong><code>Table view</code></strong> 还可逐行查看各端口的电缆类型、链路延迟（精确到毫秒）及传输状态；</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130015712151.png" alt="Graphic view 在线查看全网拓扑健康状态"></p>
+<p><img src="https://img.zzzg.top/20261130015713059.png" alt="Table view 查看所有端口伙伴、线缆类型与延迟参数"></p>
+<ol start="2">
+<li><strong>下载激活与车间布局可视化</strong>：退出编辑器后<strong>务必重新编译并下载硬件组态到 PLC</strong>，拓扑才真正生效（此后若物理接线改动，对应模块会亮 <code>SF</code> 灯报拓扑错线）。此外，还可在 <code>Options -&gt; Background pictures</code> 中导入车间平面图并拖动图标对齐工位，或使用 <code>Group Selected Objects</code> 对大型网络分组管理。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130015713896.png" alt="导入工厂车间平面图与拓扑设备位置绑定"></p>
+<p><img src="https://img.zzzg.top/20261130015715038.png" alt="对多组 PROFINET IO 设备进行成组管理"></p>
+<h1 id="第二部分：PROFINET-IO-快速启动（FSU-500-ms）">第二部分：PROFINET IO 快速启动（FSU &lt; 500 ms）</h1>
+<h2 id="为什么标准启动需要-5-秒，而-FSU-能压到-500-ms-内？">为什么标准启动需要 &gt; 5 秒，而 FSU 能压到 500 ms 内？</h2>
+<p>在机器人机械手快换工具（Docking 系统，如焊钳、抓手交替切换）场景中，工具重新接入网络后若按标准 PROFINET 启动流程，通信恢复时间通常 <strong>&gt; 5 秒</strong>，严重拖慢节拍：</p>
+<p><img src="https://img.zzzg.top/20261130015716155.png" alt="机器人机械手快速切换工具 Docking 应用示意图"></p>
+<p>标准启动耗时与 <strong>FSU（Fast Start Up，快速启动）</strong> 的核心差异如下表：</p>
+<table>
+<thead>
+<tr>
+<th>启动阶段</th>
+<th>标准 PROFINET 启动（约 5 秒以上）</th>
+<th>快速启动 FSU（可缩短至 &lt; 500 ms）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>物理层协商</strong></td>
+<td>端口采用 <code>Automatic settings</code>，自协商与自交叉协商通信速率/双工/线序约耗时 <strong>3 秒</strong></td>
+<td><strong>禁用自协商与自交叉</strong>，强制锁定 <code>TP/ITP 100Mbps full duplex</code></td>
+</tr>
+<tr>
+<td><strong>网线线序要求</strong></td>
+<td>支持自适应，全部使用直连（平行）网线即可</td>
+<td>必须严格区分设备类型选线（同类型交叉，异类型平行；新版支持接口自适应模块可纯用平行线）</td>
+</tr>
+<tr>
+<td><strong>地址与连接建立</strong></td>
+<td>进行 DCP 识别、ARP 查重与多轮参数记录写入，约耗时 <strong>2 秒多</strong></td>
+<td>勾选 <strong><code>Prioritized startup</code>（优先启动）</strong>，精简建连与参数校验</td>
+</tr>
+<tr>
+<td><strong>容量与限制</strong></td>
+<td>无特殊限制</td>
+<td>单个 PN IO 系统最多组态 <strong>32 台</strong> FSU 设备，且每次同时激活切换不超过 <strong>8 台</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>禁用自协商后的布线铁律</strong>：</p>
+<ul>
+<li><strong>同类型设备直连</strong>（交换机 ↔ 交换机，或传统 IO 设备 ↔ IO 设备）：必须使用<strong>交叉网线</strong>；</li>
+<li><strong>不同类型设备连接</strong>（交换机 ↔ 终端 IO 设备）：使用<strong>平行（直连）网线</strong>；若采用新型号分布 I/O（如 ET200S <code>6ES7 151-3BA23-0AB0</code> 及后续型号），因其 Port 1 为终端端口、Port 2 内置交换端口，串联时可直接全用平行网线。</li>
+</ul>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261130015717074.png" alt="同类型设备端口直连需使用交叉网线"></p>
+<p><img src="https://img.zzzg.top/20261130015718028.png" alt="异类型设备连接及新版 ET200S 平行网线串联规范"></p>
+<h2 id="FSU-完整硬件组态步骤（Docking-站-Docking-单元）">FSU 完整硬件组态步骤（Docking 站 + Docking 单元）</h2>
+<p>以下以 <code>CPU319-3 PN/DP</code>（FW ≥ 2.6）+ <code>SCALANCE X414-3E</code>（端口 <code>9.1</code> 作为 Docking 站）交替切换 <code>Tool 1 / Tool 2</code> 两套 <code>ET200S</code>（<code>6ES7 151-3BA23-0AB0</code>，Docking 单元 1 &amp; 2）为例（TIA Portal 中可在设备属性 -&gt; <code>PROFINET 接口 -&gt; 高级选项 -&gt; 实时设定</code> 与对应端口属性中完成完全相同的设置）：</p>
+<p><img src="https://img.zzzg.top/20261130015718895.png" alt="快速启动 Docking 站与 Docking 单元切换架构"></p>
+<h3 id="1-使能两个切换从站的-Prioritized-startup">1. 使能两个切换从站的 <code>Prioritized startup</code></h3>
+<p>在硬件组态中挂好两台 <code>ET200S IM151-3</code> 和 <code>SCALANCE X414-3E</code>。分别双击两台 ET200S 的 <code>PN-IO</code> 接口属性，勾选 <strong><code>Prioritized startup</code>（优先启动）</strong>。</p>
+<p><img src="https://img.zzzg.top/20261130015719806.png" alt="组态 Docking 站交换机与可切换 ET200S 从站"></p>
+<p><img src="https://img.zzzg.top/20261130015720680.png" alt="为 ET200S 从站接口启用 Prioritized startup"></p>
+<h3 id="2-禁用可切换从站与交换机端口的自协商-自交叉">2. 禁用可切换从站与交换机端口的自协商/自交叉</h3>
+<ol>
+<li>分别双击两台 ET200S 的 <code>Port 1</code> 属性页，进入 <code>Options -&gt; Connection</code>：
+<ul>
+<li>传输介质/双工固定选 <strong><code>TP/ITP 100Mbps full duplex</code></strong>；</li>
+<li>勾选 <strong><code>Disable autonegotiation</code></strong>（同时关闭自协商和自交叉）。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130015721600.png" alt="设置 ET200S 端口为 100M 全双工并禁用自协商"></p>
+<ol start="2">
+<li>双击 <code>SCALANCE X414-3E</code> 连接抓手的端口 <strong><code>9.1</code></strong>（Slot 9 <code>Port 1</code>），同样设置为 <strong><code>TP/ITP 100Mbps full duplex</code></strong> 并勾选 <strong><code>Disable autonegotiation</code></strong>。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130015722725.png" alt="设置 SCALANCE 交换机 Docking 端口禁用自协商"></p>
+<h3 id="3-在交换机端口中绑定-Alternating-partner-port（交替伙伴端口）">3. 在交换机端口中绑定 <code>Alternating partner port</code>（交替伙伴端口）</h3>
+<p>仍在交换机端口 <code>9.1</code> 的属性页中，切换到 <strong><code>Topology</code></strong> 选项卡，在 <code>Partner port</code> 下拉框选择 <strong><code>Alternating partner port</code></strong>（交替伙伴端口）。</p>
+<p><img src="https://img.zzzg.top/20261130015723679.png" alt="将交换机端口伙伴模式设为 Alternating partner port"></p>
+<p>点击下方 <strong><code>Add...</code></strong> 按钮，依次把 <code>Tool 1</code> 和 <code>Tool 2</code> 对应的 <code>IM151-3PN</code> 的 <code>Port 1</code> 加入 <code>Alternating partner ports</code> 列表，完成后即定义了该端口允许在两套 Docking 单元之间合法切换。</p>
+<p><img src="https://img.zzzg.top/20261130015724560.png" alt="向交替伙伴端口列表中添加两个切换工具的 Port 1"></p>
+<p>右键总线打开拓扑 <code>Graphic view</code>，可以看到交换机端口 <code>9.1</code> 同时指向了两个带交替标记的可切换 <code>IM151-3PN</code> 从站，随后编译下载硬件组态。</p>
+<p><img src="https://img.zzzg.top/20261130015725593.png" alt="在拓扑视图中确认 Docking 站与两套交替单元的连接关系"></p>
+<h2 id="PLC-程序控制工具切换（SFC12-D-ACT-DP）">PLC 程序控制工具切换（<code>SFC12</code> / <code>D_ACT_DP</code>）</h2>
+<p>工具物理断开和切换前，必须在 PLC 程序中调用系统功能 <strong><code>SFC12</code>（TIA Portal 中对应指令为 <code>D_ACT_DP</code>）</strong> 提前禁止旧工具、激活新工具，其中 <code>LADDR</code> 填入目标 <code>IM151-3PN</code> 站点在硬件组态中对应的十六进制<strong>诊断地址</strong>（TIA Portal 为硬件标识符 <code>HW_Device</code>）：</p>
+<p><img src="https://img.zzzg.top/20261130015726437.png" alt="在 OB1 中调用 SFC12（D_ACT_DP）及查找站点诊断地址"></p>
+<p><strong>现场编程四大避坑要点</strong>：</p>
+<ol>
+<li><strong>每次切换 <code>MODE</code> 必须重新触发 <code>REQ</code></strong>：例如先执行 <code>MODE = 2</code>（禁止断开的工具从站）再执行 <code>MODE = 1</code>（激活接通的工具从站）时，必须让 <code>REQ</code> 产生新的上升沿置 <code>1</code>；</li>
+<li><strong>使用 <code>MODE = 3/4</code> 务必下载 <code>OB86</code></strong>：当采用异步激活/禁止模式（<code>MODE = 3</code> 或 <code>4</code>）时，PLC 中必须下载机架故障组织块 <strong><code>OB86</code></strong>，否则在工具脱开切换瞬间会导致 CPU 直接停机；</li>
+<li><strong>通讯处理器限制</strong>：早期的 <code>CP343-1</code> 模块做主站时<strong>不支持</strong>通过 <code>SFC12</code> 配合 FSU 切换；</li>
+<li><strong>必须保证有线连接稳固与供电同步</strong>：工具切换锁紧机构应确保先通电再接通网口（或网口机械滞后断开），配合 <code>Disable autonegotiation</code> 即可稳定实现 <code>500 ms</code> 内的极速重连投入生产。</li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/9ef13194/">https://yuqi.im/posts/9ef13194/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/PROFINET/">PROFINET</a><a class="post-meta__tags" href="/tags/%E8%A5%BF%E9%97%A8%E5%AD%90/">西门子</a><a class="post-meta__tags" href="/tags/%E7%BD%91%E7%BB%9C%E6%8B%93%E6%89%91/">网络拓扑</a><a class="post-meta__tags" href="/tags/%E5%BF%AB%E9%80%9F%E5%90%AF%E5%8A%A8/">快速启动</a><a class="post-meta__tags" href="/tags/FSU/">FSU</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261130015701632.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/90efed46/" title="西门子S7-1500基于TIA Portal建立开放式TCP/IP通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130015727260.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">西门子S7-1500基于TIA Portal建立开放式TCP/IP通信完整指南</div></div><div class="info-2"><div class="info-item-1">基于 TIA Portal 详细演示西门子 S7-1500 PLC 作为 TCP 服务器与第三方设备（PC 客户端）建立开放式以太网 TCP/IP 通信的全流程，包括电脑与 CPU IP 分配、CPU1511-1 PN 硬件组态、发送/接收全局 DB 创建、TSEND_C 连接参数组态（TCP_连接_1 / 本地端口 2000）、TRCV 接收块联动，以及在线诊断连接状态查看。</div></div></div></a><a class="pagination-related" href="/posts/0551f15d/" title="西门子PROFINET网络调试和诊断神器PRONETA入门实战指南"><img class="cover" src="https://img.zzzg.top/20261130015639503.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子PROFINET网络调试和诊断神器PRONETA入门实战指南</div></div><div class="info-2"><div class="info-item-1">详解西门子免安装 PROFINET 网络调试与诊断工具 PRONETA 的完整用法，涵盖网卡与第三方设备 IP 扫描设置、自动拓扑识别与 XML/Excel 导出、无需 PLC 直接对 ET200 分布式 I/O 分配设备名与 IP、DI/DO/AI/AO 现场打点测试、IO 事件日志与断线诊断及验收报告导出。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/0551f15d/" title="西门子PROFINET网络调试和诊断神器PRONETA入门实战指南"><img class="cover" src="https://img.zzzg.top/20261130015639503.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子PROFINET网络调试和诊断神器PRONETA入门实战指南</div></div><div class="info-2"><div class="info-item-1">详解西门子免安装 PROFINET 网络调试与诊断工具 PRONETA 的完整用法，涵盖网卡与第三方设备 IP 扫描设置、自动拓扑识别与 XML/Excel 导出、无需 PLC 直接对 ET200 分布式 I/O 分配设备名与 IP、DI/DO/AI/AO 现场打点测试、IO 事件日志与断线诊断及验收报告导出。</div></div></div></a><a class="pagination-related" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"><img class="cover" src="https://img.zzzg.top/20261130021603429.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</div></div><div class="info-2"><div class="info-item-1">详尽拆解西门子 S7-1200/1500 PLC 通过 PROFINET 外部控制发那科（FANUC）R-30iB 系列机器人的双端硬件网络组态、UI[1..18]/UO[1..20] 外围系统信号全表、PNS 外部自动启动严格时序图、TIA Portal 标准化 SCL 功能块代码及联调排障要点。</div></div></div></a><a class="pagination-related" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"><img class="cover" src="https://img.zzzg.top/20261129010511269.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</div></div><div class="info-2"><div class="info-item-1">详解 SEW MOVITRAC MC07B 变频器搭配 FSC11B 通讯卡与 DFE32B/UOH11B PROFINET IO 网关实现一拖八总线控制的完整工程步骤，涵盖水平与升降硬件接线、Def IP 与 AS 拨码开关铁律、FBG11B 面板参数设置、3PD 过程数据（PO1~PO3 / PI1~PI3）精确换算公式、EMC 屏蔽接地及电柜散热维护规范。</div></div></div></a><a class="pagination-related" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"><img class="cover" src="https://img.zzzg.top/20261129004255809.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南</div></div><div class="info-2"><div class="info-item-1">系统整理西门子 SINAMICS G120 变频器在现场进阶调试与运维中的核心技能，涵盖电机抱闸防溜钩参数配置、能耗制动电阻选型与激活、无编码器/带编码器矢量控制（SLVC/VC）静态识别与动态优化，以及 A01699、F07901/F07903、A07409、F01649/F30600、A08526/A01796、A07991 等常见报警排障方案。</div></div></div></a><a class="pagination-related" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130024006596.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</div></div><div class="info-2"><div class="info-item-1">详尽整理西门子 S7-1500 PLC 通过 PROFINET 连接 RF180C 工业识别通信模块并操作 RF300（RF340R/RF340T）载码体的完整实战方案，涵盖 TIA Portal 硬件组态与等址检查、新版 TO_Ident 工艺对象与旧版 IID_HW_CONNECT 两种编程方案详解、Reset_Reader/Write/Read 指令参数表、Watch 表读写测试及 LED/STATUS 排障。</div></div></div></a><a class="pagination-related" href="/posts/3e1b6037/" title="西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南"><img class="cover" src="https://img.zzzg.top/20261129004344072.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南</div></div><div class="info-2"><div class="info-item-1">详细记录使用 TIA Portal Startdrive V16 调试西门子 SINAMICS S120（CU320-2 PN + SLM + 双电机模块 DMM）的完整工程步骤，涵盖 DRIVE-CLiQ 拓扑自动检测、非 DRIVE-CLiQ 电机与 SMC20 编码器组态、静态测量、磁极位置校准（p431）、旋转测量、一键优化及控制面板试车。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E9%83%A8%E5%88%86%EF%BC%9APROFINET-IO-%E7%BD%91%E7%BB%9C%E6%8B%93%E6%89%91%E7%BB%84%E6%80%81%E4%B8%8E%E5%8E%9F%E7%90%86"><span class="toc-text">第一部分：PROFINET IO 网络拓扑组态与原理</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%93%E6%89%91%E8%AF%86%E5%88%AB%E7%9A%84%E5%9B%9B%E5%A4%A7%E5%8D%8F%E8%AE%AE%E4%B8%8E-PDEV-%E6%A6%82%E5%BF%B5"><span class="toc-text">拓扑识别的四大协议与 PDEV 概念</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%93%E6%89%91%E7%BB%84%E6%80%81%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E5%9C%A8%E7%BA%BF%E6%89%AB%E6%8F%8F%E4%B8%80%E9%94%AE%E7%94%9F%E6%88%90%E7%A6%BB%E7%BA%BF%E6%8B%93%E6%89%91"><span class="toc-text">拓扑组态实战：从在线扫描一键生成离线拓扑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%9F%BA%E7%A1%80%E7%A1%AC%E4%BB%B6%E7%BB%84%E6%80%81%E4%B8%8E%E5%90%AF%E5%8A%A8%E6%8B%93%E6%89%91%E7%BC%96%E8%BE%91%E5%99%A8"><span class="toc-text">1. 基础硬件组态与启动拓扑编辑器</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-Offline-Online-Comparison-%E4%B8%80%E9%94%AE%E5%BA%94%E7%94%A8%E7%9C%9F%E5%AE%9E%E8%BF%9E%E7%BA%BF"><span class="toc-text">2. Offline &#x2F; Online Comparison 一键应用真实连线</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%89%8B%E5%8A%A8%E6%8E%A5%E5%85%A5%E4%B8%8D%E6%94%AF%E6%8C%81-PDEV-%E7%9A%84%E4%B8%8A%E4%BD%8D%E6%9C%BA%EF%BC%88IO-Supervisor%EF%BC%89"><span class="toc-text">3. 手动接入不支持 PDEV 的上位机（IO Supervisor）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E7%BA%BF%E6%B5%8F%E8%A7%88%E3%80%81Table-%E8%A7%86%E5%9B%BE%E4%B8%8E%E8%BD%A6%E9%97%B4%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BB%B4%E6%8A%A4"><span class="toc-text">在线浏览、Table 视图与车间可视化维护</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E9%83%A8%E5%88%86%EF%BC%9APROFINET-IO-%E5%BF%AB%E9%80%9F%E5%90%AF%E5%8A%A8%EF%BC%88FSU-500-ms%EF%BC%89"><span class="toc-text">第二部分：PROFINET IO 快速启动（FSU &lt; 500 ms）</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E6%A0%87%E5%87%86%E5%90%AF%E5%8A%A8%E9%9C%80%E8%A6%81-5-%E7%A7%92%EF%BC%8C%E8%80%8C-FSU-%E8%83%BD%E5%8E%8B%E5%88%B0-500-ms-%E5%86%85%EF%BC%9F"><span class="toc-text">为什么标准启动需要 &gt; 5 秒，而 FSU 能压到 500 ms 内？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#FSU-%E5%AE%8C%E6%95%B4%E7%A1%AC%E4%BB%B6%E7%BB%84%E6%80%81%E6%AD%A5%E9%AA%A4%EF%BC%88Docking-%E7%AB%99-Docking-%E5%8D%95%E5%85%83%EF%BC%89"><span class="toc-text">FSU 完整硬件组态步骤（Docking 站 + Docking 单元）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%BD%BF%E8%83%BD%E4%B8%A4%E4%B8%AA%E5%88%87%E6%8D%A2%E4%BB%8E%E7%AB%99%E7%9A%84-Prioritized-startup"><span class="toc-text">1. 使能两个切换从站的 Prioritized startup</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E7%A6%81%E7%94%A8%E5%8F%AF%E5%88%87%E6%8D%A2%E4%BB%8E%E7%AB%99%E4%B8%8E%E4%BA%A4%E6%8D%A2%E6%9C%BA%E7%AB%AF%E5%8F%A3%E7%9A%84%E8%87%AA%E5%8D%8F%E5%95%86-%E8%87%AA%E4%BA%A4%E5%8F%89"><span class="toc-text">2. 禁用可切换从站与交换机端口的自协商&#x2F;自交叉</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%9C%A8%E4%BA%A4%E6%8D%A2%E6%9C%BA%E7%AB%AF%E5%8F%A3%E4%B8%AD%E7%BB%91%E5%AE%9A-Alternating-partner-port%EF%BC%88%E4%BA%A4%E6%9B%BF%E4%BC%99%E4%BC%B4%E7%AB%AF%E5%8F%A3%EF%BC%89"><span class="toc-text">3. 在交换机端口中绑定 Alternating partner port（交替伙伴端口）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PLC-%E7%A8%8B%E5%BA%8F%E6%8E%A7%E5%88%B6%E5%B7%A5%E5%85%B7%E5%88%87%E6%8D%A2%EF%BC%88SFC12-D-ACT-DP%EF%BC%89"><span class="toc-text">PLC 程序控制工具切换（SFC12 &#x2F; D_ACT_DP）</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"><img src="https://img.zzzg.top/20261130024021377.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"/></a><div class="content"><a class="title" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img src="https://img.zzzg.top/20261130024000350.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"/></a><div class="content"><a class="title" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img src="https://img.zzzg.top/20261130023948419.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"/></a><div class="content"><a class="title" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img src="https://img.zzzg.top/20261130024006596.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"/></a><div class="content"><a class="title" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"><img src="https://img.zzzg.top/20261130021603429.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"/></a><div class="content"><a class="title" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</a><time datetime="2026-11-29T18:10:00.000Z" title="发表于 2026-11-30 02:10:00">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="详尽整理西门子 S7-1500 PLC 通过 PROFINET 连接 RF180C 工业识别通信模块并操作 RF300（RF340R&#x2F;RF340T）载码体的完整实战方案，涵盖 TIA Portal 硬件组态与等址检查、新版 TO_Ident 工艺对象与旧版 IID_HW_CONNECT 两种编程方案详解、Reset_Reader&#x2F;Write&#x2F;Read 指令参数表、Watch 表读写测试及 LED&#x2F;">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南">
+<meta property="og:url" content="https://yuqi.im/posts/a72d5e90/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="详尽整理西门子 S7-1500 PLC 通过 PROFINET 连接 RF180C 工业识别通信模块并操作 RF300（RF340R&#x2F;RF340T）载码体的完整实战方案，涵盖 TIA Portal 硬件组态与等址检查、新版 TO_Ident 工艺对象与旧版 IID_HW_CONNECT 两种编程方案详解、Reset_Reader&#x2F;Write&#x2F;Read 指令参数表、Watch 表读写测试及 LED&#x2F;">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261130024006596.png">
+<meta property="article:published_time" content="2026-11-29T18:30:00.000Z">
+<meta property="article:modified_time" content="2026-11-29T18:30:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="Ident工艺对象">
+<meta property="article:tag" content="PROFINET">
+<meta property="article:tag" content="RF180C">
+<meta property="article:tag" content="RFID">
+<meta property="article:tag" content="S7-1500">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261130024006596.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南",
+  "url": "https://yuqi.im/posts/a72d5e90/",
+  "image": "https://img.zzzg.top/20261130024006596.png",
+  "datePublished": "2026-11-29T18:30:00.000Z",
+  "dateModified": "2026-11-29T18:30:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/a72d5e90/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261130024006596.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-29T18:30:00.000Z" title="更新于 2026-11-30 02:30:00">2026-11-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-30 02:30:00&quot;}" hidden></div><p>在新能源装配线、发动机缸盖追溯与汽车焊装白车身雪橇识别中，托盘或载具底部安装一块 RFID 载码体（标签）用来记录零件序列号、工位合格标志与工艺配方，几乎是标准配置。在西门子生态里，最经典的工业识别组合便是 <strong>S7-1500 PLC + RF180C 通信模块（PROFINET 从站）+ RF340R 读写头 / RF340T 标签</strong>。</p>
+<p>很多工程人员在博途里第一次调用 <code>SIMATIC Ident</code> 指令块时，容易遇到两个困扰：<strong>旧版程序还在手建 <code>IID_HW_CONNECT</code> 数据块、新版程序已经换成了 <code>TO_Ident</code> 工艺对象，到底有什么区别？另外为什么模块通信绿灯亮了，指令块却死活报错？</strong> 本文将依据西门子官方指南（Entry-ID <code>109742204</code>），同时讲透这两种编程方案。</p>
+<h1 id="系统架构与测试硬件清单">系统架构与测试硬件清单</h1>
+<p>本方案验证所采用的典型工业现场软硬件配置如下：</p>
+<ul>
+<li><strong>PROFINET 主站控制器</strong>：<code>S7-1500 CPU 1515-2 PN</code>（订货号 <code>6ES7 515-2AM01-0AB0</code>，固件 <code>V2.8</code>，使用集成 X1 PN 口）；</li>
+<li><strong>PROFINET RFID 通信模块</strong>：<code>RF180C</code>（订货号 <code>6GT2 002-0JD00</code>，V2.2，具备 2 路 RS422 读写器通道，防护等级 IP67）；</li>
+<li><strong>读写头与标签（载码体）</strong>：<code>RF340R</code> 读写头（<code>6GT2 801-2BA10</code>）+ <code>RF340T</code> 标签（<code>6GT2 800-5BB00</code>），二者与 <code>RF180C</code> 之间通过 5 m 专用 RS422 连接电缆（<code>6GT2 891-4FH50</code>）相连；</li>
+<li><strong>软件环境</strong>：<code>TIA Portal STEP 7 V16</code>（自带集成 <strong>SIMATIC Ident</strong> 选件包指令与硬件配置文件）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130024006596.png" alt="S7-1500 CPU 通过 PROFINET 连接 RF180C 与 RF340R 读写头系统架构"></p>
+<h1 id="TIA-Portal-硬件组态、等址检查与下载">TIA Portal 硬件组态、等址检查与下载</h1>
+<h2 id="1-添加控制器与-RF180C-通信模块">1. 添加控制器与 RF180C 通信模块</h2>
+<ol>
+<li>新建项目 <code>S71500-RF180C</code>，添加 <code>CPU 1515-2 PN</code>，在设备视图点击 CPU PN 口添加 PROFINET 子网 <code>PN/IE_1</code> 并设定静态 IP（本例为 <code>192.168.0.1</code>）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024007283.png" alt="在 TIA Portal 项目中添加 S7-1500 CPU 1515-2 PN"></p>
+<p><img src="https://img.zzzg.top/20261130024007990.png" alt="为 CPU 1515-2 PN 添加 PN 子网并配置 IP 地址 192.168.0.1"></p>
+<ol start="2">
+<li>切换至 <strong>网络视图</strong>，在右侧硬件目录展开 <strong><code>检测与监视 -&gt; Ident 系统 -&gt; SIMATIC 通信模块 -&gt; RF180C</code></strong>，将 <code>6GT2 002-0JD00</code> 拖入网络视图，分配给 <code>PLC_1</code>，并在以太网地址栏配置固定 IP（如 <code>192.168.0.2</code>，子网掩码 <code>255.255.255.0</code>）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024008663.png" alt="在网络视图从目录拖入 RF180C 模块并建立 PROFINET IO 连接"></p>
+<p><img src="https://img.zzzg.top/20261130024009353.png" alt="配置 RF180C 以太网 IP 地址为 192.168.0.2"></p>
+<h2 id="2-确认设备名称与-I-O-等址铁律（关键避坑点！）">2. 确认设备名称与 I/O 等址铁律（关键避坑点！）</h2>
+<p>双击 <code>RF180C</code> 进入设备视图：</p>
+<ul>
+<li>确认 PROFINET 设备名称（如 <code>RF180C</code>）；</li>
+<li>打开设备概览，选中插槽 1 的 <strong><code>2 个 RS-422 通道_1</code></strong>，切换到底部 <strong><code>属性 -&gt; I/O 地址</code></strong>，<strong>务必检查确保输入与输出的起始地址完全一致（即 <code>I 起始地址 == Q 起始地址</code>，如均为 <code>0...3</code>）</strong>！如果错开，SIMATIC Ident 指令块底层协议解析会直接报错无法握手！</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130024010051.png" alt="确认或修改 RF180C 的 PROFINET 设备名称"></p>
+<p><img src="https://img.zzzg.top/20261130024010730.png" alt="检查并保证 RF180C 通道的输入起始地址与输出起始地址完全一致"></p>
+<h2 id="3-分配设备名称并下载验证通讯">3. 分配设备名称并下载验证通讯</h2>
+<p>在网络视图点击总线或 <strong><code>分配设备名称</code></strong> 图标，选择物理网卡扫出实际接入的 RF180C MAC 地址并执行 <strong><code>分配名称</code></strong>：</p>
+<p><img src="https://img.zzzg.top/20261130024011407.png" alt="通过分配 PROFINET 设备名称功能将设备名写入 RF180C 模块"></p>
+<p>完成硬件下载后转至在线，若网络视图呈现绿勾且 <code>RF180C</code> 实体模块上的 <code>ON</code>、<code>DC24V</code> 绿灯常亮，表明 PROFINET 物理链路已成功建立：</p>
+<p><img src="https://img.zzzg.top/20261130024012095.png" alt="PLC 下载硬件组态后转至在线确认 RF180C PROFINET 绿色连通"></p>
+<h1 id="方案一（推荐）：使用-TO-Ident-工艺对象组态编程">方案一（推荐）：使用 <code>TO_Ident</code> 工艺对象组态编程</h1>
+<p><strong>适用范围与优势</strong>：只要编程环境为 <strong>TIA Portal V14 SP1 及以上</strong>，且满足 <code>S7-1200 &gt;= V4.0</code> 或 <code>S7-1500 &gt;= V1.8</code>（支持 RF120C/RF170C/RF180C/RF68xR/ASM456），官方<strong>强烈推荐使用 <code>TO_Ident</code> 工艺对象</strong>——参数设置全图形化、无需手工填硬件标识符 <code>HW_ID</code>，直接拖拽工艺对象 DB 到指令 <code>HW_CONNECT</code> 即可！</p>
+<h2 id="1-添加并配置-TO-Ident-工艺对象">1. 添加并配置 <code>TO_Ident</code> 工艺对象</h2>
+<ol>
+<li>在项目树 <code>PLC_1 -&gt; 工艺对象</code> 下双击 <strong><code>新增对象</code></strong>，选择 <strong><code>SIMATIC Ident -&gt; TO_Ident</code></strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024012793.png" alt="在工艺对象中添加 SIMATIC Ident 的 TO_Ident 对象"></p>
+<ol start="2">
+<li>在 <strong><code>基本参数</code></strong> 界面，点击 <code>Ident 设备</code> 浏览选中刚刚组态好的 <code>RF180C</code> 下属 <strong><code>2 个 RS-422 通道_1</code></strong>，点击绿色对勾确认；随后指定实际接线的 <strong><code>通道 1</code></strong>（若使用双头可再建第二个工艺对象绑定 <code>通道 2</code>），在 <code>阅读器参数分配</code> 选择 <strong><code>RF300 Gen2 general</code></strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024013592.png" alt="为 TO_Ident 绑定已组态的 RF180C 模块接口"></p>
+<p><img src="https://img.zzzg.top/20261130024014326.png" alt="设置 TO_Ident 使用通道 1 及 RF300 Gen2 general 参数分配"></p>
+<ol start="3">
+<li>在左侧 <strong><code>阅读器参数</code></strong>（以及 <code>Ident 设备参数</code>）选项卡，按现场标签选择 <strong><code>转发器类型 = RF300</code></strong>（如现场使用的 <code>RF340T</code> 标签），确认错误 LED 复位模式及存在性检查选项均为激活绿勾：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024015180.png" alt="在阅读器参数中勾选 RF300 标签类型并检查参数状态全绿勾"></p>
+<h2 id="2-Reset-Reader、Write、Read-核心指令参数详解">2. <code>Reset_Reader</code>、<code>Write</code>、<code>Read</code> 核心指令参数详解</h2>
+<p>配合 <code>TO_Ident</code> 使用时，必须在右侧指令卡 <strong><code>选件包 -&gt; SIMATIC Ident</code></strong> 中确保指令库版本 <strong><code>&gt;= V5.0</code></strong>（切勿混用旧版 V4 指令）。</p>
+<p><img src="https://img.zzzg.top/20261130024015910.png" alt="在指令选件包确认 SIMATIC Ident 指令库版本为 V5.x"></p>
+<p>三大基础核心指令的关键管脚定义对照表如下：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">指令块</th>
+<th style="text-align:left">关键参数</th>
+<th style="text-align:left">方向 / 类型</th>
+<th style="text-align:left">工程用法与注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>通用控制 &amp; 状态</strong></td>
+<td style="text-align:left"><code>EXECUTE</code></td>
+<td style="text-align:left">IN / <code>BOOL</code></td>
+<td style="text-align:left"><strong>上升沿触发</strong>执行读、写或复位作业</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>通用硬件绑定</strong></td>
+<td style="text-align:left"><code>HW_CONNECT</code></td>
+<td style="text-align:left">IN_OUT / <code>TO_IDENT</code></td>
+<td style="text-align:left">直接拖入组态好的工艺对象 DB（如 <code>&quot;SIMATIC Ident_1&quot;</code>）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>通用状态输出</strong></td>
+<td style="text-align:left"><code>DONE</code> / <code>BUSY</code> / <code>ERROR</code> / <code>STATUS</code></td>
+<td style="text-align:left">OUT / <code>BOOL</code>、<code>DWORD</code></td>
+<td style="text-align:left"><code>DONE=1</code> 作业完成；<code>ERROR=1</code> 时读取十六进制 <code>STATUS</code> 故障码</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>读写专有</strong></td>
+<td style="text-align:left"><code>ADDR_TAG</code> / <code>LEN_DATA</code></td>
+<td style="text-align:left">IN / <code>DWORD</code>、<code>WORD</code></td>
+<td style="text-align:left">写入或读取标签内部物理区的<strong>起始字节地址</strong>与<strong>字节长度</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>读写专有</strong></td>
+<td style="text-align:left"><code>LEN_ID</code> / <code>EPCID_UID</code></td>
+<td style="text-align:left">IN / <code>BYTE</code>、<code>Array</code></td>
+<td style="text-align:left">单标签通常 <code>LEN_ID = 16#00</code> 默认即可；多标签或指定 UID 时填入</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>读写专有</strong></td>
+<td style="text-align:left"><code>IDENT_DATA</code></td>
+<td style="text-align:left">IN_OUT / <code>ANY</code>、<code>Variant</code></td>
+<td style="text-align:left">源数据/目的缓冲区。<strong>在 S7-1200/1500 中目前仅支持绑定 <code>Array of Byte</code> 数组！</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>读写专有</strong></td>
+<td style="text-align:left"><code>PRESENCE</code></td>
+<td style="text-align:left">OUT / <code>BOOL</code></td>
+<td style="text-align:left"><strong>标签在位信号</strong>：为 <code>1</code> 时表明标签已在 <code>RF340R</code> 天线感应区内（可作为触发读写的先决条件！）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-OB1-编程调用与-Watch-表实测验证">3. OB1 编程调用与 Watch 表实测验证</h2>
+<ol>
+<li>在 <code>Main [OB1]</code> 调用 <strong><code>Reset_Reader</code></strong>，把工艺对象 DB <code>&quot;SIMATIC Ident_1&quot;</code> 拖给 <code>HW_CONNECT</code>；</li>
+<li>新建用户全局数据块 <strong><code>MOBY_Data</code></strong>，在里面建立两个字节数组：<code>Write : Array[0..99] of Byte</code> 与 <code>Read : Array[0..99] of Byte</code>（或按实际长度定义）；</li>
+<li>依次调用 <strong><code>Write</code></strong> 与 <strong><code>Read</code></strong> 指令，例如 <code>ADDR_TAG = 16#0</code>，<code>LEN_DATA = 16#A</code>（十进制 10 个字节），分别绑定 <code>&quot;MOBY_Data&quot;.Write</code> 与 <code>&quot;MOBY_Data&quot;.Read</code>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024016810.png" alt="在 OB1 中调用 Reset_Reader 指令并绑定 TO_Ident 工艺对象 DB"></p>
+<p><img src="https://img.zzzg.top/20261130024017755.png" alt="建立 MOBY_Data 数组缓冲并分别调用 Write 与 Read 指令块"></p>
+<ol start="4">
+<li><strong>现场上电测试时序（必看！）</strong>：
+<ul>
+<li>先给 <strong><code>Reset_Reader.EXECUTE</code></strong> 一个 <code>0 → 1</code> 上升沿进行阅读器初始化复位！复位成功后，观察实体 <strong><code>RF340R</code> 读写头 LED 会从蓝色变为绿色</strong>（未复位成功前一切读写指令均会被拒绝报错）；</li>
+<li>将 <code>RF340T</code> 标签靠近读写头感应区，<strong><code>RF340R</code> LED 变为橘黄色</strong>（同时指令输出 <code>PRESENCE = TRUE</code>）；</li>
+<li>打开监控与强制表，给 <code>&quot;MOBY_Data&quot;.Write[0..9]</code> 赋测试值（如 <code>1, 2, 3...</code>），触发 <code>Write.EXECUTE</code> 上升沿写入成功（<code>DONE=1</code>）；接着触发 <code>Read.EXECUTE</code> 上升沿，可以看到 <code>&quot;MOBY_Data&quot;.Read[0..9]</code> 精准回读出相同数据！</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024018603.png" alt="通过 TIA Portal 监控表实测 Write 写入与 Read 回读标签 10 字节结果一致"></p>
+<h1 id="方案二（兼容老固件）：使用-IID-HW-CONNECT-数据块编程">方案二（兼容老固件）：使用 <code>IID_HW_CONNECT</code> 数据块编程</h1>
+<p>如果现场遇到老旧项目（如 <strong>TIA Portal &lt; V14 SP1</strong>，或者老版本 <strong>S7-1200 &lt; V4.0 / S7-1500 &lt; V1.8</strong> 尚不支持 <code>TO_Ident</code> 工艺对象），则必须走传统方式：</p>
+<ol>
+<li>选件包中的 <code>SIMATIC Ident</code> 指令版本号应切换为 <strong>V4.x 或更低（不得高于 V4）</strong>；若硬件目录没有内置 RF180C，需通过 <code>选项 -&gt; 管理 GSD</code> 导入官方 RF180C GSDML（在 <code>其它现场设备 -&gt; PROFINET IO -&gt; 标识系统</code> 找到）；</li>
+<li>在 RF180C 设备视图同样保证 <strong><code>I 起始地址 == Q 起始地址</code></strong>，并点开 <strong><code>属性 -&gt; 系统常数</code></strong>，记录该模块的系统硬件标识符 <strong><code>HW_ID</code></strong>（例如本例中查出 <code>264</code>）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024019538.png" alt="在 RF180C 属性系统常数中读取模块硬件标识符 HW_ID 用于连接配置"></p>
+<ol start="3">
+<li>新建全局数据块 <strong><code>Para_DB</code></strong>，新增变量类型填入系统数据类型 <strong><code>IID_HW_CONNECT</code></strong>，展开后将起始值填入：
+<ul>
+<li><strong><code>HW_ID</code></strong>：<code>264</code>（上一步查到的硬件标识符）；</li>
+<li><strong><code>CM_CHANNEL</code></strong>：<code>1</code>（实际接入读写头的通道 1 或通道 2）；</li>
+<li><strong><code>LADDR</code></strong>：通常保持默认 <code>16#0</code>（部分旧指令版本兼容使用硬件 I/O 逻辑地址）；</li>
+</ul>
+</li>
+<li>随后因为没有工艺对象给读写头自动下发参数，<strong>初始化复位必须改用专属复位块 <code>Reset_RF300</code></strong>（而非通用的 <code>Reset_Reader</code>），填入 <code>TAG_CONTROL = 1</code>（开启存在性检查）、<code>TAG_TYPE = 16#0</code>（<code>0</code> 代表 RF300 标签、<code>1</code> 代表 ISO15693 标签），将 <code>&quot;Para_DB&quot;.IID_HW_CONNECT</code> 赋给各块的 <code>HW_CONNECT</code> 管脚即可进行正常读写操作！</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024020336.png" alt="建立 IID_HW_CONNECT 连接数据块 Para_DB 并调用 V4 版本 Reset_RF300"></p>
+<h1 id="错误诊断与现场排障要点">错误诊断与现场排障要点</h1>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">排障观测点</th>
+<th style="text-align:left">状态与异常特征</th>
+<th style="text-align:left">排查与解决路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>RF180C 模块指示灯</strong></td>
+<td style="text-align:left"><code>ON</code>、<code>DC24V</code> 绿灯亮，但 <code>ERR</code> 红灯闪烁或 <code>SF/BF</code> 红灯</td>
+<td style="text-align:left"><code>BF</code> 闪烁多为设备名/IP 未分配好或网线断；<code>ERR</code> 闪烁数脉冲次数对应通道读写头未接、短路或参数组态错误</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>RF340R 读写头指示灯</strong></td>
+<td style="text-align:left">蓝灯常亮不动（无法变绿） / 红灯闪烁</td>
+<td style="text-align:left">蓝灯表示尚未执行 <code>Reset_Reader</code>/<code>Reset_RF300</code> 复位；红灯闪烁次数查 RF300 系统手册（如供电不足、与载码体通信 CRC 校验失败或天线距离过偏）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Ident 块 <code>STATUS</code> 代码</strong></td>
+<td style="text-align:left"><code>ERROR = TRUE</code> 且返回 <code>16#E6FE_xxxx</code> / <code>16#E7FE_xxxx</code></td>
+<td style="text-align:left"><code>E6FE_0300</code> 系列多为参数配置冲突（如未开存在性检查、版本不匹配、<code>IID_HW_CONNECT</code> 里 <code>HW_ID</code>/<code>CM_CHANNEL</code> 填错）；<code>E1FE</code> 多为读写途中标签提前移出感应场，建议工程逻辑必须用 <strong><code>PRESENCE = TRUE</code> 且配合 <code>DONE</code> 闭环等待</strong>再放行托盘</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>读写数据结构绑定报错</strong></td>
+<td style="text-align:left"><code>IDENT_DATA</code> 管脚连上自定义 Struct/UDT 时编译红叉</td>
+<td style="text-align:left">西门子 S7-1200/1500 目前限制 Ident <code>Read/Write</code> 块的 <code>IDENT_DATA</code> <strong>只能使用 <code>Array of Byte</code></strong>！需通过 <code>Serialize / Deserialize</code> 或 <code>MOVE_BLK_VARIANT</code> 将字节数组转换为业务 Struct</td>
+</tr>
+</tbody>
+</table>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/a72d5e90/">https://yuqi.im/posts/a72d5e90/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/PROFINET/">PROFINET</a><a class="post-meta__tags" href="/tags/S7-1500/">S7-1500</a><a class="post-meta__tags" href="/tags/RFID/">RFID</a><a class="post-meta__tags" href="/tags/RF180C/">RF180C</a><a class="post-meta__tags" href="/tags/Ident%E5%B7%A5%E8%89%BA%E5%AF%B9%E8%B1%A1/">Ident工艺对象</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261130024006596.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img class="cover" src="https://img.zzzg.top/20261130023948419.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</div></div><div class="info-2"><div class="info-item-1">系统讲解西门子 S7-1500/1500T PLC 在 TIA Portal 中安装 V90 PN HSP0185 支持包、组态 PROFINET IRT 拓扑与 105 报文、创建定位轴工艺对象（TO_PositioningAxis）、执行一键优化并将参数上载保存至离线项目、轴控面板 Gain 与前馈调优及 PLCopen 标准指令模板。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/90efed46/" title="西门子S7-1500基于TIA Portal建立开放式TCP&#x2F;IP通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130015727260.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500基于TIA Portal建立开放式TCP&#x2F;IP通信完整指南</div></div><div class="info-2"><div class="info-item-1">基于 TIA Portal 详细演示西门子 S7-1500 PLC 作为 TCP 服务器与第三方设备（PC 客户端）建立开放式以太网 TCP/IP 通信的全流程，包括电脑与 CPU IP 分配、CPU1511-1 PN 硬件组态、发送/接收全局 DB 创建、TSEND_C 连接参数组态（TCP_连接_1 / 本地端口 2000）、TRCV 接收块联动，以及在线诊断连接状态查看。</div></div></div></a><a class="pagination-related" href="/posts/e3c5665a/" title="康耐视In-Sight 3800相机与西门子PLC PROFINET通讯组态指南"><img class="cover" src="https://img.zzzg.top/20261129000523861.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-28</div><div class="info-item-2">康耐视In-Sight 3800相机与西门子PLC PROFINET通讯组态指南</div></div><div class="info-2"><div class="info-item-1">康耐视 In-Sight 3800 系列智能相机与西门子 S7-1200 PLC 的 PROFINET IO 通讯完整组态指南，涵盖 In-Sight Vision Suite 电子表格函数配置、TIA Portal V17 GSD 安装与硬件组态、拍照触发与数据收发、按 ID/名称切换 Job、完整 PROFINET 信号位定义表、交互时序图及参考 PLC 程序。</div></div></div></a><a class="pagination-related" href="/posts/c4a8e21b/" title="西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南"><img class="cover" src="https://img.zzzg.top/20261130021555581.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南</div></div><div class="info-2"><div class="info-item-1">系统梳理西门子 TIA Portal 中 S7-GRAPH 顺控编程体系结构、分支跳转规则、动作限定符（N/S/R/D/L 与 S1/V1/L1/A1 事件）、步时间监视与学习模式、块接口工作模式，并结合 ProDiag 图文实战演示从 PLC 报警使能到 Comfort HMI 画面控件跳转与 PLC Code View 在线故障诊断的完整配置流程。</div></div></div></a><a class="pagination-related" href="/posts/2ad9ae5a/" title="康耐视In-Sight视觉相机作业调试实战：调光、定位、ViDi EL分类与多作业切换"><img class="cover" src="https://img.zzzg.top/20261129011729696.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">康耐视In-Sight视觉相机作业调试实战：调光、定位、ViDi EL分类与多作业切换</div></div><div class="info-2"><div class="info-item-1">基于 In-Sight Vision Suite 完整记录康耐视视觉相机（In-Sight 2800/3800 等）从 IP 与 PROFINET 绕过用户数据设置、自动调光与 HDR 对焦、查找图案定位与掩膜阈值技巧、ViDi EL 深度学习分类工具训练与多特征单定位防误差叠加，到数学逻辑综合输出（And/Or）、PROFINET 格式化数据映射及多作业数字前缀切换的全流程实战步骤。</div></div></div></a><a class="pagination-related" href="/posts/0551f15d/" title="西门子PROFINET网络调试和诊断神器PRONETA入门实战指南"><img class="cover" src="https://img.zzzg.top/20261130015639503.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子PROFINET网络调试和诊断神器PRONETA入门实战指南</div></div><div class="info-2"><div class="info-item-1">详解西门子免安装 PROFINET 网络调试与诊断工具 PRONETA 的完整用法，涵盖网卡与第三方设备 IP 扫描设置、自动拓扑识别与 XML/Excel 导出、无需 PLC 直接对 ET200 分布式 I/O 分配设备名与 IP、DI/DO/AI/AO 现场打点测试、IO 事件日志与断线诊断及验收报告导出。</div></div></div></a><a class="pagination-related" href="/posts/9ef13194/" title="西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南"><img class="cover" src="https://img.zzzg.top/20261130015701632.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南</div></div><div class="info-2"><div class="info-item-1">深入解析西门子 PROFINET IO 的两大核心进阶功能：第一部分详解网络拓扑组态（LLDP/SNMP/PDEV 原理、在线离线拓扑对比一键应用、IO Supervisor 手动接入与车间布局可视化），实现硬件更换免存储卡/PG 自动分配设备名；第二部分详解快速启动（FSU）将工具切换重连时间从 >5s 缩短至 <500ms 的四大关键配置（Prioritized startup、禁用自协商/自交叉、交换机 Alternating partner port 与 SFC12/D_ACT_DP 程序控制）。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%B5%8B%E8%AF%95%E7%A1%AC%E4%BB%B6%E6%B8%85%E5%8D%95"><span class="toc-text">系统架构与测试硬件清单</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#TIA-Portal-%E7%A1%AC%E4%BB%B6%E7%BB%84%E6%80%81%E3%80%81%E7%AD%89%E5%9D%80%E6%A3%80%E6%9F%A5%E4%B8%8E%E4%B8%8B%E8%BD%BD"><span class="toc-text">TIA Portal 硬件组态、等址检查与下载</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%B7%BB%E5%8A%A0%E6%8E%A7%E5%88%B6%E5%99%A8%E4%B8%8E-RF180C-%E9%80%9A%E4%BF%A1%E6%A8%A1%E5%9D%97"><span class="toc-text">1. 添加控制器与 RF180C 通信模块</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%A1%AE%E8%AE%A4%E8%AE%BE%E5%A4%87%E5%90%8D%E7%A7%B0%E4%B8%8E-I-O-%E7%AD%89%E5%9D%80%E9%93%81%E5%BE%8B%EF%BC%88%E5%85%B3%E9%94%AE%E9%81%BF%E5%9D%91%E7%82%B9%EF%BC%81%EF%BC%89"><span class="toc-text">2. 确认设备名称与 I&#x2F;O 等址铁律（关键避坑点！）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%88%86%E9%85%8D%E8%AE%BE%E5%A4%87%E5%90%8D%E7%A7%B0%E5%B9%B6%E4%B8%8B%E8%BD%BD%E9%AA%8C%E8%AF%81%E9%80%9A%E8%AE%AF"><span class="toc-text">3. 分配设备名称并下载验证通讯</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%B8%80%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89%EF%BC%9A%E4%BD%BF%E7%94%A8-TO-Ident-%E5%B7%A5%E8%89%BA%E5%AF%B9%E8%B1%A1%E7%BB%84%E6%80%81%E7%BC%96%E7%A8%8B"><span class="toc-text">方案一（推荐）：使用 TO_Ident 工艺对象组态编程</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%B7%BB%E5%8A%A0%E5%B9%B6%E9%85%8D%E7%BD%AE-TO-Ident-%E5%B7%A5%E8%89%BA%E5%AF%B9%E8%B1%A1"><span class="toc-text">1. 添加并配置 TO_Ident 工艺对象</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-Reset-Reader%E3%80%81Write%E3%80%81Read-%E6%A0%B8%E5%BF%83%E6%8C%87%E4%BB%A4%E5%8F%82%E6%95%B0%E8%AF%A6%E8%A7%A3"><span class="toc-text">2. Reset_Reader、Write、Read 核心指令参数详解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-OB1-%E7%BC%96%E7%A8%8B%E8%B0%83%E7%94%A8%E4%B8%8E-Watch-%E8%A1%A8%E5%AE%9E%E6%B5%8B%E9%AA%8C%E8%AF%81"><span class="toc-text">3. OB1 编程调用与 Watch 表实测验证</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%BA%8C%EF%BC%88%E5%85%BC%E5%AE%B9%E8%80%81%E5%9B%BA%E4%BB%B6%EF%BC%89%EF%BC%9A%E4%BD%BF%E7%94%A8-IID-HW-CONNECT-%E6%95%B0%E6%8D%AE%E5%9D%97%E7%BC%96%E7%A8%8B"><span class="toc-text">方案二（兼容老固件）：使用 IID_HW_CONNECT 数据块编程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%94%99%E8%AF%AF%E8%AF%8A%E6%96%AD%E4%B8%8E%E7%8E%B0%E5%9C%BA%E6%8E%92%E9%9A%9C%E8%A6%81%E7%82%B9"><span class="toc-text">错误诊断与现场排障要点</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"><img src="https://img.zzzg.top/20261130024021377.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"/></a><div class="content"><a class="title" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img src="https://img.zzzg.top/20261130024000350.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"/></a><div class="content"><a class="title" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img src="https://img.zzzg.top/20261130023948419.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"/></a><div class="content"><a class="title" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img src="https://img.zzzg.top/20261130024006596.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"/></a><div class="content"><a class="title" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"><img src="https://img.zzzg.top/20261130021603429.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"/></a><div class="content"><a class="title" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</a><time datetime="2026-11-29T18:10:00.000Z" title="发表于 2026-11-30 02:10:00">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>

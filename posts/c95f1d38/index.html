@@ -1,0 +1,393 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="全面整理西门子 S7-1500 &#x2F; ET200MP 4 通道高速脉冲输出工艺模块 TM PTO 4（6ES7 553-1AA00-0AB0）入门实战流程，涵盖 24V&#x2F;RS422(1MHz)&#x2F;TTL 接口规范、4 种输出信号波形、接线与拔除前连接器电位桥必看规范、TM PTO 4 与 TO_PositioningAxis 开环组态及主动回零、DI1 测量输入、外接编码器闭环及等时同步模式配置。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南">
+<meta property="og:url" content="https://yuqi.im/posts/c95f1d38/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="全面整理西门子 S7-1500 &#x2F; ET200MP 4 通道高速脉冲输出工艺模块 TM PTO 4（6ES7 553-1AA00-0AB0）入门实战流程，涵盖 24V&#x2F;RS422(1MHz)&#x2F;TTL 接口规范、4 种输出信号波形、接线与拔除前连接器电位桥必看规范、TM PTO 4 与 TO_PositioningAxis 开环组态及主动回零、DI1 测量输入、外接编码器闭环及等时同步模式配置。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261130024021377.png">
+<meta property="article:published_time" content="2026-11-29T18:30:00.000Z">
+<meta property="article:modified_time" content="2026-11-29T18:30:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="ET200MP">
+<meta property="article:tag" content="S7-1500">
+<meta property="article:tag" content="TM PTO 4">
+<meta property="article:tag" content="脉冲定位">
+<meta property="article:tag" content="运动控制">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261130024021377.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南",
+  "url": "https://yuqi.im/posts/c95f1d38/",
+  "image": "https://img.zzzg.top/20261130024021377.png",
+  "datePublished": "2026-11-29T18:30:00.000Z",
+  "dateModified": "2026-11-29T18:30:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/c95f1d38/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261130024021377.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-29T18:30:00.000Z" title="更新于 2026-11-30 02:30:00">2026-11-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-11-30 02:30:00&quot;}" hidden></div><p>在采用 <strong>S7-1500 PLC</strong>（或以 <strong>S7-1200/1500</strong> 挂载分布式 IO）控制只具备 <strong>PTO 脉冲+方向接口（PTI）</strong> 的经济型步进驱动器、第三方脉冲伺服时，使用常规数字量输出不仅最高频率有限，在 S7-1500 平台更是缺少类似 S7-1200 本体的板载高速脉冲通道。为此，西门子推出了专用工艺模块——<strong>TM PTO 4（订货号 <code>6ES7 553-1AA00-0AB0</code>）</strong>。</p>
+<p>一块 <code>TM PTO 4</code> 模块集成 <strong>4 路独立的高速 PTO 脉冲输出通道</strong>，不仅能直接对接 S7-1500 标准的 <code>TO_PositioningAxis</code> 工艺轴对象使用全套 PLCopen 运动指令，还支持最高 <strong>1 MHz（RS422 差分）</strong> 的高速发波与等时同步模式。本文依据西门子官方指南（Entry-ID <code>109804233</code>）系统整理其硬件接口、防踩坑接线与软硬件联调全流程。</p>
+<h1 id="控制架构与软硬件选型范围">控制架构与软硬件选型范围</h1>
+<p><code>TM PTO 4</code> 支持两种部署架构：</p>
+<ul>
+<li><strong>配合 S7-1500 CPU</strong>：既可以直接插在 <strong>S7-1500 本地主机架</strong>（注意需 CPU 固件 V2.6 及以上才能在本地开启等时同步模式），也可以安装在 <strong>ET200MP（<code>IM 155-5 PN ST / HF</code>）</strong> 分布式 I/O 站上；</li>
+<li><strong>配合 S7-1200 CPU</strong>：通过 PROFINET 安装在 <strong>ET200MP 分布式 I/O 站</strong>上挂载使用，轻松突破 1200 本体脉冲扩展限制。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130024021377.png" alt="TM PTO 4 与 S7-1500 主站控制四路 PTI 步进/伺服驱动架构"></p>
+<p>典型验证环境参考：</p>
+<ul>
+<li><strong>CPU / 接口模块</strong>：<code>CPU 1511-1 PN</code>（<code>6ES7 511-1AK02-0AB0</code>，V2.9） / <code>IM 155-5 PN ST</code>（V4.1）；</li>
+<li><strong>脉冲工艺模块</strong>：<code>TM PTO 4</code>（<code>6ES7 553-1AA00-0AB0</code>，V1.0）；</li>
+<li><strong>编程软件</strong>：<code>TIA Portal STEP 7 Professional</code>（示例采用 V17）。</li>
+</ul>
+<h1 id="硬件电气接口与-4-种脉冲信号类型">硬件电气接口与 4 种脉冲信号类型</h1>
+<h2 id="1-三种电气信号规格（选型前必核对！）">1. 三种电气信号规格（选型前必核对！）</h2>
+<p>以单通道（如通道 0）为例，<code>TM PTO 4</code> 在 TIA Portal 中支持三种物理电平输出，<strong>选型时务必确认下游步进/伺服驱动器的接收接口电压及响应频率上限</strong>：</p>
+<ol>
+<li><strong><code>24V，不对称</code>（单端）</strong>：最大脉冲频率 <strong><code>200 kHz</code></strong>（此时 <code>DQn.0</code>、<code>DQn.1</code> 被占用为脉冲与方向输出，驱动器使能输出只能分配在 <code>DIQn.2</code>）；</li>
+<li><strong><code>RS422，对称</code>（差分抗干扰，高速首选）</strong>：最大脉冲频率可达 <strong><code>1 MHz</code></strong>；</li>
+<li><strong><code>TTL (5V)，不对称</code></strong>：最大脉冲频率 <strong><code>200 kHz</code></strong>（与 RS422 模式下若未使用 <code>DQn.0</code>，可将该脚或未被占用的 <code>DIQn.2</code> 设为驱动使能输出）。</li>
+</ol>
+<p>此外每个通道自带专属数字量通道 <code>DI0</code>（常作回零参考开关）、<code>DI1</code>（支持快速测量输入）与 <code>DIQ2</code>（可复用为使能输出或驱动器就绪反馈输入）。</p>
+<p><img src="https://img.zzzg.top/20261130024022083.png" alt="TM PTO 4 硬件电气接口分布与各信号通道支持频率规范"></p>
+<h2 id="2-支持的-4-种脉冲信号波形机制">2. 支持的 4 种脉冲信号波形机制</h2>
+<p><code>TM PTO 4</code> 在通道操作模式中支持与下游驱动器协议匹配的以下四种脉冲信号输出形式：</p>
+<p><img src="https://img.zzzg.top/20261130024022851.png" alt="TM PTO 4 支持的四种脉冲方向、加减计数及正交增量信号波形"></p>
+<h1 id="接线规范与前连接器防短路避坑">接线规范与前连接器防短路避坑</h1>
+<p>以 <strong>24V 脉冲+方向接口、使用通道 1</strong> 为例，硬件端子按如下规范接线：</p>
+<ul>
+<li><strong>24V 供电与双 M 接地防意外动作</strong>：<code>L+ (24V)</code> 接端子 <code>41</code> 或 <code>42</code>；<strong>为防止某根接地断线导致输出悬空误动作，必须将端子 <code>43</code> 与 <code>44</code> 同时并联接入中央电源的 <code>M (0V)</code></strong>；</li>
+<li><strong>脉冲与方向输出</strong>：<code>DQ1.0</code>（端子 <code>14</code>）接驱动器脉冲端 <code>P/A</code>，<code>DQ1.1</code>（端子 <code>15</code>）接驱动器方向端 <code>D/B</code>；</li>
+<li><strong>开关及使能</strong>：<code>DI1.0</code> 接外部原点接近开关；<code>DI1.1</code> 接测量输入传感器；<code>DIQ1.2</code> 接驱动器使能（若同时需要接入 <code>驱动器装置就绪</code> 信号，则必须让渡 <code>DI1.0 / DI1.1 / DIQ1.2</code> 之一作为就绪输入）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130024023557.png" alt="TM PTO 4 通道 1 控制 24V 脉冲+方向伺服/步进驱动接线示意图"></p>
+<blockquote>
+<p>[!CAUTION]<br>
+<strong>现场拆装致命避坑——必须拔除前连接器上的电位桥！</strong><br>
+S7-1500 随模块配发的前连接器（Front connector）背面/中部通常预插着两枚浅灰色电源短接电位桥。安装 <code>TM PTO 4</code> 时，<strong>绝对不允许在前连接器上插入这两个电位桥，装机前务必按照图示将其彻底拔出</strong>，否则会造成电位短路直接烧毁或损坏模块！</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261130024024576.png" alt="装机前务必拔除 TM PTO 4 前连接器上的电源电位桥，防止短路损坏"></p>
+<h1 id="TIA-Portal-模块参数与工艺轴组态">TIA Portal 模块参数与工艺轴组态</h1>
+<h2 id="第一步：配置-TM-PTO-4-通道硬件参数">第一步：配置 TM PTO 4 通道硬件参数</h2>
+<ol>
+<li><strong>通道启用数</strong>：双击模块进入 <strong><code>通道组态</code></strong>，按需勾选启用的通道数量（默认 4 个通道全部激活）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024025577.png" alt="设置 TM PTO 4 启用的脉冲控制通道数量"></p>
+<ol start="2">
+<li><strong>通道操作模式与反向脉冲暂停</strong>：展开所用通道（如 <code>通道 1 -&gt; 操作模式</code>），信号类型选 <strong><code>脉冲 (P) 和方向 (D)</code></strong>，信号接口选 <strong><code>24V，非对称</code></strong>；设置好 <strong><code>反向时脉冲暂停</code></strong> 时间（保证换向先切电平后等驱动光耦稳定再发首脉冲）；同时推荐进入 <strong><code>诊断中断</code></strong> 勾选开启诊断上报：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024026283.png" alt="设置通道操作模式为脉冲+方向及 24V 非对称接口并配置反向脉冲暂停"></p>
+<p><img src="https://img.zzzg.top/20261130024027076.png" alt="启用 TM PTO 4 诊断中断便于在线监控通道故障与接线报警"></p>
+<ol start="3">
+<li><strong>设定 Axis parameters 轴参数（脉冲当量换算根基）</strong>：
+<ul>
+<li><strong><code>每转增量</code></strong>：填写驱动器电子齿轮比设定下，电机转动整整 1 圈需要模块发出的脉冲数（本例 <code>2000</code> 脉冲/转）；</li>
+<li><strong><code>Reference speed</code>（参考速度）</strong> 与 <strong><code>Maximum speed</code>（最大速度）</strong>：最大速度不得超过参考速度的 2 倍；</li>
+<li><strong><code>Quick stop time</code>（OFF3 快停时间）</strong>：配合 <code>TO</code> 使用时，仅在 <code>MC_Power(StopMode=1)</code> 去使能或发生“取消启用”级工艺报警时按此斜坡急停（注意 <code>OFF1</code> 斜坡时间在挂载 TO 模式下无效）。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024027834.png" alt="填写驱动每转增量 2000 脉冲、参考转速及 OFF3 快停时间参数"></p>
+<ol start="4">
+<li><strong>配置硬件输入/输出</strong>：按需勾选 <strong><code>使用驱动使能</code></strong>（<code>DIQ2</code>）、<strong><code>将 DI0 用作参考开关</code></strong> 与 <strong><code>将 DI1 用作测量输入</code></strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024028627.png" alt="启用 TM PTO 4 本通道驱动使能及 DI0 参考开关、DI1 测量输入映射"></p>
+<h2 id="第二步：配置-TO-PositioningAxis-工艺轴（开环模式）">第二步：配置 <code>TO_PositioningAxis</code> 工艺轴（开环模式）</h2>
+<p>在 <code>工艺对象 -&gt; 新增对象</code> 中建立定位轴 <code>PositioningAxis_1 [DB1]</code>：</p>
+<ol>
+<li><strong>连接驱动装置</strong>：<code>驱动装置类型 = PROFIdrive</code>，浏览本地模块选择 <code>PLC_1 -&gt; TM PTO 4 -&gt; Channel 1</code>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024029332.png" alt="将定位轴工艺对象 TO 关联至 TM PTO 4 模块对应通道"></p>
+<ol start="2">
+<li><strong>连接编码器（开环模拟反馈）</strong>：虽然现场步进没有接外部编码器回读，但工艺对象本身仍需要闭合计算位置！此时在 <strong><code>编码器</code></strong> 页同样选中 <code>TM PTO 4.Channel 1_编码器</code>（类型 <code>增量</code>）——<strong>位置实际值由 <code>TM PTO 4</code> 模板内部对已发送出去的 PTO 脉冲进行实时累加计数后，通过总线报文返回给工艺对象</strong>：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024030878.png" alt="开环控制时同样关联 TM PTO 4 内部脉冲计数反馈至工艺对象编码器接口"></p>
+<ol start="3">
+<li><strong>开启离线自动数据交换</strong>：在 <strong><code>与驱动装置进行数据交换</code></strong> 和 <strong><code>与编码器进行数据交换</code></strong> 页面，分别勾选 <strong><code>组态过程中自动应用驱动值（离线）</code></strong> 及 <strong><code>自动应用编码器值（离线）</code></strong>，模块内刚才填好的转速和 <code>2000</code> 每转增量将自动同步至工艺轴（默认通过标准报文 3 通信）：</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024031832.png" alt="勾选自动应用驱动装置参数值同步转速与转矩基准"></p>
+<p><img src="https://img.zzzg.top/20261130024032755.png" alt="勾选自动应用编码器值同步每转 2000 脉冲增量反馈比例"></p>
+<ol start="4">
+<li><strong>主动回零方式选择（按原点开关接线位置决定！）</strong>：
+<ul>
+<li>若原点接近开关接到了 <strong><code>TM PTO 4</code> 本体 <code>DI0</code> 端子</strong>上，在 <code>回零 -&gt; 主动回零</code> 中<strong>必须选择 <code>通过 PROFIdrive 使用零位标记</code></strong> 模式；</li>
+<li>若接近开关接在了<strong>其他常规 DI 模块</strong>上，则改选 <code>通过数字量输入作为回原点标记</code>。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024033855.png" alt="根据原点开关接入模块位置选择对应的主动回零 PROFIdrive 标记模式"></p>
+<h1 id="进阶应用：测量输入、闭环控制与等时同步模式">进阶应用：测量输入、闭环控制与等时同步模式</h1>
+<h2 id="1-利用-DI1-实现高速测量输入（Probe-MC-MeasuringInput）">1. 利用 <code>DI1</code> 实现高速测量输入（Probe / <code>MC_MeasuringInput</code>）</h2>
+<p>若需在飞行运动中精确锁存传感器触发瞬间的轴坐标：</p>
+<ol>
+<li>在通道 <code>硬件输入/输出</code> 中勾选 <strong><code>将 DI1 用作测量输入</code></strong>；</li>
+<li>在定位轴下属新增 <strong><code>测量输入</code>（<code>TO_MeasuringInput</code>）</strong> 对象，接口类型选择 <strong><code>使用 PROFIdrive 报文进行测量（驱动装置或外部编码器）</code></strong>；</li>
+<li>程序中调用 <code>MC_MeasuringInput</code>（注意：<strong><code>TM PTO 4</code> 仅支持单次测量模式</strong>，不支持循环连续多点测量）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261130024034694.png" alt="开启 DI1 测量输入并在工艺对象中添加 PROFIdrive 报文测量输入"></p>
+<p><img src="https://img.zzzg.top/20261130024035451.png" alt="使用 MC_MeasuringInput 指令触发 TM PTO 4 单次高速坐标锁存"></p>
+<h2 id="2-抗丢步升级：外接编码器实现半闭环-全闭环控制">2. 抗丢步升级：外接编码器实现半闭环/全闭环控制</h2>
+<p>纯开环模式下，如果长距离脉冲线路受电磁干扰导致驱动多计或少计脉冲，模板侧的发波累加计数就会与轴的实际机械位置产生偏差。对精度有严苛要求的场合，只需外加编码器通过 <strong>PROFINET 绝对值编码器、TM Count / TM PosInput 高速计数模块或数据块</strong> 接入 PLC，并在工艺对象 <strong><code>编码器</code></strong> 接口把数据源切换成这颗外部真实编码器即可实现位置闭环纠偏！</p>
+<p><img src="https://img.zzzg.top/20261130024036151.png" alt="在高精度需求场合将工艺对象编码器源切换至外部真实反馈模块形成闭环"></p>
+<h2 id="3-启用等时同步模式（Isochronous-Mode）">3. 启用等时同步模式（Isochronous Mode）</h2>
+<p>启用等时同步后，PLC <code>MC-Servo</code> 计算周期、总线传输节拍与模块内部脉冲刷新严格时钟对齐，能明显提升动态跟随响应与多轴一致性：</p>
+<ul>
+<li><strong>情景 A：安装在 ET200MP 分布式站（<code>IM 155-5 PN ST/HF</code>）上</strong>：
+<ol>
+<li>在 <strong>拓扑视图</strong> 按实际网口连接 <code>PLC_1 &lt;-&gt; IO device_2</code>；</li>
+<li>选中子网属性 <code>同步域</code>，把接口模块设定为 <code>IRT</code> 同步从站；</li>
+<li>打开接口模块以太网属性下的 <strong><code>等时同步模式</code></strong> 启用绑定；</li>
+</ol>
+</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130024036970.png" alt="在 ET200MP 分布式从站场景配置物理拓扑与 IRT 同步域启用等时同步"></p>
+<ul>
+<li><strong>情景 B：直接插在 S7-1500 主机架上</strong>（要求 <code>CPU 固件 &gt;= V2.6</code> 且不包含紧凑型 C CPU 与冗余 R/H CPU，<code>TIA Portal &gt;= V15.1</code>）：<br>
+直接在 CPU 属性的 <strong><code>高级组态 -&gt; 等时同步模式</code></strong> 中勾选并分配对应本地 <code>TM PTO 4</code> 槽位至同步组织块 <code>OB MC-Servo</code> 即可！</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261130024037784.png" alt="在 S7-1500 主机架属性的高级组态页面中勾选开启本地模块等时同步模式"></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/c95f1d38/">https://yuqi.im/posts/c95f1d38/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E8%BF%90%E5%8A%A8%E6%8E%A7%E5%88%B6/">运动控制</a><a class="post-meta__tags" href="/tags/S7-1500/">S7-1500</a><a class="post-meta__tags" href="/tags/ET200MP/">ET200MP</a><a class="post-meta__tags" href="/tags/TM-PTO-4/">TM PTO 4</a><a class="post-meta__tags" href="/tags/%E8%84%89%E5%86%B2%E5%AE%9A%E4%BD%8D/">脉冲定位</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261130024021377.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img class="cover" src="https://img.zzzg.top/20261130024000350.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</div></div><div class="info-2"><div class="info-item-1">结合汽车焊装横移机真实工程案例，全流程演示西门子 G120D（CU250D-2 PN-F + PM250D IP65）基于 111 定位报文 + PROFIsafe 安全 30 报文的通讯架构、P2051[11]=r722 本地 DI 映射 PZD12、X10 接口 P+F 绝对值 SSI 光栅尺与 21.81 减速比组态、十六进制 F-Address 安全参数下发生效与 LED 指示灯排障。</div></div></div></a><a class="pagination-related" href="/posts/d91b4f3a/" title="西门子TIA Portal多重背景DB块（Multi-instance）模块化编程实战指南"><img class="cover" src="https://img.zzzg.top/20261130021602646.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子TIA Portal多重背景DB块（Multi-instance）模块化编程实战指南</div></div><div class="info-2"><div class="info-item-1">深入解析西门子 TIA Portal 中单个实例、多重实例（Multi-instance）与参数实例的架构差异，以多气缸控制为例手把手演示多重背景 DB 的 6 步建立、调用与统一监控方法，并补充子 FB 内部 IEC 定时器/边沿触发规范、Array of FB 循环批量调用及在线下载防重置避坑指南。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img class="cover" src="https://img.zzzg.top/20261130023948419.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</div></div><div class="info-2"><div class="info-item-1">系统讲解西门子 S7-1500/1500T PLC 在 TIA Portal 中安装 V90 PN HSP0185 支持包、组态 PROFINET IRT 拓扑与 105 报文、创建定位轴工艺对象（TO_PositioningAxis）、执行一键优化并将参数上载保存至离线项目、轴控面板 Gain 与前馈调优及 PLCopen 标准指令模板。</div></div></div></a><a class="pagination-related" href="/posts/90efed46/" title="西门子S7-1500基于TIA Portal建立开放式TCP&#x2F;IP通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130015727260.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500基于TIA Portal建立开放式TCP&#x2F;IP通信完整指南</div></div><div class="info-2"><div class="info-item-1">基于 TIA Portal 详细演示西门子 S7-1500 PLC 作为 TCP 服务器与第三方设备（PC 客户端）建立开放式以太网 TCP/IP 通信的全流程，包括电脑与 CPU IP 分配、CPU1511-1 PN 硬件组态、发送/接收全局 DB 创建、TSEND_C 连接参数组态（TCP_连接_1 / 本地端口 2000）、TRCV 接收块联动，以及在线诊断连接状态查看。</div></div></div></a><a class="pagination-related" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130024006596.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</div></div><div class="info-2"><div class="info-item-1">详尽整理西门子 S7-1500 PLC 通过 PROFINET 连接 RF180C 工业识别通信模块并操作 RF300（RF340R/RF340T）载码体的完整实战方案，涵盖 TIA Portal 硬件组态与等址检查、新版 TO_Ident 工艺对象与旧版 IID_HW_CONNECT 两种编程方案详解、Reset_Reader/Write/Read 指令参数表、Watch 表读写测试及 LED/STATUS 排障。</div></div></div></a><a class="pagination-related" href="/posts/ea2d8f2c/" title="伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战"><img class="cover" src="https://img.zzzg.top/20261129004604365.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">伺服驱动器速度环与位置环PI参数整定原则及TRACE调优实战</div></div><div class="info-2"><div class="info-item-1">系统梳理伺服驱动器与矢量变频器中速度环比例增益、速度环积分时间常数、位置环比例增益及加速度前馈的整定原则，结合控制模型公式、SINAMICS 参数速查表，以及真实的 TRACE 与示波器优化前后波形对比，帮助现场快速消除减速超调、低速爬行与振荡问题。</div></div></div></a><a class="pagination-related" href="/posts/c4a8e21b/" title="西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南"><img class="cover" src="https://img.zzzg.top/20261130021555581.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子TIA Portal GRAPH顺控编程与ProDiag监控报警实战指南</div></div><div class="info-2"><div class="info-item-1">系统梳理西门子 TIA Portal 中 S7-GRAPH 顺控编程体系结构、分支跳转规则、动作限定符（N/S/R/D/L 与 S1/V1/L1/A1 事件）、步时间监视与学习模式、块接口工作模式，并结合 ProDiag 图文实战演示从 PLC 报警使能到 Comfort HMI 画面控件跳转与 PLC Code View 在线故障诊断的完整配置流程。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">94</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8E%A7%E5%88%B6%E6%9E%B6%E6%9E%84%E4%B8%8E%E8%BD%AF%E7%A1%AC%E4%BB%B6%E9%80%89%E5%9E%8B%E8%8C%83%E5%9B%B4"><span class="toc-text">控制架构与软硬件选型范围</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%A1%AC%E4%BB%B6%E7%94%B5%E6%B0%94%E6%8E%A5%E5%8F%A3%E4%B8%8E-4-%E7%A7%8D%E8%84%89%E5%86%B2%E4%BF%A1%E5%8F%B7%E7%B1%BB%E5%9E%8B"><span class="toc-text">硬件电气接口与 4 种脉冲信号类型</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%89%E7%A7%8D%E7%94%B5%E6%B0%94%E4%BF%A1%E5%8F%B7%E8%A7%84%E6%A0%BC%EF%BC%88%E9%80%89%E5%9E%8B%E5%89%8D%E5%BF%85%E6%A0%B8%E5%AF%B9%EF%BC%81%EF%BC%89"><span class="toc-text">1. 三种电气信号规格（选型前必核对！）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%94%AF%E6%8C%81%E7%9A%84-4-%E7%A7%8D%E8%84%89%E5%86%B2%E4%BF%A1%E5%8F%B7%E6%B3%A2%E5%BD%A2%E6%9C%BA%E5%88%B6"><span class="toc-text">2. 支持的 4 种脉冲信号波形机制</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%8E%A5%E7%BA%BF%E8%A7%84%E8%8C%83%E4%B8%8E%E5%89%8D%E8%BF%9E%E6%8E%A5%E5%99%A8%E9%98%B2%E7%9F%AD%E8%B7%AF%E9%81%BF%E5%9D%91"><span class="toc-text">接线规范与前连接器防短路避坑</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#TIA-Portal-%E6%A8%A1%E5%9D%97%E5%8F%82%E6%95%B0%E4%B8%8E%E5%B7%A5%E8%89%BA%E8%BD%B4%E7%BB%84%E6%80%81"><span class="toc-text">TIA Portal 模块参数与工艺轴组态</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E9%85%8D%E7%BD%AE-TM-PTO-4-%E9%80%9A%E9%81%93%E7%A1%AC%E4%BB%B6%E5%8F%82%E6%95%B0"><span class="toc-text">第一步：配置 TM PTO 4 通道硬件参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E9%85%8D%E7%BD%AE-TO-PositioningAxis-%E5%B7%A5%E8%89%BA%E8%BD%B4%EF%BC%88%E5%BC%80%E7%8E%AF%E6%A8%A1%E5%BC%8F%EF%BC%89"><span class="toc-text">第二步：配置 TO_PositioningAxis 工艺轴（开环模式）</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BF%9B%E9%98%B6%E5%BA%94%E7%94%A8%EF%BC%9A%E6%B5%8B%E9%87%8F%E8%BE%93%E5%85%A5%E3%80%81%E9%97%AD%E7%8E%AF%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%AD%89%E6%97%B6%E5%90%8C%E6%AD%A5%E6%A8%A1%E5%BC%8F"><span class="toc-text">进阶应用：测量输入、闭环控制与等时同步模式</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%88%A9%E7%94%A8-DI1-%E5%AE%9E%E7%8E%B0%E9%AB%98%E9%80%9F%E6%B5%8B%E9%87%8F%E8%BE%93%E5%85%A5%EF%BC%88Probe-MC-MeasuringInput%EF%BC%89"><span class="toc-text">1. 利用 DI1 实现高速测量输入（Probe &#x2F; MC_MeasuringInput）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%8A%97%E4%B8%A2%E6%AD%A5%E5%8D%87%E7%BA%A7%EF%BC%9A%E5%A4%96%E6%8E%A5%E7%BC%96%E7%A0%81%E5%99%A8%E5%AE%9E%E7%8E%B0%E5%8D%8A%E9%97%AD%E7%8E%AF-%E5%85%A8%E9%97%AD%E7%8E%AF%E6%8E%A7%E5%88%B6"><span class="toc-text">2. 抗丢步升级：外接编码器实现半闭环&#x2F;全闭环控制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%90%AF%E7%94%A8%E7%AD%89%E6%97%B6%E5%90%8C%E6%AD%A5%E6%A8%A1%E5%BC%8F%EF%BC%88Isochronous-Mode%EF%BC%89"><span class="toc-text">3. 启用等时同步模式（Isochronous Mode）</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"><img src="https://img.zzzg.top/20261130024021377.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"/></a><div class="content"><a class="title" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img src="https://img.zzzg.top/20261130024000350.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"/></a><div class="content"><a class="title" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img src="https://img.zzzg.top/20261130023948419.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"/></a><div class="content"><a class="title" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img src="https://img.zzzg.top/20261130024006596.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"/></a><div class="content"><a class="title" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"><img src="https://img.zzzg.top/20261130021603429.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"/></a><div class="content"><a class="title" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</a><time datetime="2026-11-29T18:10:00.000Z" title="发表于 2026-11-30 02:10:00">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>
