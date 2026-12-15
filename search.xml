@@ -1161,6 +1161,76 @@
 </li>
 </ul>
 <p><img src="https://img.zzzg.top/20260412152405259.png" alt="image-20260412151244679"></p>
+<h1 id="转台工位-PLC-控制程序结构与功能块解析">转台工位 PLC 控制程序结构与功能块解析</h1>
+<p>在实际焊装转台与升降滚床联动工位中，完成 G120/G120D 变频器本身的参数调试后，还需要结合标准化的 PLC 程序骨架实现工件传感器检测、多夹具气缸顺序夹紧、多车型阀门姿态汇总以及机器人安全进出互锁。以下基于工程标准程序架构拆解关键逻辑块：</p>
+<h2 id="1-程序整体架构（FB-FC-全局-DB）">1. 程序整体架构（FB / FC / 全局 DB）</h2>
+<p>整个工位程序按职责拆分为主控组织块、功能单元 FB、GRAPH 顺控步序以及两类全局数据块，职责划分清晰：</p>
+<table>
+<thead>
+<tr>
+<th>功能块 / 数据块名称</th>
+<th>类型</th>
+<th>核心功能说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00.++020Main</code></td>
+<td><code>FC1300</code></td>
+<td>工位主调用程序，负责诊断、模式管理、传感器/夹具/转台/机器人交互功能块统一调度</td>
+</tr>
+<tr>
+<td><code>11.++020AJR01</code> ~ <code>04</code></td>
+<td><code>FB1311</code> ~ <code>FB1318</code></td>
+<td>夹具气缸控制逻辑、各型气缸伸缩动作及工装定位传感器状态检测</td>
+</tr>
+<tr>
+<td><code>31.++020ATT01</code> ~ <code>02</code></td>
+<td><code>FB1331</code> ~ <code>FB1332</code></td>
+<td>转台旋转控制及转台多工位（0°/90°/180°/270°）到位、超程、插销位置检测</td>
+</tr>
+<tr>
+<td><code>81.++020Graph01_020AJR01</code></td>
+<td><code>FB1381</code></td>
+<td>基于 TIA GRAPH 的转台与工装动作顺控流程管理</td>
+</tr>
+<tr>
+<td><code>00.++020MainDB</code></td>
+<td><code>DB1300</code></td>
+<td>工位全局数据块，统一汇总阀门位态、传感器反馈、机型程序选型与夹具释放条件</td>
+</tr>
+<tr>
+<td><code>05.++020ProcessMonitor</code></td>
+<td><code>DB1305</code></td>
+<td>区域各执行器与节拍状态监控全局数据块</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://img.zzzg.top/20261215212421082.png" alt="转台与夹具工位 TIA Portal 标准程序块（FB/FC/DB）目录结构"></p>
+<h2 id="2-主程序功能块调用（Main）">2. 主程序功能块调用（Main）</h2>
+<p>主程序 <code>Main</code> 按从底层诊断、工位模式判定到执行单元顺序调用的次序组织网络：依次执行 <code>01_Diag</code>（诊断）、<code>02_Service</code>（维护模式）、<code>03_Style</code>（当前生产品种号识别）、工装与滚床控制（<code>11_020JR01 Control</code> / <code>31_020PRB01 Control</code>）、GRAPH 主顺控与机器人交互顺控，以及多台机器人交互控制和 HMI 按钮响应检查。</p>
+<p><img src="https://img.zzzg.top/20261215212424055.png" alt="Main 主程序中各工位控制与顺控功能块调用次序"></p>
+<h2 id="3-转台与滚床工件传感器检测逻辑">3. 转台与滚床工件传感器检测逻辑</h2>
+<p>工位传感器按检测点逐一分网络管理，覆盖<strong>雪橇后占位、减速检测、前占位、超程检测、升降滚床维修开关检测、滚床上升/下降到位及限位开关 <code>LS01/LS02</code></strong>；每个传感器统一调用标准化 <code>Sensor_PrD</code> 功能块，支持信号防抖（<code>cfgOnDebounce</code> / <code>cfgOffDebounce</code>）、开关点检延时（<code>cfgCheckOnDelay</code> / <code>cfgCheckOffDelay</code>）、单点屏蔽（<code>cfgBypass</code>）与全局报警映射。</p>
+<p><img src="https://img.zzzg.top/20261215212427160.png" alt="转台及升降滚床工件传感器程序段划分列表"></p>
+<p><img src="https://img.zzzg.top/20261215212431076.png" alt="标准化传感器检测功能块引脚接线与全局 DB 接口映射"></p>
+<h2 id="4-允许机器人进出释放夹具汇总条件">4. 允许机器人进出释放夹具汇总条件</h2>
+<p>只有当关联机器人均满足<strong>安全释放工装区域（<code>Clear of Fix1</code>）</strong>、**处于非干涉/在轨迹运行允许状态（<code>DO20_ONPATH</code>）<strong>或已</strong>安全回到 Home 原位（<code>status.home</code>）**时，PLC 才汇总置位全局释放条件（如 <code>RobOutofStation</code>），允许转台或夹具安全展开后续动作。</p>
+<p><img src="https://img.zzzg.top/20261215212435841.png" alt="多机器人回原点与释放夹具区域安全互锁汇总梯形图"></p>
+<h2 id="5-夹具位置与气缸伸缩夹紧控制">5. 夹具位置与气缸伸缩夹紧控制</h2>
+<p>工装上的多组定位/勾销/压紧（DUMP）气缸（<code>V01</code>～<code>V18</code> 等）按功能块成对组织：先汇总各气缸在位（<code>in W.H Position</code>）状态，随后调用对应气缸动作功能块驱动电磁阀切换；转台旋转到位校验同样细分至各车型程序段，并与 <code>LS01</code>/<code>LS02</code> 超程开关及手动插销状态联动（如下图所示）。</p>
+<p><img src="https://img.zzzg.top/20261215212442044.png" alt="多组夹具定位与气缸控制功能块程序段划分"></p>
+<h2 id="6-多车型夹具阀门原始位与工作位互锁汇总">6. 多车型夹具阀门原始位与工作位互锁汇总</h2>
+<p>当同一转台兼容多款混线车型时，各机型需要夹紧/避让的气缸组合并不相同：</p>
+<ul>
+<li><strong>原始位汇总（<code>homePos[1..5]</code>）</strong>：不同车型程序号（如程序号 <code>22</code>、<code>31</code>、<code>41</code>、<code>51</code>、<code>52</code>）并联串联各自允许的 <code>valves[1..10].atHome</code> / <code>atWork</code> 组合，确保夹具满足当前车型退让条件后才允许机器人安全取放件或转台转动；</li>
+<li><strong>工作位汇总（<code>workPos[1..5]</code>）</strong>：按车型程序号校验对应夹紧气缸全部到达工作位 <code>atWork</code>（非参与车型气缸则保持在 <code>atHome</code>），双位汇总全部通过后方可触发机器人焊接/拧紧加工允许。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212445224.png" alt="多车型程序号对应的夹具阀门原始位（homePos）互锁汇总"></p>
+<p><img src="https://img.zzzg.top/20261215212448823.png" alt="多车型程序号对应的夹具阀门工作位（workPos）互锁汇总"></p>
+<h2 id="7-转台位置检测、超程开关与手动插销检测">7. 转台位置检测、超程开关与手动插销检测</h2>
+<p>最后在转台控制块中，通过多组 <code>Part Present [PX01..04]</code> 结合车型 <code>Style</code> 信号分别检测 <strong>转台 0°、90°、180°、270° 四个分度工位的到位传感器</strong>，同时接入 <strong>正反向限位超程开关（<code>LS01</code>/<code>LS02</code>）</strong> 以及 <strong>手动定位插销伸出/缩回状态</strong>，避免在插销未拔出或转台超程状态下错误启动变频器旋转。</p>
+<p><img src="https://img.zzzg.top/20261215212454673.png" alt="转台 0°/90°/180°/270° 到位检测、超程开关与手动插销程序段"></p>
 ]]></content>
       <categories>
         <category>工业自动化</category>
@@ -11717,6 +11787,234 @@ ipv6.txt 为 IPv6 数据文件</p>
       </tags>
   </entry>
   <entry>
+    <title>西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南</title>
+    <url>/posts/c8e4a21f/</url>
+    <content><![CDATA[<p>在汽车焊装与总装自动化螺柱/螺栓拧紧工位中，单台工业机器人往往需要同时协同三类外设完成上料识别、自动供钉与定扭矩拧紧闭环控制：<strong>拧紧枪控制器</strong>、<strong>自动送钉机（Screw Feeder / SNM）<strong>以及</strong>固定式二维码扫码枪</strong>。</p>
+<p>本文结合真实工程调试经验，完整梳理 <strong>西门子 S7-1500 PLC（TIA Portal）</strong> 基于 <strong>PROFINET</strong> 集成 <strong>马头（Desoutter）CVI3 系列拧紧枪</strong>、<strong>自动送钉机</strong> 与 <strong>得利捷（Datalogic）Matrix 120 扫码枪</strong> 的硬件组态、控制逻辑、HMI 监控及现场配置流程。</p>
+<h1 id="系统构成与准备工作">系统构成与准备工作</h1>
+<p>一套标准的机器人自动拧紧工作单元通常包含以下三类核心外设，三者全部通过工业以太网 <strong>PROFINET</strong> 接入主控 PLC：</p>
+<ol>
+<li><strong>拧紧枪控制器（马头 Desoutter <code>CVI-2P-MIG</code> / CVI3 平台）</strong>：负责接收 PLC 下发的十六进制程序号（Pset），执行取钉与定扭矩/转角拧紧策略，并实时回传 <code>READY</code>、<code>TIGHTENING</code>、<code>COMPLETE</code>、<code>ACCEPT</code>（OK）、<code>REJECT</code>（NOK）及结果代码。</li>
+<li><strong>自动送钉机（SNM）</strong>：负责螺钉筛选、吹送/供钉以及与机器人的取钉安全互锁，防止在机器人或工装处于干涉状态时误动作。</li>
+<li><strong>固定式扫码枪（得利捷 Datalogic Matrix 120）</strong>：安装在供料上料口，用于校验螺钉/物料上料二维码，通过 <code>DL.CODE</code> 软件完成光学参数自动整定，并借助 <code>Profinet IO</code> 现场总线触发与传输截取后的有效条码结果。</li>
+</ol>
+<h1 id="马头-Desoutter-拧紧枪-PROFINET-组态与-PLC-控制">马头 Desoutter 拧紧枪 PROFINET 组态与 PLC 控制</h1>
+<h2 id="1-GSD-导入与-PROFINET-硬件组态">1. GSD 导入与 PROFINET 硬件组态</h2>
+<p>在 TIA Portal 中导入马头拧紧枪对应的 GSDML 设备描述文件（如 <code>gsdml-v2.2-desoutter-prt2p-20100408.xml</code>），从硬件目录拖入控制器模块，并依据电气图纸完成三项基础设定：</p>
+<ul>
+<li><strong>PROFINET 设备名称与设备编号</strong>：勾选自动生成或按规范分配设备名，确保与在线分配的名称完全一致；</li>
+<li><strong>IPv4 地址与子网掩码</strong>：与现场控制网段匹配；</li>
+<li><strong>I/O 过程映像插槽配置</strong>：按标准通讯协议分配 <strong>8 组 <code>Input 4 word</code>（共 32 Words / 64 Bytes 输入）</strong> 与 <strong>3 组 <code>Output 4 word</code>（共 12 Words / 24 Bytes 输出）</strong>，为后续功能块读取状态字、扭矩结果及下发 Pset 控制字预留地址空间。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212500290.png" alt="TIA Portal 中 Desoutter 拧紧枪 GSD 槽位与 PROFINET 参数组态"></p>
+<h2 id="2-程序架构与功能块调用规划">2. 程序架构与功能块调用规划</h2>
+<p>在多机器人共用或单工位单枪/双枪的工程架构中，建议按每把拧紧枪独立划分标准化程序段顺序，保证调试与后期排查结构清晰。典型单枪完整控制回路包含 5 个固定程序段：</p>
+<ol>
+<li><strong>程序号分配（Pset）</strong>：根据机器人当前进入的工位路径段（Segment）切换取钉/拧紧程序号；</li>
+<li><strong>手动控制程序（Manual_HMI）</strong>：处理 HMI 按钮使能与手动测试权限获取/自锁；</li>
+<li><strong>自动启动程序（Auto）</strong>：结合机器人位置请求与防重复执行互锁触发自动拧紧循环；</li>
+<li><strong>核心驱动功能块调用</strong>：将硬件 I/O 地址、程序号、安全条件与结果复位信号接入标准化驱动 FB；</li>
+<li><strong>结果互锁与释放（BYPASS REJECT_Interlock / Release &amp; HMI Display）</strong>：处理 NOK 旁路解锁与 HMI 状态点映射。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212505194.png" alt="多把拧紧枪标准程序段组织结构总览"></p>
+<h2 id="3-十六进制程序号（Pset）与机器人-Segment-交互逻辑">3. 十六进制程序号（Pset）与机器人 Segment 交互逻辑</h2>
+<blockquote>
+<p>[!IMPORTANT]<br>
+马头拧紧枪控制器侧接收的 <code>ProgramNumber</code> 为<strong>十六进制（HEX）数值</strong>，现场下发时务必在 PLC 侧核对进制，避免“程序写十进制 11、控制器却当作 <code>16#11</code>（十进制 17）”导致调用错扭矩参数。</p>
+</blockquote>
+<p>典型取钉与多扭矩拧紧工艺的程序号及机器人 Segment 握手划分如下表所示（实际扭矩曲线在控制器内按对应 Pset 号预先标定）：</p>
+<table>
+<thead>
+<tr>
+<th>工艺阶段</th>
+<th>下发程序号（十六进制 <code>W#16#</code>）</th>
+<th>机器人请求 Segment 号</th>
+<th>逻辑触发条件与作用说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>取钉阶段</strong></td>
+<td><code>1</code>（<code>16#01</code>）</td>
+<td>Segment <code>21</code>、<code>23</code>、<code>25</code></td>
+<td>机器人进入取钉工位并发送对应请求位时，自动切至取钉专用小扭矩/低速 Pset</td>
+</tr>
+<tr>
+<td><strong>拧紧阶段</strong></td>
+<td><code>11</code>、<code>12</code>、<code>21</code>、<code>22</code>、<code>23</code>、<code>41</code>、<code>42</code></td>
+<td>Segment <code>22</code>、<code>24</code>、<code>26</code></td>
+<td>对应不同连接点扭矩/转角工艺；例如同一工位第一次拧紧请求 <code>22</code>、第二次请求 <code>24</code>，根据实际工艺选择不同 Pset</td>
+</tr>
+</tbody>
+</table>
+<p>程序上，常搭配 <code>CYCLE_CODE</code>（当前反馈循环码）与 <code>COMPLETE</code>（单次完成信号），确保上一动作彻底结束并确认结果后，再将下一段对应的十六进制程序号 <code>MOVE</code> 至 <code>ProgramNumber</code>。</p>
+<p><img src="https://img.zzzg.top/20261215212507351.png" alt="机器人请求 Segment 与十六进制拧紧程序号切换梯形图"></p>
+<h2 id="4-手动控制与权限切换逻辑">4. 手动控制与权限切换逻辑</h2>
+<p>为防止手动调试时机器人意外进入自动运行造成冲突，手动控制（<code>Manual_HMI</code>）通常采用 <strong>SR 置位复位锁存 + 安全互锁 + 切自动强复位</strong> 三重保护设计：</p>
+<ul>
+<li><strong>手动权限获取</strong>：当系统处于手动模式（<code>opmode.manualActive</code>）或机器人处于示教 T1 模式（<code>DO37_T1 MODE</code>），且按下 HMI「选择」按钮时，置位内部选择标志 <code>#Select.SELECT1</code>；一旦系统切换至自动运行（<code>opmode.automaticActive</code>），或再次取消选择，立即强制复位手动选择标志。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212511185.png" alt="手动控制权限选择与模式互锁（SR 触发器）"></p>
+<ul>
+<li><strong>手动选号与启动</strong>：在手动权限激活且安全条件 <code>#safetyOk</code> 满足时，把 HMI 手动输入的程序号 <code>HMI_SelectNumber</code> 传送至驱动功能块 <code>ProgramNumber</code>，并配合 <code>HMI_Start</code> 触发单次手动拧紧；切回自动模式时将实际执行程序号清零或交还给自动选号接口，同时同步清除外部动作允许标志。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212515200.png" alt="手动模式下的程序号下发与 HMI 手动启动控制"></p>
+<ul>
+<li><strong>自动运行与结果复位</strong>：进入 <code>automaticActive</code> 且手动选择未激活时，清除临时选择号，并通过 HMI「清除完成」按钮复位上一次结果锁定，保证生产节拍可正常恢复。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212519064.png" alt="切换自动后手动权限复位与结果清除逻辑"></p>
+<h2 id="5-自动控制与核心拧紧功能块引脚解析">5. 自动控制与核心拧紧功能块引脚解析</h2>
+<p>自动模式下，PLC 根据机器人请求 Segment（<code>21/22/23/24</code>）及对应已匹配好的程序号与 <code>CYCLE_CODE</code> 状态进行条件确认，经过短延时确认（<code>TON</code> 定时器，确保程序号稳定建立并送达控制器）后，在无空跑旁路（<code>Run without parts</code>）且单步未完成时触发 <code>AUTO_Start</code> 启动自动拧紧。</p>
+<p><img src="https://img.zzzg.top/20261215212522895.png" alt="基于 Segment 请求与程序号核对的自动启动触发逻辑"></p>
+<p>核心驱动功能块封装了与 CVI3 控制器的周期性报文解析，调试时重点关注以下输入/输出接口引脚，以及机器人离开抓/放件位置（Position 1~4）后的结果复位逻辑：</p>
+<table>
+<thead>
+<tr>
+<th>引脚方向</th>
+<th>引脚名称</th>
+<th>功能与调试要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>hardwareOk</code> / <code>safetyOk</code></td>
+<td>硬件通讯就绪与区域安全互锁信号；任意条件丢失均禁止启动拧紧</td>
+</tr>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>input</code></td>
+<td>指向拧紧枪 PROFINET 硬件输入首地址（如 <code>P#22100.0</code>）</td>
+</tr>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>ProgramNumber</code> / <code>VIN</code></td>
+<td>当前执行的十六进制 Pset 程序号与追溯用零件码（用于结果绑定上传）</td>
+</tr>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>Start</code> / <code>autoTightening</code> / <code>autoLoosen</code></td>
+<td>分别对应单次启动、自动正转拧紧及自动反转松钉控制</td>
+</tr>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>reset_Result</code></td>
+<td>当机器人离开对应抓放工位（如 <code>AT PICKUP/DROPOFF POSITION 1~4</code>）或收到复位指令时触发结果复位</td>
+</tr>
+<tr>
+<td>输出 <code>OUT</code></td>
+<td><code>GENERAL_ALARM</code> / <code>READY_TO_CYCLE</code></td>
+<td>控制器综合报警与准备就绪状态；就绪为 1 方可响应启动</td>
+</tr>
+<tr>
+<td>输出 <code>OUT</code></td>
+<td><code>IN_CYCLE</code> / <code>TIGHTENING</code> / <code>LOOSENING</code></td>
+<td>运行中、正转拧紧中、反转松开中实时过程状态</td>
+</tr>
+<tr>
+<td>输出 <code>OUT</code></td>
+<td><code>COMPLETE</code> / <code>ACCEPT</code> / <code>REJECT</code></td>
+<td>本次拧紧完成、合格（OK）及不合格（NOK）结论位，直接参与工位节拍放行</td>
+</tr>
+<tr>
+<td>输出 <code>OUT</code></td>
+<td><code>CYCLE_CODE</code></td>
+<td>控制器当前反馈的循环/程序代码，用于 PLC 核对 Pset 切换是否生效</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://img.zzzg.top/20261215212527480.png" alt="核心拧紧驱动功能块上段（I/O 与控制状态引脚）"></p>
+<p><img src="https://img.zzzg.top/20261215212531163.png" alt="核心拧紧驱动功能块下段（结果复位与 HMI 模式接口）"></p>
+<h2 id="6-HMI-手动操作与-CVI3-状态监控画面">6. HMI 手动操作与 CVI3 状态监控画面</h2>
+<p>现场配置完 PLC 逻辑后，可通过 HMI 拧紧手动页快速验证握手状态（以下画面中涉及具体车型代号、白车身三维数模与连接点编号部分已做脱敏马赛克处理）：</p>
+<ul>
+<li><strong>左侧操作区</strong>：依次对应手动程序号输入框、「HMI 选择」（获取手动权限）、「清除完成」及「Start」（手动启动）。</li>
+<li><strong>中间 Segment 说明与握手号</strong>：清晰对应第一次取钉（请求 <code>21</code> → 在位请求离开 <code>41</code> → 确认枪上有钉 <code>61</code> → 第一次取钉完成 <code>81</code>）、第一次拧紧（<code>22/42/62/82</code>）、第二次取钉（<code>23/43/63/83</code>）与第二次拧紧（<code>24/44/64/84</code>），便于现场维修人员一眼定位卡在哪一步。</li>
+<li><strong>底部 <code>CVI3Status</code> 监控区</strong>：同步映射<strong>准备好、故障、警告、运行中、完成</strong>与<strong>使能、结果复位、复位故障、开始、反转</strong>共计 10 项关键状态灯，配合右侧「拧紧释放」旁路指示进行 NOK 异常处理。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212533226.png" alt="拧紧枪 HMI 手动控制与 CVI3 状态监控画面（敏感区域已脱敏）"></p>
+<h1 id="自动送钉机（SNM）控制、安全互锁与-HMI-屏蔽">自动送钉机（SNM）控制、安全互锁与 HMI 屏蔽</h1>
+<h2 id="1-机器人与送钉机的安全互锁逻辑">1. 机器人与送钉机的安全互锁逻辑</h2>
+<p>送钉机与机器人共享取钉交互区域时，<strong>最核心的安全互锁在于防止机械碰撞与中途掉钉</strong>。在 PLC 程序段 1 中建立 <code>#R01_Safety</code> 连锁条件：</p>
+<ul>
+<li>必须同时满足：<strong>释放工装区域 1（<code>Clear of Fix1</code>）为 <code>TRUE</code></strong>、<strong>释放工装区域 3（<code>Clear of Fix3</code>）为 <code>TRUE</code></strong>、机器人<strong>处于自动轨迹中（<code>DO20_ONPATH</code>）</strong>（或处于安全回原点状态 <code>status.home</code>），且整线安全门/急停 <code>#safetyOk</code> 正常；</li>
+<li><strong>关键动作约束</strong>：一旦机器人进入取钉 Segment（<code>Fix1</code> 变为 <code>FALSE</code>），送钉机安全条件 <code>#R01_Safety</code> 立即断开，送钉机停止一切切钉/吹钉动作，直到机器人安全离开。</li>
+</ul>
+<p>功能块 <code>SNM</code>（送钉机功能块）核心交互信号包括：</p>
+<ul>
+<li><strong>输入反馈</strong>：<code>Rob_Safety</code>（机器人安全条件）、<code>Nail_preparation_completed_A</code>（备钉完成）、<code>Release_complete_A</code>（松开完成）、<code>Shortage_of_material</code>（缺料信号）、<code>Running_signal</code>（运行信号）、<code>Fault_signal</code>（故障信号）、<code>Cover_opening_feedback</code>（电磁锁开盖状态反馈）以及扫码枪校验结果字符串 <code>scanser_ResultString</code>。</li>
+<li><strong>输出指令</strong>：<code>Safe_position_A</code>（安全位置反馈）、<code>Remote_reset</code>（远程复位）、<code>Enter_A</code>（允许取钉）与 <code>Leave_A</code>（允许离开）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212537942.png" alt="送钉机机器人安全互锁网络与 SNM 控制功能块"></p>
+<h2 id="2-送钉机-HMI-监控、卸钉气缸控制与屏蔽按钮">2. 送钉机 HMI 监控、卸钉气缸控制与屏蔽按钮</h2>
+<p>在工位送钉机总览 HMI 画面中（下图已对具体螺钉物料号及右侧车型标识脱敏），单块子卡片可集中监控每台送钉机的<strong>设备运行、故障报警、设备缺料、备钉完成 A/B、松开完成 A/B、开盖反馈</strong>以及<strong>电磁锁打开、安全位置 A/B、远程复位、允许取钉 A/B、允许离开 A/B</strong>。</p>
+<p>右侧区域提供了两类现场高频调试/维护操作：</p>
+<ul>
+<li><strong>卸钉气缸手动控制按钮</strong>：卡钉或排查气路时，可直接在 HMI 上手动点动打开/夹紧对应机器人侧卸钉气缸（TDB）；</li>
+<li><strong>送钉机屏蔽按钮（ByPass）</strong>：当某一路供钉单元临时检修或空跑验证节拍时，通过屏蔽按钮隔离对应送钉机故障互锁。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212540365.png" alt="送钉机工位总览 HMI、手动卸钉气缸与 ByPass 屏蔽界面（敏感编号已脱敏）"></p>
+<h1 id="得利捷-Datalogic-Matrix-120-扫码枪-PROFINET-配置与调试">得利捷 Datalogic Matrix 120 扫码枪 PROFINET 配置与调试</h1>
+<h2 id="1-TIA-Portal-硬件组态">1. TIA Portal 硬件组态</h2>
+<p>在 TIA Portal 中导入得利捷 Matrix 120 的 GSD 文件并将设备挂载至 PLC 的 PROFINET 子网中：</p>
+<ul>
+<li>按规范设置 <code>PROFINET 设备名称</code> 与 <code>IPv4 地址</code>（确保设备编号与电气图纸一致）；</li>
+<li>在插槽列表中确认通讯数据长度，典型配置为 <strong><code>Virtual 8 Byte Output_1</code>（8 字节控制输出）</strong> 与 <strong><code>Virtual 64 Byte Input_1</code>（64 字节条码数据与状态输入）</strong>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212544000.png" alt="TIA Portal 中 Datalogic Matrix 120 扫码枪 PROFINET 硬件组态"></p>
+<h2 id="2-DL-CODE-搜索设备、按-SN-写-IP-与建立-PLC-连接">2. DL.CODE 搜索设备、按 SN 写 IP 与建立 PLC 连接</h2>
+<p>打开得利捷专用调试软件 <strong><code>DL.CODE</code></strong>，按以下流程完成扫码枪初始化与网络绑定：</p>
+<ol>
+<li>点击左上角搜索按钮扫描在线扫码枪设备；</li>
+<li>核对扫码枪机身铭牌 <strong>SN 码</strong>，选中对应条目点击扳手图标打开「设备配置环境」；</li>
+<li>取消 DHCP，按电气图纸手动写入对应的 <strong>IP 地址与子网掩码</strong>。</li>
+</ol>
+<blockquote>
+<p>[!NOTE]<br>
+在 PLC 侧为扫码枪分配好 PROFINET 设备名称后，<strong>需要等待 5～10 分钟</strong>让扫码枪与 PLC 完成 PROFINET 周期通信建立与状态稳定，再进入下一步在线参数配置。</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261215212550024.png" alt="在 DL.CODE 中按 SN 搜索扫码枪并写入静态 IP 地址"></p>
+<p>连接就绪后，双击目标扫码枪，在任务选择区点击 <strong>「打开设备配置」</strong>，勾选现有配置或新建配置并勾选「设置为启动配置」进入参数编辑视图。</p>
+<p><img src="https://img.zzzg.top/20261215212554195.png" alt="连接建立后在 DL.CODE 中打开并激活设备启动配置"></p>
+<h2 id="3-光学自动设置（Auto-Setup）与-PROFINET-IO-总线触发">3. 光学自动设置（Auto-Setup）与 PROFINET IO 总线触发</h2>
+<p>进入编辑视图后，按顶部向导 <strong>1 → 2 → 3</strong> 依次完成光学对焦与总线触发配置：</p>
+<ol>
+<li><strong>步骤 1（自动设置 / Auto-Setup）</strong>：准备一张正常螺钉上料包装/料盒二维码置于扫码枪视野正下方，在左侧勾选「图像设置」后点击右侧 <strong>「开始自动设置」</strong>，软件会自动整定曝光时间、增益与对焦参数直至稳定解码。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212557236.png" alt="放置标准二维码并执行 DL.CODE 自动光学参数设置"></p>
+<ol start="2">
+<li><strong>步骤 2（阅读相位 / 添加 Profinet IO 现场总线）</strong>：切换至「阅读相位」，在左侧协议图标栏添加 <strong><code>Profinet IO</code></strong> 现场总线，并在画布中将「获取触发」与 <code>Profinet IO</code> 触发源关联（测试完连续触发后记得按需切回外部/总线触发）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212601913.png" alt="在阅读相位中添加并关联 Profinet IO 现场总线触发"></p>
+<h2 id="4-输出结果格式（起始符截取）、点位映射与参数下装">4. 输出结果格式（起始符截取）、点位映射与参数下装</h2>
+<p>很多上料二维码中包含多项冗余字符，只需要提取其中真正标识物料/螺钉批次的一段编码，需在 <strong>步骤 3（数据格式 &amp; 输出设置）</strong> 完成精细过滤与点位连线：</p>
+<ol>
+<li><strong>配置数据格式与起始符</strong>：进入「数据格式 -&gt; 信息 1」，在右侧设置 <strong>起始符</strong> 与 <strong>结束符</strong>（例如起始符用于定位并确认所需代码段的开头标志），并勾选发送到 <strong><code>Profinet IO</code></strong>；在下方「输出消息发送器」中将信息 1 与信息 2 均连线至 <code>Profinet IO</code>。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212605152.png" alt="设置条码起始符提取规则并将扫码结果发送至 Profinet IO"></p>
+<ol start="2">
+<li><strong>输出点位映射与写入设备</strong>：进入「输出设置」，将扫码<strong>成功、失败、运行模式、配置模式</strong>等事件连线映射至 <strong><code>Profinet IO</code> 输出位（输出位 0～7）</strong>，使 PLC 能够直接读回解码状态；全部确认后，务必点击顶部工具栏的 <strong>「将参数传输到设备」</strong> 并保存为启动配置，防止断电后设置丢失。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212608192.png" alt="映射 Profinet IO 输出点位并将配置参数传输下装到扫码枪"></p>
+<h1 id="现场调试避坑要点总结">现场调试避坑要点总结</h1>
+<ol>
+<li><strong>十六进制与十进制程序号错位</strong>：马头 CVI3 控制器按十六进制解析 Pset，调试时如果在控制器中配置了 <code>11</code> 号程序，PLC 侧必须传 <code>W#16#11</code>（而非十进制 <code>11</code>），否则拧紧枪实际会执行十进制 <code>11</code> 对应扭矩（甚至报错无程序）。</li>
+<li><strong>机器人安全互锁与结果复位边界</strong>：送钉机必须在机器人离开取钉段之前保持安全信号切断；而拧紧枪 <code>reset_Result</code> 应绑定在机器人离开抓/放件工位或收到明确 HMI 清除指令时，避免未记录结论就被提前清零。</li>
+<li><strong>DL.CODE 连接建立时间与断电保存</strong>：给得利捷扫码枪分配好 PROFINET 设备名后切勿急躁反复断电，等待 5～10 分钟待通信链路稳定后再配置；修改完光学参数、<code>Profinet IO</code> 总线及起始符截取后，<strong>一定要执行「参数传输到设备」并设为启动配置</strong>，确保现场重新上电参数不丢失。</li>
+</ol>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>PROFINET</tag>
+        <tag>Desoutter拧紧枪</tag>
+        <tag>送钉机</tag>
+        <tag>Datalogic扫码枪</tag>
+        <tag>TIA-Portal</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>西门子PROFINET IO网络拓扑组态（免卡换站）与快速启动（FSU）实战指南</title>
     <url>/posts/9ef13194/</url>
     <content><![CDATA[<p>在大型自动化产线中，PROFINET IO 网络不仅要“通”，还要满足<strong>现场备件盲换（更换坏掉的 IO 模块/网关无需电脑和存储卡重新写站名）<strong>以及</strong>机器人快换抓手毫秒级重连（Fast Start Up，FSU）<strong>等高阶需求。这两项高级特性的底层基石正是本文要系统讲解的——<strong>PROFINET IO 网络拓扑组态</strong>与</strong>快速启动（FSU）</strong>。</p>
@@ -13040,6 +13338,200 @@ S7-1500 随模块配发的前连接器（Front connector）背面/中部通常�
       </tags>
   </entry>
   <entry>
+    <title>西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南</title>
+    <url>/posts/e7b39d42/</url>
+    <content><![CDATA[<p>在自动化输送线、升降滚床与旋转分度转台项目中，<strong>西门子 SINAMICS G120（如 CU250S-2 PN Vector）</strong> 不仅能做基础调速，还可以通过激活内置的 <strong>基本定位器（EPOS）</strong> 配合 <strong>标准 111 报文</strong> 与绝对值编码器，低成本实现精确的位置闭环控制。</p>
+<p>此前我们在博客已整理过 <a href="/posts/d5ce6259/">G120D 基础速度控制调试</a> 与 <a href="/posts/b83e7c14/">G120D 横移机 111+PROFIsafe 30 报文高阶实战</a>；本文聚焦 <strong>Startdrive 调试向导 + EPOS 定位全参数</strong> 的工程配置细节，补充 <strong>LU 细分换算、EPOS JOG 降速、<code>P2507</code> 断电不丢原点校零、安全测试停止时间（<code>9000h</code>）及静态测量流程</strong> 等一线实战经验。</p>
+<h1 id="调试前安全注意事项与-P10-状态检查">调试前安全注意事项与 P10 状态检查</h1>
+<p>在上电调试之前，必须先完成三项现场安全确认：</p>
+<ul>
+<li><strong>机械干涉检查</strong>：确认转台、滚床或平移机构行程内无硬限位机械干涉，旋转/平移路径畅通无阻；</li>
+<li><strong>人员安全撤离</strong>：启动调试或使能电机前，清空危险运动区域，严禁在运动范围内逗留；</li>
+<li><strong>禁止近距离观察</strong>：切勿因初始测试转速较低而麻痹大意，现场曾出现参数误设导致电机异常急加速的情况，操作人员务必保持安全距离。</li>
+</ul>
+<p><strong><code>P10</code> 参数就绪状态排查</strong>：在离线进入调试向导时，如果发现参数 <code>P10</code> 显示为「就绪（Ready）」或被锁定状态，离线模式下将无法正常跑通快速调试向导——需先在参数列表手动将其改回可执行调试状态（直接从离线初始模板进入向导则无需此步）。</p>
+<p>在设备节点下双击「调试」，从左侧导航栏选择 <strong>「调试向导」</strong> 即可按步骤开展组态。</p>
+<p><img src="https://img.zzzg.top/20261215212252359.png" alt="在 Startdrive 调试导航中进入调试向导界面"></p>
+<h1 id="Startdrive-调试向导全流程（111-报文-EPOS）">Startdrive 调试向导全流程（111 报文 + EPOS）</h1>
+<h2 id="1-应用等级、设定值与功能模块">1. 应用等级、设定值与功能模块</h2>
+<ol>
+<li><strong>应用等级（<code>P96</code>）</strong>：针对水平拖拽或高精度定位类负载，将应用等级选择为 <strong><code>[2] Dynamic Drive Control (DDC)</code></strong>（对应参数 <code>P96 = 2</code>），以获得更优的动态响应与矢量转矩控制性能。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212255675.png" alt="应用等级配置为 [2] Dynamic Drive Control（P96 = 2）"></p>
+<ol start="2">
+<li><strong>设定值指定</strong>：由于控制字和目标位置由 PLC 通过 PROFINET 周期性下发，设定值连接保持驱动器通过 <strong>PLC 数据交换 + 驱动中斜坡函数</strong> 的方式。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212258674.png" alt="选择驱动与 PLC 之间的数据交换与斜坡设定方式"></p>
+<ol start="3">
+<li><strong>更多功能（勾选 EPOS）</strong>：在功能模块列表中勾选 <strong><code>基本定位器（EPOS）</code></strong> 与工艺控制器（若需同步上位机标准块控制如 <code>SINA_POS</code>，保持基本定位器激活即可）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212303521.png" alt="在功能模块界面中勾选激活基本定位器（EPOS）"></p>
+<h2 id="2-I-O-默认配置与标准-111-定位报文">2. I/O 默认配置与标准 111 定位报文</h2>
+<p>在「设定值/指令源的默认值」页面完成 I/O 与总线报文设定：</p>
+<ul>
+<li><strong>选择 I/O 默认配置（<code>P15</code>）</strong>：选择 <strong><code>[7] 现场总线，带有数据组转换</code></strong>（对应参数 <code>P15 = 7</code>）；</li>
+<li><strong>报文配置（<code>P922</code>）</strong>：选择 <strong><code>[111] 西门子报文 111, PZD-12/12</code></strong>，用于承载 EPOS 所需的 <code>STW1</code>/<code>POS_STW1</code>/<code>POS_STW2</code>、目标位置、速度及实际位置反馈。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212306006.png" alt="配置 I/O 默认值为 7（P15）并指定标准 111 定位报文（P922）"></p>
+<h2 id="3-供电标准、制动电阻与输出滤波器">3. 供电标准、制动电阻与输出滤波器</h2>
+<ol>
+<li><strong>驱动设置（<code>P100</code> / <code>P210</code>）</strong>：标准选择 <strong><code>[0] IEC (50 Hz 电源, SI 单位)</code></strong>，设备输入电压按现场供电实测值输入（如 <code>400 V</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212310834.png" alt="设定供电标准为 IEC 50Hz 与实际输入电压 400V"></p>
+<ol start="2">
+<li><strong>驱动选件（<code>P219</code> / <code>P230</code>）</strong>：依据电气图纸核查是否外接制动电阻，若带制动电阻则勾选「制动电阻」并按设计图纸填写 <strong>最大制动功率（<code>P219</code>，如 <code>4.00 kW</code>）</strong>；输出滤波器类型一般保持 <strong><code>[0] 无滤波器</code></strong>（<code>P230</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212312918.png" alt="核查制动电阻与最大制动功率（P219）及输出滤波器设定（P230）"></p>
+<h2 id="4-电机铭牌参数、抱闸与斜坡保护">4. 电机铭牌参数、抱闸与斜坡保护</h2>
+<p>进入「电机」页面前，先在现场核实电机真实铭牌与接线方式，<strong>切忌直接套用默认值</strong>，必须逐项核对星形/三角形接法（<code>P133[0].0</code>）、电压/电流/功率/转速/频率及温度传感器类型：</p>
+<p><img src="https://img.zzzg.top/20261215212316998.jpg" alt="现场 SEW 电机铭牌参数实拍参考"></p>
+<p>核心参数对应关系如下：</p>
+<ul>
+<li><strong>电机类型（<code>P300[0]</code>）</strong>：<code>1</code>（异步电机）或按实际选择；</li>
+<li><strong>接线方式（<code>P133[0].0</code>）</strong>：按现场实际设为星形或三角形；</li>
+<li><strong>额定电气参数</strong>：依次填入额定电压 <code>P304[0]</code>、额定电流 <code>P305[0]</code>、额定功率 <code>P307[0]</code>、额定频率 <code>P310[0]</code>、额定转速 <code>P311[0]</code>；</li>
+<li><strong>冷却方式与温度传感器</strong>：冷却方式选 <code>[0] 自冷却</code>（<code>P335[0]</code>），温度传感器按电机实际配置（例如带传感器时选 <code>[2] KTY84</code>，对应 <code>P601[0]</code>）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212321617.png" alt="在 Startdrive 向导中录入电机铭牌参数与 KTY84 温度传感器"></p>
+<p>紧接着完成机械抱闸与斜坡保护参数：</p>
+<ul>
+<li><strong>电机抱闸（<code>P1215</code> / <code>P1216</code> / <code>P1217</code>）</strong>：配置为 <code>[1] 电机抱闸同顺序一样，通过 BICO 连接</code>，并根据抱闸动作延迟实测填写打开时间（如 <code>100 ms</code>）与闭合时间（如 <code>100 ms</code>）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212324904.png" alt="电机抱闸控制方式与开合延时（P1215~P1217）配置"></p>
+<ul>
+<li><strong>重要参数（转速、斜坡与电流极限）</strong>：配置最大转速 <code>P322[0]</code>（如 <code>3000 rpm</code>）、斜坡上升/下降时间 <code>P1120</code> / <code>P1121</code>（示例均设为 <code>2.000 s</code>）、急停斜坡时间 <code>P1135</code>（示例设为 <code>1.000 s</code> 或按安全需求设定），以及电流极限保护 <code>P640</code>（工程一般取电机额定电流 <code>P305[0]</code> 的 <strong>1.5 倍</strong>）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212327178.png" alt="配置最大转速、加减速/急停斜坡与电流极限保护（P640）"></p>
+<ul>
+<li><strong>驱动功能（<code>P502</code> / <code>P1960</code>）</strong>：工艺应用保持 <code>[1] 动态伺服控制（DSC / DDC）</code>，向导阶段电机识别通常先选 <code>[0] 禁用</code>（待所有机械与安全参数下装完毕后再在调试功能区统一做静态测量优化）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212331332.png" alt="驱动功能界面工艺应用与电机识别运行阶段选择"></p>
+<h2 id="5-编码器、测量系统与负载-LU-细分">5. 编码器、测量系统与负载 LU 细分</h2>
+<ol>
+<li><strong>编码器配置（<code>P400</code> / <code>P2502</code> / <code>P468</code> / <code>P404~P410</code>）</strong>：选择编码器接口（如 <code>[2] D-SUB 接口</code>），勾选编码器 1 作为电机与位置反馈源；若使用外部 SSI 绝对值编码器，在「编码器配置」里选择 <code>[9999] 用户自定义</code> 并进入「详细信息」设定格雷码/二进制码、单圈分辨率（如 <code>4096</code> 步）、多圈分辨率（如 <code>4096</code> 转）、波特率（如 <code>100 kHz</code>）及有效数据位数。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212333321.png" alt="编码器接口选择与用户自定义编码器入口"></p>
+<p><img src="https://img.zzzg.top/20261215212337198.png" alt="编码器详细信息中的 SSI 协议、分辨率与波特率设定"></p>
+<blockquote>
+<p>[!TIP]<br>
+<strong>编码器方向反向处理</strong>：如果上电监控时发现编码器计数方向与机械实际运行方向相反，只需进入编码器组态的「详细信息」页面，勾选 <strong><code>旋转实际值反向</code></strong> 或 <strong><code>位置实际值反向</code></strong> 即可，无需改动硬件接线。</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261215212342548.png" alt="编码器详细信息中的齿轮比与旋转/位置实际值反向勾选"></p>
+<ol start="2">
+<li><strong>测量系统选择</strong>：确认用于位置闭环控制的位置测量系统与已配置的编码器 1 保持一致（<code>DDS0</code> 下对应指定编码器）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212347656.png" alt="测量系统与位置控制闭环编码器绑定界面"></p>
+<ol start="3">
+<li><strong>机械系统、传动比分子/分母与 LU 精度细分（<code>P2503~P2506</code>）</strong>：
+<ul>
+<li><strong>LU（Length Unit）定义</strong>：每负载旋转一圈对应的工程长度单位数。普通转台一般可设 <code>360</code>（1 LU = 1°）；若工艺需要更高角度分辨率，可将其细分为 <strong><code>360000 LU</code></strong>（等效 <strong>0.001°/LU</strong>），既方便工艺编程又满足高精度分度需求；</li>
+<li><strong>齿轮比分子/分母精确输入</strong>：机械总减速比往往不是整数，直接截断小数会导致多圈累计位置漂移。应当根据机械计算书上的精确齿数分子/分母填入「电机运转 / 负载运转」（例如转台总速比 <code>461.60</code>，对应精确分子 <strong><code>61380</code></strong>、分母 <strong><code>133</code></strong>），彻底消除长周期运行累计误差。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212352279.png" alt="机械系统中配置 360000 LU/转与精确齿轮比分子 61380/分母 133"></p>
+<p><img src="https://img.zzzg.top/20261215212356027.png" alt="机械计算书中的传动比、分子/分母与负载转动惯量参考数据"></p>
+<h1 id="离线关键参数精调与-PROFIsafe-安全配置">离线关键参数精调与 PROFIsafe 安全配置</h1>
+<p>向导跑完并点击「完成」后，还需在「参数 -&gt; 参数视图 / 功能视图」中进行几项极易被忽略的离线关键参数修改：</p>
+<h2 id="1-电机过热保护与-EPOS-位置-速度-软限位">1. 电机过热保护与 EPOS 位置/速度/软限位</h2>
+<table>
+<thead>
+<tr>
+<th>参数号</th>
+<th>功能说明</th>
+<th>工程实操设置与注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>P610</code></strong></td>
+<td>电机过热保护响应</td>
+<td>设定为 <strong>「报警并降低电流」</strong> 模式，防止负载过重电机烧毁同时避免突然直接跳闸摔料</td>
+</tr>
+<tr>
+<td><strong><code>P2599</code></strong></td>
+<td>EPOS 参考点坐标偏移</td>
+<td>当上层工艺或标准化程序块需要固定零位基准偏置时，在此设定偏置值（例如偏移 <strong><code>100</code></strong> LU）</td>
+</tr>
+<tr>
+<td><strong><code>P2585</code> / <code>P2586</code></strong></td>
+<td>EPOS JOG 1 / JOG 2 速度</td>
+<td>出厂初始点动速度通常偏大，建议适当降速以保证手动点动平稳安全；注意区分这里修改的是 <strong>EPOS 控制下的 JOG</strong>，普通速度模式里的 JOG 可不改</td>
+</tr>
+<tr>
+<td><strong><code>P2571</code></strong></td>
+<td>EPOS 最大速度</td>
+<td>试车阶段建议先设定一个安全限速值（例如暂定 <strong><code>50 LU</code></strong> 或对应低速安全值），确认方向与限位后再放开至工艺全速</td>
+</tr>
+<tr>
+<td><strong><code>P2580</code> / <code>P2581</code></strong></td>
+<td>负向/正向软限位</td>
+<td>结合机械结构有效行程调整负/正软限位位置，将电机实际运行严格约束在安全区间内</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-绝对值编码器校零（P2507）断电不丢原点避坑">2. 绝对值编码器校零（<code>P2507</code>）断电不丢原点避坑</h2>
+<blockquote>
+<p>[!WARNING]<br>
+在 G120 EPOS（LR 绝对值编码器）现场调试中，<strong>直接在线把 <code>P2507</code> 设为 <code>2</code> 极易踩坑</strong>：</p>
+<ul>
+<li>若直接在<strong>在线模式</strong>将 <code>P2507</code> 设定为 <code>2</code>，虽然当前位置会立刻置为原位，但<strong>断电重启后极容易丢失原点数值</strong>；</li>
+<li><strong>正确固化的操作顺序</strong>：
+<ol>
+<li>将机械手动盘至物理原位，确认编码器停稳；</li>
+<li>在项目<strong>离线状态下将 <code>P2507</code> 设为 <code>2</code></strong>；</li>
+<li>执行下载至变频器（Download）；</li>
+<li><strong>上传（Upload）参数回工程并保存</strong>，此时查看 <code>P2507</code> 会自动变成 <strong><code>3</code>（已校准状态）</strong>；</li>
+<li>断电重启验证零点是否稳固保存不丢失。</li>
+</ol>
+</li>
+</ul>
+</blockquote>
+<h2 id="3-PROFIsafe-安全通信、9000h-测试停止与电机相序">3. PROFIsafe 安全通信、<code>9000h</code> 测试停止与电机相序</h2>
+<ol>
+<li><strong>安全功能与通讯给定 STO</strong>：若硬件为带 <code>-F</code> 的安全型变频器且安全总线走 PLC 的 PROFIsafe，进入「安全集成 -&gt; 选择安全功能」激活 <code>Basic Functions</code> 或对应扩展功能，并在控制方式中明确选择 <strong><code>通过 PROFIsafe</code></strong>（通信给定 STO 信号）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212400890.png" alt="在安全集成参数中激活 Basic Functions 与 STO"></p>
+<p><img src="https://img.zzzg.top/20261215212403196.png" alt="将安全功能控制方式设定为通过 PROFIsafe 通讯触发"></p>
+<ol start="2">
+<li><strong>安全测试停止时间调至 <code>9000 h</code></strong>：默认安全测试停止时间较短，生产运行一段时间后若未断开 STO 会频繁触发安全测试警告。现场一般进入「测试停止」将周期延长至最大值 <strong><code>9000.00 h</code></strong>（约 1 年以上，利用大修/停线断电即可自动满足周期要求）。</li>
+<li><strong>电机相序校正（<code>P1820</code>）</strong>：点动试跑若电机转向与机械约定正向相反（且已确认编码器方向设置一致），通过离线或在线修改 <strong><code>P1820</code>（输出相序反向）</strong> 调整旋转方向。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212406679.png" alt="将安全测试停止定时器延长至 9000.00 h 以免日常警告"></p>
+<h1 id="下载验收、静态优化与上层监控数据反馈">下载验收、静态优化与上层监控数据反馈</h1>
+<h2 id="1-参数下载、零点复核与安全验收测试">1. 参数下载、零点复核与安全验收测试</h2>
+<ol>
+<li>将修改后的参数全部下载至 G120 变频器，下载完成后原点会自动校正至 <code>P2599</code> 设定数值；随后执行一次「上传到 PG/PC」，并强烈建议<strong>对变频器断电重启一次</strong>，验证绝对值原点是否稳定不漂移。</li>
+<li>若配置了安全参数后变频器报安全校验错或提示尚未验收，需在安全参数导航栏进入 <strong>「验收测试（Acceptance Test）」</strong> 完成安全功能验证与签名确认；<strong>验收测试结束后务必将参数上传至项目工程</strong>，否则下次重新下载组态时安全模块会要求再做一次完整验收。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212409926.png" alt="开启安全集成调试入口与验收测试功能导航"></p>
+<h2 id="2-电机静态测量、惯量计算与-EEPROM-保存">2. 电机静态测量、惯量计算与 EEPROM 保存</h2>
+<p>全部功能与安全参数就绪后，进入调试面板完成电机辩识优化：</p>
+<ol>
+<li>进入「调试 -&gt; 电机优化」，选择 <strong>「静态测量」</strong>（或动态/旋转测量，按安全允许范围选择）并激活；</li>
+<li>切换至 <strong>「控制面板」</strong>，获取控制权并手动点击向前使能（<strong>注意：使用常规手控面板模式，非 JOG 模式，设定转速保持为 <code>0</code></strong>），等待界面出现测量完成提示后，驱动会自动断开使能；</li>
+<li>若继续执行动态与转动惯量辨识，电机会按设定方向低速旋转计算负载惯量；</li>
+<li>所有优化参数固定后，<strong>务必点击工具栏「保存至 EEPROM（RAM to ROM）」</strong>，确保参数断电不丢失。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212412181.png" alt="电机优化界面激活静态测量并查看辨识后的电机模型参数"></p>
+<p><img src="https://img.zzzg.top/20261215212414910.png" alt="切换控制面板手动给使能完成静态测量过程"></p>
+<h2 id="3-PZD-12-预留字节反馈实际电流至-PMC">3. PZD 12 预留字节反馈实际电流至 PMC</h2>
+<p>在标准 111 报文（PZD 12/12）发送方向中，<strong>第 12 号 PZD 字（<code>USER</code>）默认保留空闲</strong>。在实际项目中如果上层 PMC / 设备监控系统需要实时采集每台变频器的负载电流（用于堵转预警或健康度监测），只需打开「通讯 -&gt; PROFIdrive -&gt; 发送方向参数分配」，将 <strong><code>PZD 12</code></strong> 绑定连接至 <strong><code>r68[0] CO: 电流实际值</code></strong> 即可，无需修改 111 报文长度。</p>
+<p><img src="https://img.zzzg.top/20261215212418865.png" alt="在 111 报文发送方向将 PZD 12 绑定为实际电流反馈（r68[0]）"></p>
+]]></content>
+      <categories>
+        <category>工业自动化</category>
+      </categories>
+      <tags>
+        <tag>SINAMICS</tag>
+        <tag>PROFIsafe</tag>
+        <tag>111报文</tag>
+        <tag>G120</tag>
+        <tag>EPOS</tag>
+        <tag>Startdrive</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南</title>
     <url>/posts/3e1b6037/</url>
     <content><![CDATA[<p>在 TIA Portal 中集成的驱动调试工具 <strong>SINAMICS Startdrive</strong> 已逐步替代传统的 STARTER 软件，实现 PLC、HMI 与驱动器的统一工程管理。本文基于 <strong>Startdrive V16</strong>，以典型的 <strong>S120 多轴系统（CU320-2 PN + SLM + DMM 双电机模块）</strong> 为例，完整演示从初次联网、拓扑检测到电机辨识、一键优化与试车的全流程。</p>
@@ -13203,8 +13695,8 @@ S7-1500 随模块配发的前连接器（Front connector）背面/中部通常�
         <tag>SINAMICS</tag>
         <tag>TIA Portal</tag>
         <tag>西门子</tag>
-        <tag>S120</tag>
         <tag>Startdrive</tag>
+        <tag>S120</tag>
       </tags>
   </entry>
   <entry>
@@ -13488,8 +13980,8 @@ S7-1500 随模块配发的前连接器（Front connector）背面/中部通常�
         <tag>SINAMICS</tag>
         <tag>111报文</tag>
         <tag>西门子</tag>
-        <tag>S120</tag>
         <tag>EPOS</tag>
+        <tag>S120</tag>
         <tag>编码器</tag>
       </tags>
   </entry>

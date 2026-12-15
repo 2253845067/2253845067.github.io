@@ -1,0 +1,485 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="结合汽车焊装自动化工作站现场工程实践，系统梳理西门子 S7-1500 PLC 通过 PROFINET 集成马头（Desoutter CVI3）拧紧枪、自动送钉机（SNM）与得利捷（Datalogic Matrix 120）固定式扫码枪的全流程调试要点，涵盖 GSD 槽位组态、十六进制 Pset 程序号切换、手自动权限互锁、送钉安全条件、DL.CODE 光学自整定及 PROFINET 输出映射。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南">
+<meta property="og:url" content="https://yuqi.im/posts/c8e4a21f/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="结合汽车焊装自动化工作站现场工程实践，系统梳理西门子 S7-1500 PLC 通过 PROFINET 集成马头（Desoutter CVI3）拧紧枪、自动送钉机（SNM）与得利捷（Datalogic Matrix 120）固定式扫码枪的全流程调试要点，涵盖 GSD 槽位组态、十六进制 Pset 程序号切换、手自动权限互锁、送钉安全条件、DL.CODE 光学自整定及 PROFINET 输出映射。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261215212500290.png">
+<meta property="article:published_time" content="2026-12-15T13:10:00.000Z">
+<meta property="article:modified_time" content="2026-12-15T13:10:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="Datalogic扫码枪">
+<meta property="article:tag" content="Desoutter拧紧枪">
+<meta property="article:tag" content="PROFINET">
+<meta property="article:tag" content="TIA-Portal">
+<meta property="article:tag" content="送钉机">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261215212500290.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南",
+  "url": "https://yuqi.im/posts/c8e4a21f/",
+  "image": "https://img.zzzg.top/20261215212500290.png",
+  "datePublished": "2026-12-15T13:10:00.000Z",
+  "dateModified": "2026-12-15T13:10:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/c8e4a21f/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">96</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">101</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261215212500290.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-15T13:10:00.000Z" title="发表于 2026-12-15 21:10:00">2026-12-15</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-15T13:10:00.000Z" title="更新于 2026-12-15 21:10:00">2026-12-15</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-12-15 21:10:00&quot;}" hidden></div><p>在汽车焊装与总装自动化螺柱/螺栓拧紧工位中，单台工业机器人往往需要同时协同三类外设完成上料识别、自动供钉与定扭矩拧紧闭环控制：<strong>拧紧枪控制器</strong>、<strong>自动送钉机（Screw Feeder / SNM）<strong>以及</strong>固定式二维码扫码枪</strong>。</p>
+<p>本文结合真实工程调试经验，完整梳理 <strong>西门子 S7-1500 PLC（TIA Portal）</strong> 基于 <strong>PROFINET</strong> 集成 <strong>马头（Desoutter）CVI3 系列拧紧枪</strong>、<strong>自动送钉机</strong> 与 <strong>得利捷（Datalogic）Matrix 120 扫码枪</strong> 的硬件组态、控制逻辑、HMI 监控及现场配置流程。</p>
+<h1 id="系统构成与准备工作">系统构成与准备工作</h1>
+<p>一套标准的机器人自动拧紧工作单元通常包含以下三类核心外设，三者全部通过工业以太网 <strong>PROFINET</strong> 接入主控 PLC：</p>
+<ol>
+<li><strong>拧紧枪控制器（马头 Desoutter <code>CVI-2P-MIG</code> / CVI3 平台）</strong>：负责接收 PLC 下发的十六进制程序号（Pset），执行取钉与定扭矩/转角拧紧策略，并实时回传 <code>READY</code>、<code>TIGHTENING</code>、<code>COMPLETE</code>、<code>ACCEPT</code>（OK）、<code>REJECT</code>（NOK）及结果代码。</li>
+<li><strong>自动送钉机（SNM）</strong>：负责螺钉筛选、吹送/供钉以及与机器人的取钉安全互锁，防止在机器人或工装处于干涉状态时误动作。</li>
+<li><strong>固定式扫码枪（得利捷 Datalogic Matrix 120）</strong>：安装在供料上料口，用于校验螺钉/物料上料二维码，通过 <code>DL.CODE</code> 软件完成光学参数自动整定，并借助 <code>Profinet IO</code> 现场总线触发与传输截取后的有效条码结果。</li>
+</ol>
+<h1 id="马头-Desoutter-拧紧枪-PROFINET-组态与-PLC-控制">马头 Desoutter 拧紧枪 PROFINET 组态与 PLC 控制</h1>
+<h2 id="1-GSD-导入与-PROFINET-硬件组态">1. GSD 导入与 PROFINET 硬件组态</h2>
+<p>在 TIA Portal 中导入马头拧紧枪对应的 GSDML 设备描述文件（如 <code>gsdml-v2.2-desoutter-prt2p-20100408.xml</code>），从硬件目录拖入控制器模块，并依据电气图纸完成三项基础设定：</p>
+<ul>
+<li><strong>PROFINET 设备名称与设备编号</strong>：勾选自动生成或按规范分配设备名，确保与在线分配的名称完全一致；</li>
+<li><strong>IPv4 地址与子网掩码</strong>：与现场控制网段匹配；</li>
+<li><strong>I/O 过程映像插槽配置</strong>：按标准通讯协议分配 <strong>8 组 <code>Input 4 word</code>（共 32 Words / 64 Bytes 输入）</strong> 与 <strong>3 组 <code>Output 4 word</code>（共 12 Words / 24 Bytes 输出）</strong>，为后续功能块读取状态字、扭矩结果及下发 Pset 控制字预留地址空间。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212500290.png" alt="TIA Portal 中 Desoutter 拧紧枪 GSD 槽位与 PROFINET 参数组态"></p>
+<h2 id="2-程序架构与功能块调用规划">2. 程序架构与功能块调用规划</h2>
+<p>在多机器人共用或单工位单枪/双枪的工程架构中，建议按每把拧紧枪独立划分标准化程序段顺序，保证调试与后期排查结构清晰。典型单枪完整控制回路包含 5 个固定程序段：</p>
+<ol>
+<li><strong>程序号分配（Pset）</strong>：根据机器人当前进入的工位路径段（Segment）切换取钉/拧紧程序号；</li>
+<li><strong>手动控制程序（Manual_HMI）</strong>：处理 HMI 按钮使能与手动测试权限获取/自锁；</li>
+<li><strong>自动启动程序（Auto）</strong>：结合机器人位置请求与防重复执行互锁触发自动拧紧循环；</li>
+<li><strong>核心驱动功能块调用</strong>：将硬件 I/O 地址、程序号、安全条件与结果复位信号接入标准化驱动 FB；</li>
+<li><strong>结果互锁与释放（BYPASS REJECT_Interlock / Release &amp; HMI Display）</strong>：处理 NOK 旁路解锁与 HMI 状态点映射。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212505194.png" alt="多把拧紧枪标准程序段组织结构总览"></p>
+<h2 id="3-十六进制程序号（Pset）与机器人-Segment-交互逻辑">3. 十六进制程序号（Pset）与机器人 Segment 交互逻辑</h2>
+<blockquote>
+<p>[!IMPORTANT]<br>
+马头拧紧枪控制器侧接收的 <code>ProgramNumber</code> 为<strong>十六进制（HEX）数值</strong>，现场下发时务必在 PLC 侧核对进制，避免“程序写十进制 11、控制器却当作 <code>16#11</code>（十进制 17）”导致调用错扭矩参数。</p>
+</blockquote>
+<p>典型取钉与多扭矩拧紧工艺的程序号及机器人 Segment 握手划分如下表所示（实际扭矩曲线在控制器内按对应 Pset 号预先标定）：</p>
+<table>
+<thead>
+<tr>
+<th>工艺阶段</th>
+<th>下发程序号（十六进制 <code>W#16#</code>）</th>
+<th>机器人请求 Segment 号</th>
+<th>逻辑触发条件与作用说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>取钉阶段</strong></td>
+<td><code>1</code>（<code>16#01</code>）</td>
+<td>Segment <code>21</code>、<code>23</code>、<code>25</code></td>
+<td>机器人进入取钉工位并发送对应请求位时，自动切至取钉专用小扭矩/低速 Pset</td>
+</tr>
+<tr>
+<td><strong>拧紧阶段</strong></td>
+<td><code>11</code>、<code>12</code>、<code>21</code>、<code>22</code>、<code>23</code>、<code>41</code>、<code>42</code></td>
+<td>Segment <code>22</code>、<code>24</code>、<code>26</code></td>
+<td>对应不同连接点扭矩/转角工艺；例如同一工位第一次拧紧请求 <code>22</code>、第二次请求 <code>24</code>，根据实际工艺选择不同 Pset</td>
+</tr>
+</tbody>
+</table>
+<p>程序上，常搭配 <code>CYCLE_CODE</code>（当前反馈循环码）与 <code>COMPLETE</code>（单次完成信号），确保上一动作彻底结束并确认结果后，再将下一段对应的十六进制程序号 <code>MOVE</code> 至 <code>ProgramNumber</code>。</p>
+<p><img src="https://img.zzzg.top/20261215212507351.png" alt="机器人请求 Segment 与十六进制拧紧程序号切换梯形图"></p>
+<h2 id="4-手动控制与权限切换逻辑">4. 手动控制与权限切换逻辑</h2>
+<p>为防止手动调试时机器人意外进入自动运行造成冲突，手动控制（<code>Manual_HMI</code>）通常采用 <strong>SR 置位复位锁存 + 安全互锁 + 切自动强复位</strong> 三重保护设计：</p>
+<ul>
+<li><strong>手动权限获取</strong>：当系统处于手动模式（<code>opmode.manualActive</code>）或机器人处于示教 T1 模式（<code>DO37_T1 MODE</code>），且按下 HMI「选择」按钮时，置位内部选择标志 <code>#Select.SELECT1</code>；一旦系统切换至自动运行（<code>opmode.automaticActive</code>），或再次取消选择，立即强制复位手动选择标志。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212511185.png" alt="手动控制权限选择与模式互锁（SR 触发器）"></p>
+<ul>
+<li><strong>手动选号与启动</strong>：在手动权限激活且安全条件 <code>#safetyOk</code> 满足时，把 HMI 手动输入的程序号 <code>HMI_SelectNumber</code> 传送至驱动功能块 <code>ProgramNumber</code>，并配合 <code>HMI_Start</code> 触发单次手动拧紧；切回自动模式时将实际执行程序号清零或交还给自动选号接口，同时同步清除外部动作允许标志。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212515200.png" alt="手动模式下的程序号下发与 HMI 手动启动控制"></p>
+<ul>
+<li><strong>自动运行与结果复位</strong>：进入 <code>automaticActive</code> 且手动选择未激活时，清除临时选择号，并通过 HMI「清除完成」按钮复位上一次结果锁定，保证生产节拍可正常恢复。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212519064.png" alt="切换自动后手动权限复位与结果清除逻辑"></p>
+<h2 id="5-自动控制与核心拧紧功能块引脚解析">5. 自动控制与核心拧紧功能块引脚解析</h2>
+<p>自动模式下，PLC 根据机器人请求 Segment（<code>21/22/23/24</code>）及对应已匹配好的程序号与 <code>CYCLE_CODE</code> 状态进行条件确认，经过短延时确认（<code>TON</code> 定时器，确保程序号稳定建立并送达控制器）后，在无空跑旁路（<code>Run without parts</code>）且单步未完成时触发 <code>AUTO_Start</code> 启动自动拧紧。</p>
+<p><img src="https://img.zzzg.top/20261215212522895.png" alt="基于 Segment 请求与程序号核对的自动启动触发逻辑"></p>
+<p>核心驱动功能块封装了与 CVI3 控制器的周期性报文解析，调试时重点关注以下输入/输出接口引脚，以及机器人离开抓/放件位置（Position 1~4）后的结果复位逻辑：</p>
+<table>
+<thead>
+<tr>
+<th>引脚方向</th>
+<th>引脚名称</th>
+<th>功能与调试要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>hardwareOk</code> / <code>safetyOk</code></td>
+<td>硬件通讯就绪与区域安全互锁信号；任意条件丢失均禁止启动拧紧</td>
+</tr>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>input</code></td>
+<td>指向拧紧枪 PROFINET 硬件输入首地址（如 <code>P#22100.0</code>）</td>
+</tr>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>ProgramNumber</code> / <code>VIN</code></td>
+<td>当前执行的十六进制 Pset 程序号与追溯用零件码（用于结果绑定上传）</td>
+</tr>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>Start</code> / <code>autoTightening</code> / <code>autoLoosen</code></td>
+<td>分别对应单次启动、自动正转拧紧及自动反转松钉控制</td>
+</tr>
+<tr>
+<td>输入 <code>IN</code></td>
+<td><code>reset_Result</code></td>
+<td>当机器人离开对应抓放工位（如 <code>AT PICKUP/DROPOFF POSITION 1~4</code>）或收到复位指令时触发结果复位</td>
+</tr>
+<tr>
+<td>输出 <code>OUT</code></td>
+<td><code>GENERAL_ALARM</code> / <code>READY_TO_CYCLE</code></td>
+<td>控制器综合报警与准备就绪状态；就绪为 1 方可响应启动</td>
+</tr>
+<tr>
+<td>输出 <code>OUT</code></td>
+<td><code>IN_CYCLE</code> / <code>TIGHTENING</code> / <code>LOOSENING</code></td>
+<td>运行中、正转拧紧中、反转松开中实时过程状态</td>
+</tr>
+<tr>
+<td>输出 <code>OUT</code></td>
+<td><code>COMPLETE</code> / <code>ACCEPT</code> / <code>REJECT</code></td>
+<td>本次拧紧完成、合格（OK）及不合格（NOK）结论位，直接参与工位节拍放行</td>
+</tr>
+<tr>
+<td>输出 <code>OUT</code></td>
+<td><code>CYCLE_CODE</code></td>
+<td>控制器当前反馈的循环/程序代码，用于 PLC 核对 Pset 切换是否生效</td>
+</tr>
+</tbody>
+</table>
+<p><img src="https://img.zzzg.top/20261215212527480.png" alt="核心拧紧驱动功能块上段（I/O 与控制状态引脚）"></p>
+<p><img src="https://img.zzzg.top/20261215212531163.png" alt="核心拧紧驱动功能块下段（结果复位与 HMI 模式接口）"></p>
+<h2 id="6-HMI-手动操作与-CVI3-状态监控画面">6. HMI 手动操作与 CVI3 状态监控画面</h2>
+<p>现场配置完 PLC 逻辑后，可通过 HMI 拧紧手动页快速验证握手状态（以下画面中涉及具体车型代号、白车身三维数模与连接点编号部分已做脱敏马赛克处理）：</p>
+<ul>
+<li><strong>左侧操作区</strong>：依次对应手动程序号输入框、「HMI 选择」（获取手动权限）、「清除完成」及「Start」（手动启动）。</li>
+<li><strong>中间 Segment 说明与握手号</strong>：清晰对应第一次取钉（请求 <code>21</code> → 在位请求离开 <code>41</code> → 确认枪上有钉 <code>61</code> → 第一次取钉完成 <code>81</code>）、第一次拧紧（<code>22/42/62/82</code>）、第二次取钉（<code>23/43/63/83</code>）与第二次拧紧（<code>24/44/64/84</code>），便于现场维修人员一眼定位卡在哪一步。</li>
+<li><strong>底部 <code>CVI3Status</code> 监控区</strong>：同步映射<strong>准备好、故障、警告、运行中、完成</strong>与<strong>使能、结果复位、复位故障、开始、反转</strong>共计 10 项关键状态灯，配合右侧「拧紧释放」旁路指示进行 NOK 异常处理。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212533226.png" alt="拧紧枪 HMI 手动控制与 CVI3 状态监控画面（敏感区域已脱敏）"></p>
+<h1 id="自动送钉机（SNM）控制、安全互锁与-HMI-屏蔽">自动送钉机（SNM）控制、安全互锁与 HMI 屏蔽</h1>
+<h2 id="1-机器人与送钉机的安全互锁逻辑">1. 机器人与送钉机的安全互锁逻辑</h2>
+<p>送钉机与机器人共享取钉交互区域时，<strong>最核心的安全互锁在于防止机械碰撞与中途掉钉</strong>。在 PLC 程序段 1 中建立 <code>#R01_Safety</code> 连锁条件：</p>
+<ul>
+<li>必须同时满足：<strong>释放工装区域 1（<code>Clear of Fix1</code>）为 <code>TRUE</code></strong>、<strong>释放工装区域 3（<code>Clear of Fix3</code>）为 <code>TRUE</code></strong>、机器人<strong>处于自动轨迹中（<code>DO20_ONPATH</code>）</strong>（或处于安全回原点状态 <code>status.home</code>），且整线安全门/急停 <code>#safetyOk</code> 正常；</li>
+<li><strong>关键动作约束</strong>：一旦机器人进入取钉 Segment（<code>Fix1</code> 变为 <code>FALSE</code>），送钉机安全条件 <code>#R01_Safety</code> 立即断开，送钉机停止一切切钉/吹钉动作，直到机器人安全离开。</li>
+</ul>
+<p>功能块 <code>SNM</code>（送钉机功能块）核心交互信号包括：</p>
+<ul>
+<li><strong>输入反馈</strong>：<code>Rob_Safety</code>（机器人安全条件）、<code>Nail_preparation_completed_A</code>（备钉完成）、<code>Release_complete_A</code>（松开完成）、<code>Shortage_of_material</code>（缺料信号）、<code>Running_signal</code>（运行信号）、<code>Fault_signal</code>（故障信号）、<code>Cover_opening_feedback</code>（电磁锁开盖状态反馈）以及扫码枪校验结果字符串 <code>scanser_ResultString</code>。</li>
+<li><strong>输出指令</strong>：<code>Safe_position_A</code>（安全位置反馈）、<code>Remote_reset</code>（远程复位）、<code>Enter_A</code>（允许取钉）与 <code>Leave_A</code>（允许离开）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212537942.png" alt="送钉机机器人安全互锁网络与 SNM 控制功能块"></p>
+<h2 id="2-送钉机-HMI-监控、卸钉气缸控制与屏蔽按钮">2. 送钉机 HMI 监控、卸钉气缸控制与屏蔽按钮</h2>
+<p>在工位送钉机总览 HMI 画面中（下图已对具体螺钉物料号及右侧车型标识脱敏），单块子卡片可集中监控每台送钉机的<strong>设备运行、故障报警、设备缺料、备钉完成 A/B、松开完成 A/B、开盖反馈</strong>以及<strong>电磁锁打开、安全位置 A/B、远程复位、允许取钉 A/B、允许离开 A/B</strong>。</p>
+<p>右侧区域提供了两类现场高频调试/维护操作：</p>
+<ul>
+<li><strong>卸钉气缸手动控制按钮</strong>：卡钉或排查气路时，可直接在 HMI 上手动点动打开/夹紧对应机器人侧卸钉气缸（TDB）；</li>
+<li><strong>送钉机屏蔽按钮（ByPass）</strong>：当某一路供钉单元临时检修或空跑验证节拍时，通过屏蔽按钮隔离对应送钉机故障互锁。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212540365.png" alt="送钉机工位总览 HMI、手动卸钉气缸与 ByPass 屏蔽界面（敏感编号已脱敏）"></p>
+<h1 id="得利捷-Datalogic-Matrix-120-扫码枪-PROFINET-配置与调试">得利捷 Datalogic Matrix 120 扫码枪 PROFINET 配置与调试</h1>
+<h2 id="1-TIA-Portal-硬件组态">1. TIA Portal 硬件组态</h2>
+<p>在 TIA Portal 中导入得利捷 Matrix 120 的 GSD 文件并将设备挂载至 PLC 的 PROFINET 子网中：</p>
+<ul>
+<li>按规范设置 <code>PROFINET 设备名称</code> 与 <code>IPv4 地址</code>（确保设备编号与电气图纸一致）；</li>
+<li>在插槽列表中确认通讯数据长度，典型配置为 <strong><code>Virtual 8 Byte Output_1</code>（8 字节控制输出）</strong> 与 <strong><code>Virtual 64 Byte Input_1</code>（64 字节条码数据与状态输入）</strong>。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212544000.png" alt="TIA Portal 中 Datalogic Matrix 120 扫码枪 PROFINET 硬件组态"></p>
+<h2 id="2-DL-CODE-搜索设备、按-SN-写-IP-与建立-PLC-连接">2. DL.CODE 搜索设备、按 SN 写 IP 与建立 PLC 连接</h2>
+<p>打开得利捷专用调试软件 <strong><code>DL.CODE</code></strong>，按以下流程完成扫码枪初始化与网络绑定：</p>
+<ol>
+<li>点击左上角搜索按钮扫描在线扫码枪设备；</li>
+<li>核对扫码枪机身铭牌 <strong>SN 码</strong>，选中对应条目点击扳手图标打开「设备配置环境」；</li>
+<li>取消 DHCP，按电气图纸手动写入对应的 <strong>IP 地址与子网掩码</strong>。</li>
+</ol>
+<blockquote>
+<p>[!NOTE]<br>
+在 PLC 侧为扫码枪分配好 PROFINET 设备名称后，<strong>需要等待 5～10 分钟</strong>让扫码枪与 PLC 完成 PROFINET 周期通信建立与状态稳定，再进入下一步在线参数配置。</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261215212550024.png" alt="在 DL.CODE 中按 SN 搜索扫码枪并写入静态 IP 地址"></p>
+<p>连接就绪后，双击目标扫码枪，在任务选择区点击 <strong>「打开设备配置」</strong>，勾选现有配置或新建配置并勾选「设置为启动配置」进入参数编辑视图。</p>
+<p><img src="https://img.zzzg.top/20261215212554195.png" alt="连接建立后在 DL.CODE 中打开并激活设备启动配置"></p>
+<h2 id="3-光学自动设置（Auto-Setup）与-PROFINET-IO-总线触发">3. 光学自动设置（Auto-Setup）与 PROFINET IO 总线触发</h2>
+<p>进入编辑视图后，按顶部向导 <strong>1 → 2 → 3</strong> 依次完成光学对焦与总线触发配置：</p>
+<ol>
+<li><strong>步骤 1（自动设置 / Auto-Setup）</strong>：准备一张正常螺钉上料包装/料盒二维码置于扫码枪视野正下方，在左侧勾选「图像设置」后点击右侧 <strong>「开始自动设置」</strong>，软件会自动整定曝光时间、增益与对焦参数直至稳定解码。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212557236.png" alt="放置标准二维码并执行 DL.CODE 自动光学参数设置"></p>
+<ol start="2">
+<li><strong>步骤 2（阅读相位 / 添加 Profinet IO 现场总线）</strong>：切换至「阅读相位」，在左侧协议图标栏添加 <strong><code>Profinet IO</code></strong> 现场总线，并在画布中将「获取触发」与 <code>Profinet IO</code> 触发源关联（测试完连续触发后记得按需切回外部/总线触发）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212601913.png" alt="在阅读相位中添加并关联 Profinet IO 现场总线触发"></p>
+<h2 id="4-输出结果格式（起始符截取）、点位映射与参数下装">4. 输出结果格式（起始符截取）、点位映射与参数下装</h2>
+<p>很多上料二维码中包含多项冗余字符，只需要提取其中真正标识物料/螺钉批次的一段编码，需在 <strong>步骤 3（数据格式 &amp; 输出设置）</strong> 完成精细过滤与点位连线：</p>
+<ol>
+<li><strong>配置数据格式与起始符</strong>：进入「数据格式 -&gt; 信息 1」，在右侧设置 <strong>起始符</strong> 与 <strong>结束符</strong>（例如起始符用于定位并确认所需代码段的开头标志），并勾选发送到 <strong><code>Profinet IO</code></strong>；在下方「输出消息发送器」中将信息 1 与信息 2 均连线至 <code>Profinet IO</code>。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212605152.png" alt="设置条码起始符提取规则并将扫码结果发送至 Profinet IO"></p>
+<ol start="2">
+<li><strong>输出点位映射与写入设备</strong>：进入「输出设置」，将扫码<strong>成功、失败、运行模式、配置模式</strong>等事件连线映射至 <strong><code>Profinet IO</code> 输出位（输出位 0～7）</strong>，使 PLC 能够直接读回解码状态；全部确认后，务必点击顶部工具栏的 <strong>「将参数传输到设备」</strong> 并保存为启动配置，防止断电后设置丢失。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212608192.png" alt="映射 Profinet IO 输出点位并将配置参数传输下装到扫码枪"></p>
+<h1 id="现场调试避坑要点总结">现场调试避坑要点总结</h1>
+<ol>
+<li><strong>十六进制与十进制程序号错位</strong>：马头 CVI3 控制器按十六进制解析 Pset，调试时如果在控制器中配置了 <code>11</code> 号程序，PLC 侧必须传 <code>W#16#11</code>（而非十进制 <code>11</code>），否则拧紧枪实际会执行十进制 <code>11</code> 对应扭矩（甚至报错无程序）。</li>
+<li><strong>机器人安全互锁与结果复位边界</strong>：送钉机必须在机器人离开取钉段之前保持安全信号切断；而拧紧枪 <code>reset_Result</code> 应绑定在机器人离开抓/放件工位或收到明确 HMI 清除指令时，避免未记录结论就被提前清零。</li>
+<li><strong>DL.CODE 连接建立时间与断电保存</strong>：给得利捷扫码枪分配好 PROFINET 设备名后切勿急躁反复断电，等待 5～10 分钟待通信链路稳定后再配置；修改完光学参数、<code>Profinet IO</code> 总线及起始符截取后，<strong>一定要执行「参数传输到设备」并设为启动配置</strong>，确保现场重新上电参数不丢失。</li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/c8e4a21f/">https://yuqi.im/posts/c8e4a21f/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/PROFINET/">PROFINET</a><a class="post-meta__tags" href="/tags/Desoutter%E6%8B%A7%E7%B4%A7%E6%9E%AA/">Desoutter拧紧枪</a><a class="post-meta__tags" href="/tags/%E9%80%81%E9%92%89%E6%9C%BA/">送钉机</a><a class="post-meta__tags" href="/tags/Datalogic%E6%89%AB%E7%A0%81%E6%9E%AA/">Datalogic扫码枪</a><a class="post-meta__tags" href="/tags/TIA-Portal/">TIA-Portal</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261215212500290.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/e7b39d42/" title="西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南"><img class="cover" src="https://img.zzzg.top/20261215212337198.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南</div></div><div class="info-2"><div class="info-item-1">基于 TIA Portal Startdrive 工程实践，完整梳理西门子 SINAMICS G120 变频器启用基本定位（EPOS）与标准 111 报文的调试全流程，涵盖 P96=2 应用等级、P15=7 / P922=111 报文配置、KTY84 与抱闸参数、SSI 编码器及 360000 LU/转细分计算、P2507 离线校零断电不丢原点技巧、PROFIsafe 安全验收测试及 PZD12 实际电流反馈设置。</div></div></div></a><a class="pagination-related" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130024006596.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</div></div><div class="info-2"><div class="info-item-1">详尽整理西门子 S7-1500 PLC 通过 PROFINET 连接 RF180C 工业识别通信模块并操作 RF300（RF340R/RF340T）载码体的完整实战方案，涵盖 TIA Portal 硬件组态与等址检查、新版 TO_Ident 工艺对象与旧版 IID_HW_CONNECT 两种编程方案详解、Reset_Reader/Write/Read 指令参数表、Watch 表读写测试及 LED/STATUS 排障。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"><img class="cover" src="https://img.zzzg.top/20261129002210127.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</div></div><div class="info-2"><div class="info-item-1">全面梳理西门子 SINAMICS V90 PN 伺服在速度控制与 EPOS 基本定位模式下的常用 PROFINET 报文（1/2/3/5/7/9/102/105/110/111）、GSD 与 HSP 的选型区别，以及 V-ASSISTANT 通过以太网直连调试 V90 PN 的入门步骤。</div></div></div></a><a class="pagination-related" href="/posts/0551f15d/" title="西门子PROFINET网络调试和诊断神器PRONETA入门实战指南"><img class="cover" src="https://img.zzzg.top/20261130015639503.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子PROFINET网络调试和诊断神器PRONETA入门实战指南</div></div><div class="info-2"><div class="info-item-1">详解西门子免安装 PROFINET 网络调试与诊断工具 PRONETA 的完整用法，涵盖网卡与第三方设备 IP 扫描设置、自动拓扑识别与 XML/Excel 导出、无需 PLC 直接对 ET200 分布式 I/O 分配设备名与 IP、DI/DO/AI/AO 现场打点测试、IO 事件日志与断线诊断及验收报告导出。</div></div></div></a><a class="pagination-related" href="/posts/15f65055/" title="SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范"><img class="cover" src="https://img.zzzg.top/20261129010511269.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">SEW MOVITRAC MC07B通过DFE32B PROFINET网关一拖八总线调试与EMC屏蔽规范</div></div><div class="info-2"><div class="info-item-1">详解 SEW MOVITRAC MC07B 变频器搭配 FSC11B 通讯卡与 DFE32B/UOH11B PROFINET IO 网关实现一拖八总线控制的完整工程步骤，涵盖水平与升降硬件接线、Def IP 与 AS 拨码开关铁律、FBG11B 面板参数设置、3PD 过程数据（PO1~PO3 / PI1~PI3）精确换算公式、EMC 屏蔽接地及电柜散热维护规范。</div></div></div></a><a class="pagination-related" href="/posts/a72d5e90/" title="西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南"><img class="cover" src="https://img.zzzg.top/20261130024006596.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子S7-1500通过PROFINET连接RF180C实现RFID读写通信完整指南</div></div><div class="info-2"><div class="info-item-1">详尽整理西门子 S7-1500 PLC 通过 PROFINET 连接 RF180C 工业识别通信模块并操作 RF300（RF340R/RF340T）载码体的完整实战方案，涵盖 TIA Portal 硬件组态与等址检查、新版 TO_Ident 工艺对象与旧版 IID_HW_CONNECT 两种编程方案详解、Reset_Reader/Write/Read 指令参数表、Watch 表读写测试及 LED/STATUS 排障。</div></div></div></a><a class="pagination-related" href="/posts/e62c8a91/" title="西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南"><img class="cover" src="https://img.zzzg.top/20261130021603429.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子PLC控制发那科（FANUC）机器人PROFINET通信与外部自动启动时序指南</div></div><div class="info-2"><div class="info-item-1">详尽拆解西门子 S7-1200/1500 PLC 通过 PROFINET 外部控制发那科（FANUC）R-30iB 系列机器人的双端硬件网络组态、UI[1..18]/UO[1..20] 外围系统信号全表、PNS 外部自动启动严格时序图、TIA Portal 标准化 SCL 功能块代码及联调排障要点。</div></div></div></a><a class="pagination-related" href="/posts/e3c5665a/" title="康耐视In-Sight 3800相机与西门子PLC PROFINET通讯组态指南"><img class="cover" src="https://img.zzzg.top/20261129000527290.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-28</div><div class="info-item-2">康耐视In-Sight 3800相机与西门子PLC PROFINET通讯组态指南</div></div><div class="info-2"><div class="info-item-1">康耐视 In-Sight 3800 系列智能相机与西门子 S7-1200 PLC 的 PROFINET IO 通讯完整组态指南，涵盖 In-Sight Vision Suite 电子表格函数配置、TIA Portal V17 GSD 安装与硬件组态、拍照触发与数据收发、按 ID/名称切换 Job、完整 PROFINET 信号位定义表、交互时序图及参考 PLC 程序。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">96</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">101</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E6%9E%84%E6%88%90%E4%B8%8E%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="toc-text">系统构成与准备工作</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%A9%AC%E5%A4%B4-Desoutter-%E6%8B%A7%E7%B4%A7%E6%9E%AA-PROFINET-%E7%BB%84%E6%80%81%E4%B8%8E-PLC-%E6%8E%A7%E5%88%B6"><span class="toc-text">马头 Desoutter 拧紧枪 PROFINET 组态与 PLC 控制</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-GSD-%E5%AF%BC%E5%85%A5%E4%B8%8E-PROFINET-%E7%A1%AC%E4%BB%B6%E7%BB%84%E6%80%81"><span class="toc-text">1. GSD 导入与 PROFINET 硬件组态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%A8%8B%E5%BA%8F%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%8A%9F%E8%83%BD%E5%9D%97%E8%B0%83%E7%94%A8%E8%A7%84%E5%88%92"><span class="toc-text">2. 程序架构与功能块调用规划</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%8D%81%E5%85%AD%E8%BF%9B%E5%88%B6%E7%A8%8B%E5%BA%8F%E5%8F%B7%EF%BC%88Pset%EF%BC%89%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA-Segment-%E4%BA%A4%E4%BA%92%E9%80%BB%E8%BE%91"><span class="toc-text">3. 十六进制程序号（Pset）与机器人 Segment 交互逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%89%8B%E5%8A%A8%E6%8E%A7%E5%88%B6%E4%B8%8E%E6%9D%83%E9%99%90%E5%88%87%E6%8D%A2%E9%80%BB%E8%BE%91"><span class="toc-text">4. 手动控制与权限切换逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E8%87%AA%E5%8A%A8%E6%8E%A7%E5%88%B6%E4%B8%8E%E6%A0%B8%E5%BF%83%E6%8B%A7%E7%B4%A7%E5%8A%9F%E8%83%BD%E5%9D%97%E5%BC%95%E8%84%9A%E8%A7%A3%E6%9E%90"><span class="toc-text">5. 自动控制与核心拧紧功能块引脚解析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-HMI-%E6%89%8B%E5%8A%A8%E6%93%8D%E4%BD%9C%E4%B8%8E-CVI3-%E7%8A%B6%E6%80%81%E7%9B%91%E6%8E%A7%E7%94%BB%E9%9D%A2"><span class="toc-text">6. HMI 手动操作与 CVI3 状态监控画面</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E9%80%81%E9%92%89%E6%9C%BA%EF%BC%88SNM%EF%BC%89%E6%8E%A7%E5%88%B6%E3%80%81%E5%AE%89%E5%85%A8%E4%BA%92%E9%94%81%E4%B8%8E-HMI-%E5%B1%8F%E8%94%BD"><span class="toc-text">自动送钉机（SNM）控制、安全互锁与 HMI 屏蔽</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%9C%BA%E5%99%A8%E4%BA%BA%E4%B8%8E%E9%80%81%E9%92%89%E6%9C%BA%E7%9A%84%E5%AE%89%E5%85%A8%E4%BA%92%E9%94%81%E9%80%BB%E8%BE%91"><span class="toc-text">1. 机器人与送钉机的安全互锁逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%80%81%E9%92%89%E6%9C%BA-HMI-%E7%9B%91%E6%8E%A7%E3%80%81%E5%8D%B8%E9%92%89%E6%B0%94%E7%BC%B8%E6%8E%A7%E5%88%B6%E4%B8%8E%E5%B1%8F%E8%94%BD%E6%8C%89%E9%92%AE"><span class="toc-text">2. 送钉机 HMI 监控、卸钉气缸控制与屏蔽按钮</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BE%97%E5%88%A9%E6%8D%B7-Datalogic-Matrix-120-%E6%89%AB%E7%A0%81%E6%9E%AA-PROFINET-%E9%85%8D%E7%BD%AE%E4%B8%8E%E8%B0%83%E8%AF%95"><span class="toc-text">得利捷 Datalogic Matrix 120 扫码枪 PROFINET 配置与调试</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-TIA-Portal-%E7%A1%AC%E4%BB%B6%E7%BB%84%E6%80%81"><span class="toc-text">1. TIA Portal 硬件组态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-DL-CODE-%E6%90%9C%E7%B4%A2%E8%AE%BE%E5%A4%87%E3%80%81%E6%8C%89-SN-%E5%86%99-IP-%E4%B8%8E%E5%BB%BA%E7%AB%8B-PLC-%E8%BF%9E%E6%8E%A5"><span class="toc-text">2. DL.CODE 搜索设备、按 SN 写 IP 与建立 PLC 连接</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%85%89%E5%AD%A6%E8%87%AA%E5%8A%A8%E8%AE%BE%E7%BD%AE%EF%BC%88Auto-Setup%EF%BC%89%E4%B8%8E-PROFINET-IO-%E6%80%BB%E7%BA%BF%E8%A7%A6%E5%8F%91"><span class="toc-text">3. 光学自动设置（Auto-Setup）与 PROFINET IO 总线触发</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E8%BE%93%E5%87%BA%E7%BB%93%E6%9E%9C%E6%A0%BC%E5%BC%8F%EF%BC%88%E8%B5%B7%E5%A7%8B%E7%AC%A6%E6%88%AA%E5%8F%96%EF%BC%89%E3%80%81%E7%82%B9%E4%BD%8D%E6%98%A0%E5%B0%84%E4%B8%8E%E5%8F%82%E6%95%B0%E4%B8%8B%E8%A3%85"><span class="toc-text">4. 输出结果格式（起始符截取）、点位映射与参数下装</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%8E%B0%E5%9C%BA%E8%B0%83%E8%AF%95%E9%81%BF%E5%9D%91%E8%A6%81%E7%82%B9%E6%80%BB%E7%BB%93"><span class="toc-text">现场调试避坑要点总结</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e7b39d42/" title="西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南"><img src="https://img.zzzg.top/20261215212337198.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南"/></a><div class="content"><a class="title" href="/posts/e7b39d42/" title="西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南">西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南</a><time datetime="2026-12-15T13:20:00.000Z" title="发表于 2026-12-15 21:20:00">2026-12-15</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/c8e4a21f/" title="西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南"><img src="https://img.zzzg.top/20261215212500290.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南"/></a><div class="content"><a class="title" href="/posts/c8e4a21f/" title="西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南">西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南</a><time datetime="2026-12-15T13:10:00.000Z" title="发表于 2026-12-15 21:10:00">2026-12-15</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img src="https://img.zzzg.top/20261130024000350.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"/></a><div class="content"><a class="title" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img src="https://img.zzzg.top/20261130023948419.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"/></a><div class="content"><a class="title" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"><img src="https://img.zzzg.top/20261130024021377.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"/></a><div class="content"><a class="title" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>

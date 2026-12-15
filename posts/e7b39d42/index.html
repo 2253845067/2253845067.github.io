@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南 | 与亓のBlog</title><meta name="author" content="与亓"><meta name="copyright" content="与亓"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="基于 TIA Portal Startdrive 工程实践，完整梳理西门子 SINAMICS G120 变频器启用基本定位（EPOS）与标准 111 报文的调试全流程，涵盖 P96&#x3D;2 应用等级、P15&#x3D;7 &#x2F; P922&#x3D;111 报文配置、KTY84 与抱闸参数、SSI 编码器及 360000 LU&#x2F;转细分计算、P2507 离线校零断电不丢原点技巧、PROFIsafe 安全验收测试及 PZD12">
+<meta property="og:type" content="article">
+<meta property="og:title" content="西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南">
+<meta property="og:url" content="https://yuqi.im/posts/e7b39d42/index.html">
+<meta property="og:site_name" content="与亓のBlog">
+<meta property="og:description" content="基于 TIA Portal Startdrive 工程实践，完整梳理西门子 SINAMICS G120 变频器启用基本定位（EPOS）与标准 111 报文的调试全流程，涵盖 P96&#x3D;2 应用等级、P15&#x3D;7 &#x2F; P922&#x3D;111 报文配置、KTY84 与抱闸参数、SSI 编码器及 360000 LU&#x2F;转细分计算、P2507 离线校零断电不丢原点技巧、PROFIsafe 安全验收测试及 PZD12">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.zzzg.top/20261215212337198.png">
+<meta property="article:published_time" content="2026-12-15T13:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-15T13:20:00.000Z">
+<meta property="article:author" content="与亓">
+<meta property="article:tag" content="111报文">
+<meta property="article:tag" content="EPOS">
+<meta property="article:tag" content="G120">
+<meta property="article:tag" content="PROFIsafe">
+<meta property="article:tag" content="SINAMICS">
+<meta property="article:tag" content="Startdrive">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.zzzg.top/20261215212337198.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南",
+  "url": "https://yuqi.im/posts/e7b39d42/",
+  "image": "https://img.zzzg.top/20261215212337198.png",
+  "datePublished": "2026-12-15T13:20:00.000Z",
+  "dateModified": "2026-12-15T13:20:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "与亓",
+      "url": "https://yuqi.im"
+    }
+  ]
+}</script><link rel="shortcut icon" href="https://img.zzzg.top/202302272018985.jpg"><link rel="canonical" href="https://yuqi.im/posts/e7b39d42/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><script defer src="https://cloud.umami.is/script.js" data-website-id="7c06aeea-722b-4ad7-9255-4cc2b50044be"></script><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="与亓のBlog" type="application/atom+xml">
+</head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">96</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">101</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://img.zzzg.top/20261215212337198.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">与亓のBlog</span></a><a class="nav-page-title" href="/"><span class="site-name">西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fa fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-external-link"></i><span> 外链</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" target="_blank" rel="noopener" href="https://zzzg.top"><i class="fa-fw fa fa-compass"></i><span> 与亓导航</span></a></li><li><a class="site-page child" target="_blank" rel="noopener" href="https://cloud.umami.is/share/2ewyVCnIAXHh4rRQ/yuqi.im"><i class="fa-fw fa fa-bar-chart"></i><span> 访问量统计</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fa fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-15T13:20:00.000Z" title="发表于 2026-12-15 21:20:00">2026-12-15</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-15T13:20:00.000Z" title="更新于 2026-12-15 21:20:00">2026-12-15</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%B7%A5%E4%B8%9A%E8%87%AA%E5%8A%A8%E5%8C%96/">工业自动化</a></span></div><div class="meta-secondline"></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:180,&quot;messagePrev&quot;:&quot;It has been&quot;,&quot;messageNext&quot;:&quot;days since the last update, the content of the article may be outdated.&quot;,&quot;postUpdate&quot;:&quot;2026-12-15 21:20:00&quot;}" hidden></div><p>在自动化输送线、升降滚床与旋转分度转台项目中，<strong>西门子 SINAMICS G120（如 CU250S-2 PN Vector）</strong> 不仅能做基础调速，还可以通过激活内置的 <strong>基本定位器（EPOS）</strong> 配合 <strong>标准 111 报文</strong> 与绝对值编码器，低成本实现精确的位置闭环控制。</p>
+<p>此前我们在博客已整理过 <a href="/posts/d5ce6259/">G120D 基础速度控制调试</a> 与 <a href="/posts/b83e7c14/">G120D 横移机 111+PROFIsafe 30 报文高阶实战</a>；本文聚焦 <strong>Startdrive 调试向导 + EPOS 定位全参数</strong> 的工程配置细节，补充 <strong>LU 细分换算、EPOS JOG 降速、<code>P2507</code> 断电不丢原点校零、安全测试停止时间（<code>9000h</code>）及静态测量流程</strong> 等一线实战经验。</p>
+<h1 id="调试前安全注意事项与-P10-状态检查">调试前安全注意事项与 P10 状态检查</h1>
+<p>在上电调试之前，必须先完成三项现场安全确认：</p>
+<ul>
+<li><strong>机械干涉检查</strong>：确认转台、滚床或平移机构行程内无硬限位机械干涉，旋转/平移路径畅通无阻；</li>
+<li><strong>人员安全撤离</strong>：启动调试或使能电机前，清空危险运动区域，严禁在运动范围内逗留；</li>
+<li><strong>禁止近距离观察</strong>：切勿因初始测试转速较低而麻痹大意，现场曾出现参数误设导致电机异常急加速的情况，操作人员务必保持安全距离。</li>
+</ul>
+<p><strong><code>P10</code> 参数就绪状态排查</strong>：在离线进入调试向导时，如果发现参数 <code>P10</code> 显示为「就绪（Ready）」或被锁定状态，离线模式下将无法正常跑通快速调试向导——需先在参数列表手动将其改回可执行调试状态（直接从离线初始模板进入向导则无需此步）。</p>
+<p>在设备节点下双击「调试」，从左侧导航栏选择 <strong>「调试向导」</strong> 即可按步骤开展组态。</p>
+<p><img src="https://img.zzzg.top/20261215212252359.png" alt="在 Startdrive 调试导航中进入调试向导界面"></p>
+<h1 id="Startdrive-调试向导全流程（111-报文-EPOS）">Startdrive 调试向导全流程（111 报文 + EPOS）</h1>
+<h2 id="1-应用等级、设定值与功能模块">1. 应用等级、设定值与功能模块</h2>
+<ol>
+<li><strong>应用等级（<code>P96</code>）</strong>：针对水平拖拽或高精度定位类负载，将应用等级选择为 <strong><code>[2] Dynamic Drive Control (DDC)</code></strong>（对应参数 <code>P96 = 2</code>），以获得更优的动态响应与矢量转矩控制性能。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212255675.png" alt="应用等级配置为 [2] Dynamic Drive Control（P96 = 2）"></p>
+<ol start="2">
+<li><strong>设定值指定</strong>：由于控制字和目标位置由 PLC 通过 PROFINET 周期性下发，设定值连接保持驱动器通过 <strong>PLC 数据交换 + 驱动中斜坡函数</strong> 的方式。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212258674.png" alt="选择驱动与 PLC 之间的数据交换与斜坡设定方式"></p>
+<ol start="3">
+<li><strong>更多功能（勾选 EPOS）</strong>：在功能模块列表中勾选 <strong><code>基本定位器（EPOS）</code></strong> 与工艺控制器（若需同步上位机标准块控制如 <code>SINA_POS</code>，保持基本定位器激活即可）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212303521.png" alt="在功能模块界面中勾选激活基本定位器（EPOS）"></p>
+<h2 id="2-I-O-默认配置与标准-111-定位报文">2. I/O 默认配置与标准 111 定位报文</h2>
+<p>在「设定值/指令源的默认值」页面完成 I/O 与总线报文设定：</p>
+<ul>
+<li><strong>选择 I/O 默认配置（<code>P15</code>）</strong>：选择 <strong><code>[7] 现场总线，带有数据组转换</code></strong>（对应参数 <code>P15 = 7</code>）；</li>
+<li><strong>报文配置（<code>P922</code>）</strong>：选择 <strong><code>[111] 西门子报文 111, PZD-12/12</code></strong>，用于承载 EPOS 所需的 <code>STW1</code>/<code>POS_STW1</code>/<code>POS_STW2</code>、目标位置、速度及实际位置反馈。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212306006.png" alt="配置 I/O 默认值为 7（P15）并指定标准 111 定位报文（P922）"></p>
+<h2 id="3-供电标准、制动电阻与输出滤波器">3. 供电标准、制动电阻与输出滤波器</h2>
+<ol>
+<li><strong>驱动设置（<code>P100</code> / <code>P210</code>）</strong>：标准选择 <strong><code>[0] IEC (50 Hz 电源, SI 单位)</code></strong>，设备输入电压按现场供电实测值输入（如 <code>400 V</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212310834.png" alt="设定供电标准为 IEC 50Hz 与实际输入电压 400V"></p>
+<ol start="2">
+<li><strong>驱动选件（<code>P219</code> / <code>P230</code>）</strong>：依据电气图纸核查是否外接制动电阻，若带制动电阻则勾选「制动电阻」并按设计图纸填写 <strong>最大制动功率（<code>P219</code>，如 <code>4.00 kW</code>）</strong>；输出滤波器类型一般保持 <strong><code>[0] 无滤波器</code></strong>（<code>P230</code>）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212312918.png" alt="核查制动电阻与最大制动功率（P219）及输出滤波器设定（P230）"></p>
+<h2 id="4-电机铭牌参数、抱闸与斜坡保护">4. 电机铭牌参数、抱闸与斜坡保护</h2>
+<p>进入「电机」页面前，先在现场核实电机真实铭牌与接线方式，<strong>切忌直接套用默认值</strong>，必须逐项核对星形/三角形接法（<code>P133[0].0</code>）、电压/电流/功率/转速/频率及温度传感器类型：</p>
+<p><img src="https://img.zzzg.top/20261215212316998.jpg" alt="现场 SEW 电机铭牌参数实拍参考"></p>
+<p>核心参数对应关系如下：</p>
+<ul>
+<li><strong>电机类型（<code>P300[0]</code>）</strong>：<code>1</code>（异步电机）或按实际选择；</li>
+<li><strong>接线方式（<code>P133[0].0</code>）</strong>：按现场实际设为星形或三角形；</li>
+<li><strong>额定电气参数</strong>：依次填入额定电压 <code>P304[0]</code>、额定电流 <code>P305[0]</code>、额定功率 <code>P307[0]</code>、额定频率 <code>P310[0]</code>、额定转速 <code>P311[0]</code>；</li>
+<li><strong>冷却方式与温度传感器</strong>：冷却方式选 <code>[0] 自冷却</code>（<code>P335[0]</code>），温度传感器按电机实际配置（例如带传感器时选 <code>[2] KTY84</code>，对应 <code>P601[0]</code>）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212321617.png" alt="在 Startdrive 向导中录入电机铭牌参数与 KTY84 温度传感器"></p>
+<p>紧接着完成机械抱闸与斜坡保护参数：</p>
+<ul>
+<li><strong>电机抱闸（<code>P1215</code> / <code>P1216</code> / <code>P1217</code>）</strong>：配置为 <code>[1] 电机抱闸同顺序一样，通过 BICO 连接</code>，并根据抱闸动作延迟实测填写打开时间（如 <code>100 ms</code>）与闭合时间（如 <code>100 ms</code>）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212324904.png" alt="电机抱闸控制方式与开合延时（P1215~P1217）配置"></p>
+<ul>
+<li><strong>重要参数（转速、斜坡与电流极限）</strong>：配置最大转速 <code>P322[0]</code>（如 <code>3000 rpm</code>）、斜坡上升/下降时间 <code>P1120</code> / <code>P1121</code>（示例均设为 <code>2.000 s</code>）、急停斜坡时间 <code>P1135</code>（示例设为 <code>1.000 s</code> 或按安全需求设定），以及电流极限保护 <code>P640</code>（工程一般取电机额定电流 <code>P305[0]</code> 的 <strong>1.5 倍</strong>）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212327178.png" alt="配置最大转速、加减速/急停斜坡与电流极限保护（P640）"></p>
+<ul>
+<li><strong>驱动功能（<code>P502</code> / <code>P1960</code>）</strong>：工艺应用保持 <code>[1] 动态伺服控制（DSC / DDC）</code>，向导阶段电机识别通常先选 <code>[0] 禁用</code>（待所有机械与安全参数下装完毕后再在调试功能区统一做静态测量优化）。</li>
+</ul>
+<p><img src="https://img.zzzg.top/20261215212331332.png" alt="驱动功能界面工艺应用与电机识别运行阶段选择"></p>
+<h2 id="5-编码器、测量系统与负载-LU-细分">5. 编码器、测量系统与负载 LU 细分</h2>
+<ol>
+<li><strong>编码器配置（<code>P400</code> / <code>P2502</code> / <code>P468</code> / <code>P404~P410</code>）</strong>：选择编码器接口（如 <code>[2] D-SUB 接口</code>），勾选编码器 1 作为电机与位置反馈源；若使用外部 SSI 绝对值编码器，在「编码器配置」里选择 <code>[9999] 用户自定义</code> 并进入「详细信息」设定格雷码/二进制码、单圈分辨率（如 <code>4096</code> 步）、多圈分辨率（如 <code>4096</code> 转）、波特率（如 <code>100 kHz</code>）及有效数据位数。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212333321.png" alt="编码器接口选择与用户自定义编码器入口"></p>
+<p><img src="https://img.zzzg.top/20261215212337198.png" alt="编码器详细信息中的 SSI 协议、分辨率与波特率设定"></p>
+<blockquote>
+<p>[!TIP]<br>
+<strong>编码器方向反向处理</strong>：如果上电监控时发现编码器计数方向与机械实际运行方向相反，只需进入编码器组态的「详细信息」页面，勾选 <strong><code>旋转实际值反向</code></strong> 或 <strong><code>位置实际值反向</code></strong> 即可，无需改动硬件接线。</p>
+</blockquote>
+<p><img src="https://img.zzzg.top/20261215212342548.png" alt="编码器详细信息中的齿轮比与旋转/位置实际值反向勾选"></p>
+<ol start="2">
+<li><strong>测量系统选择</strong>：确认用于位置闭环控制的位置测量系统与已配置的编码器 1 保持一致（<code>DDS0</code> 下对应指定编码器）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212347656.png" alt="测量系统与位置控制闭环编码器绑定界面"></p>
+<ol start="3">
+<li><strong>机械系统、传动比分子/分母与 LU 精度细分（<code>P2503~P2506</code>）</strong>：
+<ul>
+<li><strong>LU（Length Unit）定义</strong>：每负载旋转一圈对应的工程长度单位数。普通转台一般可设 <code>360</code>（1 LU = 1°）；若工艺需要更高角度分辨率，可将其细分为 <strong><code>360000 LU</code></strong>（等效 <strong>0.001°/LU</strong>），既方便工艺编程又满足高精度分度需求；</li>
+<li><strong>齿轮比分子/分母精确输入</strong>：机械总减速比往往不是整数，直接截断小数会导致多圈累计位置漂移。应当根据机械计算书上的精确齿数分子/分母填入「电机运转 / 负载运转」（例如转台总速比 <code>461.60</code>，对应精确分子 <strong><code>61380</code></strong>、分母 <strong><code>133</code></strong>），彻底消除长周期运行累计误差。</li>
+</ul>
+</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212352279.png" alt="机械系统中配置 360000 LU/转与精确齿轮比分子 61380/分母 133"></p>
+<p><img src="https://img.zzzg.top/20261215212356027.png" alt="机械计算书中的传动比、分子/分母与负载转动惯量参考数据"></p>
+<h1 id="离线关键参数精调与-PROFIsafe-安全配置">离线关键参数精调与 PROFIsafe 安全配置</h1>
+<p>向导跑完并点击「完成」后，还需在「参数 -&gt; 参数视图 / 功能视图」中进行几项极易被忽略的离线关键参数修改：</p>
+<h2 id="1-电机过热保护与-EPOS-位置-速度-软限位">1. 电机过热保护与 EPOS 位置/速度/软限位</h2>
+<table>
+<thead>
+<tr>
+<th>参数号</th>
+<th>功能说明</th>
+<th>工程实操设置与注意事项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>P610</code></strong></td>
+<td>电机过热保护响应</td>
+<td>设定为 <strong>「报警并降低电流」</strong> 模式，防止负载过重电机烧毁同时避免突然直接跳闸摔料</td>
+</tr>
+<tr>
+<td><strong><code>P2599</code></strong></td>
+<td>EPOS 参考点坐标偏移</td>
+<td>当上层工艺或标准化程序块需要固定零位基准偏置时，在此设定偏置值（例如偏移 <strong><code>100</code></strong> LU）</td>
+</tr>
+<tr>
+<td><strong><code>P2585</code> / <code>P2586</code></strong></td>
+<td>EPOS JOG 1 / JOG 2 速度</td>
+<td>出厂初始点动速度通常偏大，建议适当降速以保证手动点动平稳安全；注意区分这里修改的是 <strong>EPOS 控制下的 JOG</strong>，普通速度模式里的 JOG 可不改</td>
+</tr>
+<tr>
+<td><strong><code>P2571</code></strong></td>
+<td>EPOS 最大速度</td>
+<td>试车阶段建议先设定一个安全限速值（例如暂定 <strong><code>50 LU</code></strong> 或对应低速安全值），确认方向与限位后再放开至工艺全速</td>
+</tr>
+<tr>
+<td><strong><code>P2580</code> / <code>P2581</code></strong></td>
+<td>负向/正向软限位</td>
+<td>结合机械结构有效行程调整负/正软限位位置，将电机实际运行严格约束在安全区间内</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-绝对值编码器校零（P2507）断电不丢原点避坑">2. 绝对值编码器校零（<code>P2507</code>）断电不丢原点避坑</h2>
+<blockquote>
+<p>[!WARNING]<br>
+在 G120 EPOS（LR 绝对值编码器）现场调试中，<strong>直接在线把 <code>P2507</code> 设为 <code>2</code> 极易踩坑</strong>：</p>
+<ul>
+<li>若直接在<strong>在线模式</strong>将 <code>P2507</code> 设定为 <code>2</code>，虽然当前位置会立刻置为原位，但<strong>断电重启后极容易丢失原点数值</strong>；</li>
+<li><strong>正确固化的操作顺序</strong>：
+<ol>
+<li>将机械手动盘至物理原位，确认编码器停稳；</li>
+<li>在项目<strong>离线状态下将 <code>P2507</code> 设为 <code>2</code></strong>；</li>
+<li>执行下载至变频器（Download）；</li>
+<li><strong>上传（Upload）参数回工程并保存</strong>，此时查看 <code>P2507</code> 会自动变成 <strong><code>3</code>（已校准状态）</strong>；</li>
+<li>断电重启验证零点是否稳固保存不丢失。</li>
+</ol>
+</li>
+</ul>
+</blockquote>
+<h2 id="3-PROFIsafe-安全通信、9000h-测试停止与电机相序">3. PROFIsafe 安全通信、<code>9000h</code> 测试停止与电机相序</h2>
+<ol>
+<li><strong>安全功能与通讯给定 STO</strong>：若硬件为带 <code>-F</code> 的安全型变频器且安全总线走 PLC 的 PROFIsafe，进入「安全集成 -&gt; 选择安全功能」激活 <code>Basic Functions</code> 或对应扩展功能，并在控制方式中明确选择 <strong><code>通过 PROFIsafe</code></strong>（通信给定 STO 信号）。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212400890.png" alt="在安全集成参数中激活 Basic Functions 与 STO"></p>
+<p><img src="https://img.zzzg.top/20261215212403196.png" alt="将安全功能控制方式设定为通过 PROFIsafe 通讯触发"></p>
+<ol start="2">
+<li><strong>安全测试停止时间调至 <code>9000 h</code></strong>：默认安全测试停止时间较短，生产运行一段时间后若未断开 STO 会频繁触发安全测试警告。现场一般进入「测试停止」将周期延长至最大值 <strong><code>9000.00 h</code></strong>（约 1 年以上，利用大修/停线断电即可自动满足周期要求）。</li>
+<li><strong>电机相序校正（<code>P1820</code>）</strong>：点动试跑若电机转向与机械约定正向相反（且已确认编码器方向设置一致），通过离线或在线修改 <strong><code>P1820</code>（输出相序反向）</strong> 调整旋转方向。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212406679.png" alt="将安全测试停止定时器延长至 9000.00 h 以免日常警告"></p>
+<h1 id="下载验收、静态优化与上层监控数据反馈">下载验收、静态优化与上层监控数据反馈</h1>
+<h2 id="1-参数下载、零点复核与安全验收测试">1. 参数下载、零点复核与安全验收测试</h2>
+<ol>
+<li>将修改后的参数全部下载至 G120 变频器，下载完成后原点会自动校正至 <code>P2599</code> 设定数值；随后执行一次「上传到 PG/PC」，并强烈建议<strong>对变频器断电重启一次</strong>，验证绝对值原点是否稳定不漂移。</li>
+<li>若配置了安全参数后变频器报安全校验错或提示尚未验收，需在安全参数导航栏进入 <strong>「验收测试（Acceptance Test）」</strong> 完成安全功能验证与签名确认；<strong>验收测试结束后务必将参数上传至项目工程</strong>，否则下次重新下载组态时安全模块会要求再做一次完整验收。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212409926.png" alt="开启安全集成调试入口与验收测试功能导航"></p>
+<h2 id="2-电机静态测量、惯量计算与-EEPROM-保存">2. 电机静态测量、惯量计算与 EEPROM 保存</h2>
+<p>全部功能与安全参数就绪后，进入调试面板完成电机辩识优化：</p>
+<ol>
+<li>进入「调试 -&gt; 电机优化」，选择 <strong>「静态测量」</strong>（或动态/旋转测量，按安全允许范围选择）并激活；</li>
+<li>切换至 <strong>「控制面板」</strong>，获取控制权并手动点击向前使能（<strong>注意：使用常规手控面板模式，非 JOG 模式，设定转速保持为 <code>0</code></strong>），等待界面出现测量完成提示后，驱动会自动断开使能；</li>
+<li>若继续执行动态与转动惯量辨识，电机会按设定方向低速旋转计算负载惯量；</li>
+<li>所有优化参数固定后，<strong>务必点击工具栏「保存至 EEPROM（RAM to ROM）」</strong>，确保参数断电不丢失。</li>
+</ol>
+<p><img src="https://img.zzzg.top/20261215212412181.png" alt="电机优化界面激活静态测量并查看辨识后的电机模型参数"></p>
+<p><img src="https://img.zzzg.top/20261215212414910.png" alt="切换控制面板手动给使能完成静态测量过程"></p>
+<h2 id="3-PZD-12-预留字节反馈实际电流至-PMC">3. PZD 12 预留字节反馈实际电流至 PMC</h2>
+<p>在标准 111 报文（PZD 12/12）发送方向中，<strong>第 12 号 PZD 字（<code>USER</code>）默认保留空闲</strong>。在实际项目中如果上层 PMC / 设备监控系统需要实时采集每台变频器的负载电流（用于堵转预警或健康度监测），只需打开「通讯 -&gt; PROFIdrive -&gt; 发送方向参数分配」，将 <strong><code>PZD 12</code></strong> 绑定连接至 <strong><code>r68[0] CO: 电流实际值</code></strong> 即可，无需修改 111 报文长度。</p>
+<p><img src="https://img.zzzg.top/20261215212418865.png" alt="在 111 报文发送方向将 PZD 12 绑定为实际电流反馈（r68[0]）"></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://yuqi.im">与亓</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://yuqi.im/posts/e7b39d42/">https://yuqi.im/posts/e7b39d42/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://yuqi.im" target="_blank">与亓のBlog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/SINAMICS/">SINAMICS</a><a class="post-meta__tags" href="/tags/PROFIsafe/">PROFIsafe</a><a class="post-meta__tags" href="/tags/111%E6%8A%A5%E6%96%87/">111报文</a><a class="post-meta__tags" href="/tags/G120/">G120</a><a class="post-meta__tags" href="/tags/EPOS/">EPOS</a><a class="post-meta__tags" href="/tags/Startdrive/">Startdrive</a></div><div class="post-share"><div class="social-share" data-image="https://img.zzzg.top/20261215212337198.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/posts/c8e4a21f/" title="西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南"><img class="cover" src="https://img.zzzg.top/20261215212500290.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南</div></div><div class="info-2"><div class="info-item-1">结合汽车焊装自动化工作站现场工程实践，系统梳理西门子 S7-1500 PLC 通过 PROFINET 集成马头（Desoutter CVI3）拧紧枪、自动送钉机（SNM）与得利捷（Datalogic Matrix 120）固定式扫码枪的全流程调试要点，涵盖 GSD 槽位组态、十六进制 Pset 程序号切换、手自动权限互锁、送钉安全条件、DL.CODE 光学自整定及 PROFINET 输出映射。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/67e75b6b/" title="西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取"><img class="cover" src="https://img.zzzg.top/20261129004451921.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子SINAMICS S120进阶：111报文基本定位（EPOS）、位置跟踪与编码器脉冲读取</div></div><div class="info-2"><div class="info-item-1">深入解析西门子 SINAMICS S120 三大现场高频进阶专题：通过标准 111 报文实现基本定位功能（JOG 点动、主动/被动回零、MDI、64 步 Traversing Blocks、Fixed Endstop 夹紧与软硬限位），使用位置跟踪（Position Tracking）解决绝对值编码器溢出与测量齿轮比偏移问题，以及拆解 32 位双字 r0482 在 PLC 中读取编码器实时脉冲数。</div></div></div></a><a class="pagination-related" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img class="cover" src="https://img.zzzg.top/20261130024000350.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-30</div><div class="info-item-2">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</div></div><div class="info-2"><div class="info-item-1">结合汽车焊装横移机真实工程案例，全流程演示西门子 G120D（CU250D-2 PN-F + PM250D IP65）基于 111 定位报文 + PROFIsafe 安全 30 报文的通讯架构、P2051[11]=r722 本地 DI 映射 PZD12、X10 接口 P+F 绝对值 SSI 光栅尺与 21.81 减速比组态、十六进制 F-Address 安全参数下发生效与 LED 指示灯排障。</div></div></div></a><a class="pagination-related" href="/posts/9e135a83/" title="西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南"><img class="cover" src="https://img.zzzg.top/20261129004255809.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子G120变频器抱闸设置、矢量动态优化与常见报错排障指南</div></div><div class="info-2"><div class="info-item-1">系统整理西门子 SINAMICS G120 变频器在现场进阶调试与运维中的核心技能，涵盖电机抱闸防溜钩参数配置、能耗制动电阻选型与激活、无编码器/带编码器矢量控制（SLVC/VC）静态识别与动态优化，以及 A01699、F07901/F07903、A07409、F01649/F30600、A08526/A01796、A07991 等常见报警排障方案。</div></div></div></a><a class="pagination-related" href="/posts/b6a6e4a8/" title="西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置"><img class="cover" src="https://img.zzzg.top/20261129002154840.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子V90 PN伺服EPOS回零、绝对值编码器校准（FB38000）与限位开关配置</div></div><div class="info-2"><div class="info-item-1">汇总西门子 SINAMICS V90 PN 伺服在 EPOS 基本定位模式下的全套回零方法（增量主动回零、绝对值编码器 V-ASSISTANT/BOP/FB287/FB38000 校准、直接设零）以及硬件限位（驱动器侧/PLC侧）与回零开关接线要点。</div></div></div></a><a class="pagination-related" href="/posts/3e1b6037/" title="西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南"><img class="cover" src="https://img.zzzg.top/20261129004344072.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子SINAMICS S120基于TIA Portal Startdrive V16完整调试指南</div></div><div class="info-2"><div class="info-item-1">详细记录使用 TIA Portal Startdrive V16 调试西门子 SINAMICS S120（CU320-2 PN + SLM + 双电机模块 DMM）的完整工程步骤，涵盖 DRIVE-CLiQ 拓扑自动检测、非 DRIVE-CLiQ 电机与 SMC20 编码器组态、静态测量、磁极位置校准（p431）、旋转测量、一键优化及控制面板试车。</div></div></div></a><a class="pagination-related" href="/posts/517a1c83/" title="西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门"><img class="cover" src="https://img.zzzg.top/20261129002210127.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-29</div><div class="info-item-2">西门子V90 PN伺服常用报文详解与V-ASSISTANT以太网调试入门</div></div><div class="info-2"><div class="info-item-1">全面梳理西门子 SINAMICS V90 PN 伺服在速度控制与 EPOS 基本定位模式下的常用 PROFINET 报文（1/2/3/5/7/9/102/105/110/111）、GSD 与 HSP 的选型区别，以及 V-ASSISTANT 通过以太网直连调试 V90 PN 的入门步骤。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://img.zzzg.top/202302272017976.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">与亓</div><div class="author-info-description">与亓的个人技术博客，分享编程开发、系统架构与生活思考</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">96</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">101</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">19</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/2253845067"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/2253845067" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="mailto:2253845067@qq.com" target="_blank" title="Email"><i class="fas fa-envelope"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%B0%83%E8%AF%95%E5%89%8D%E5%AE%89%E5%85%A8%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9%E4%B8%8E-P10-%E7%8A%B6%E6%80%81%E6%A3%80%E6%9F%A5"><span class="toc-text">调试前安全注意事项与 P10 状态检查</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Startdrive-%E8%B0%83%E8%AF%95%E5%90%91%E5%AF%BC%E5%85%A8%E6%B5%81%E7%A8%8B%EF%BC%88111-%E6%8A%A5%E6%96%87-EPOS%EF%BC%89"><span class="toc-text">Startdrive 调试向导全流程（111 报文 + EPOS）</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%BA%94%E7%94%A8%E7%AD%89%E7%BA%A7%E3%80%81%E8%AE%BE%E5%AE%9A%E5%80%BC%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%A8%A1%E5%9D%97"><span class="toc-text">1. 应用等级、设定值与功能模块</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-I-O-%E9%BB%98%E8%AE%A4%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%A0%87%E5%87%86-111-%E5%AE%9A%E4%BD%8D%E6%8A%A5%E6%96%87"><span class="toc-text">2. I&#x2F;O 默认配置与标准 111 定位报文</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E4%BE%9B%E7%94%B5%E6%A0%87%E5%87%86%E3%80%81%E5%88%B6%E5%8A%A8%E7%94%B5%E9%98%BB%E4%B8%8E%E8%BE%93%E5%87%BA%E6%BB%A4%E6%B3%A2%E5%99%A8"><span class="toc-text">3. 供电标准、制动电阻与输出滤波器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%94%B5%E6%9C%BA%E9%93%AD%E7%89%8C%E5%8F%82%E6%95%B0%E3%80%81%E6%8A%B1%E9%97%B8%E4%B8%8E%E6%96%9C%E5%9D%A1%E4%BF%9D%E6%8A%A4"><span class="toc-text">4. 电机铭牌参数、抱闸与斜坡保护</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E7%BC%96%E7%A0%81%E5%99%A8%E3%80%81%E6%B5%8B%E9%87%8F%E7%B3%BB%E7%BB%9F%E4%B8%8E%E8%B4%9F%E8%BD%BD-LU-%E7%BB%86%E5%88%86"><span class="toc-text">5. 编码器、测量系统与负载 LU 细分</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%A6%BB%E7%BA%BF%E5%85%B3%E9%94%AE%E5%8F%82%E6%95%B0%E7%B2%BE%E8%B0%83%E4%B8%8E-PROFIsafe-%E5%AE%89%E5%85%A8%E9%85%8D%E7%BD%AE"><span class="toc-text">离线关键参数精调与 PROFIsafe 安全配置</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%94%B5%E6%9C%BA%E8%BF%87%E7%83%AD%E4%BF%9D%E6%8A%A4%E4%B8%8E-EPOS-%E4%BD%8D%E7%BD%AE-%E9%80%9F%E5%BA%A6-%E8%BD%AF%E9%99%90%E4%BD%8D"><span class="toc-text">1. 电机过热保护与 EPOS 位置&#x2F;速度&#x2F;软限位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%BB%9D%E5%AF%B9%E5%80%BC%E7%BC%96%E7%A0%81%E5%99%A8%E6%A0%A1%E9%9B%B6%EF%BC%88P2507%EF%BC%89%E6%96%AD%E7%94%B5%E4%B8%8D%E4%B8%A2%E5%8E%9F%E7%82%B9%E9%81%BF%E5%9D%91"><span class="toc-text">2. 绝对值编码器校零（P2507）断电不丢原点避坑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-PROFIsafe-%E5%AE%89%E5%85%A8%E9%80%9A%E4%BF%A1%E3%80%819000h-%E6%B5%8B%E8%AF%95%E5%81%9C%E6%AD%A2%E4%B8%8E%E7%94%B5%E6%9C%BA%E7%9B%B8%E5%BA%8F"><span class="toc-text">3. PROFIsafe 安全通信、9000h 测试停止与电机相序</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%8B%E8%BD%BD%E9%AA%8C%E6%94%B6%E3%80%81%E9%9D%99%E6%80%81%E4%BC%98%E5%8C%96%E4%B8%8E%E4%B8%8A%E5%B1%82%E7%9B%91%E6%8E%A7%E6%95%B0%E6%8D%AE%E5%8F%8D%E9%A6%88"><span class="toc-text">下载验收、静态优化与上层监控数据反馈</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%8F%82%E6%95%B0%E4%B8%8B%E8%BD%BD%E3%80%81%E9%9B%B6%E7%82%B9%E5%A4%8D%E6%A0%B8%E4%B8%8E%E5%AE%89%E5%85%A8%E9%AA%8C%E6%94%B6%E6%B5%8B%E8%AF%95"><span class="toc-text">1. 参数下载、零点复核与安全验收测试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%94%B5%E6%9C%BA%E9%9D%99%E6%80%81%E6%B5%8B%E9%87%8F%E3%80%81%E6%83%AF%E9%87%8F%E8%AE%A1%E7%AE%97%E4%B8%8E-EEPROM-%E4%BF%9D%E5%AD%98"><span class="toc-text">2. 电机静态测量、惯量计算与 EEPROM 保存</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-PZD-12-%E9%A2%84%E7%95%99%E5%AD%97%E8%8A%82%E5%8F%8D%E9%A6%88%E5%AE%9E%E9%99%85%E7%94%B5%E6%B5%81%E8%87%B3-PMC"><span class="toc-text">3. PZD 12 预留字节反馈实际电流至 PMC</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e7b39d42/" title="西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南"><img src="https://img.zzzg.top/20261215212337198.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南"/></a><div class="content"><a class="title" href="/posts/e7b39d42/" title="西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南">西门子SINAMICS G120变频器EPOS基本定位（111报文）Startdrive完整调试指南</a><time datetime="2026-12-15T13:20:00.000Z" title="发表于 2026-12-15 21:20:00">2026-12-15</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/c8e4a21f/" title="西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南"><img src="https://img.zzzg.top/20261215212500290.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南"/></a><div class="content"><a class="title" href="/posts/c8e4a21f/" title="西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南">西门子PLC集成马头（Desoutter）拧紧枪、送钉机与得利捷（Datalogic）扫码枪PROFINET调试实战指南</a><time datetime="2026-12-15T13:10:00.000Z" title="发表于 2026-12-15 21:10:00">2026-12-15</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"><img src="https://img.zzzg.top/20261130024000350.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试"/></a><div class="content"><a class="title" href="/posts/b83e7c14/" title="西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试">西门子G120D（CU250D-2 PN-F）横移机定位实战：111报文、PROFIsafe安全30报文与SSI光栅尺调试</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"><img src="https://img.zzzg.top/20261130023948419.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南"/></a><div class="content"><a class="title" href="/posts/f14a9b2c/" title="西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南">西门子S7-1500T通过TIA Portal工艺对象（TO）控制V90 PN运动控制实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"><img src="https://img.zzzg.top/20261130024021377.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南"/></a><div class="content"><a class="title" href="/posts/c95f1d38/" title="西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南">西门子S7-1500与ET200MP高速脉冲定位模块TM PTO 4入门实战指南</a><time datetime="2026-11-29T18:30:00.000Z" title="发表于 2026-11-30 02:30:00">2026-11-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 与亓</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://tw.yuqi.im/.netlify/functions/twikoo',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('https://cdn.jsdelivr.net/npm/twikoo@2.0.17/dist/twikoo.all.min.js').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !true) {
+    if (true) btf.loadComment(document.getElementById('twikoo-wrap'), loadTwikoo)
+    else loadTwikoo()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.2"></script></div></div></body></html>
